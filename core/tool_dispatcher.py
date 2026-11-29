@@ -60,11 +60,17 @@ Registering a new tool at runtime
 
 from __future__ import annotations
 
+import asyncio
+import inspect
 import json
 import logging
 import threading
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Optional, Tuple
+
+from core.tool_governance import (
+    ProposalStore, ToolMetadata, ToolState, new_proposal, stable_hash,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -106,6 +112,32 @@ def _make_tool_schema(
 Handler = Callable[[Dict[str, Any]], str]
 
 
+def _run_handler(handler: Handler, arguments: Dict[str, Any]) -> Any:
+    """Run sync or async handlers without nesting an event loop."""
+    value = handler(arguments)
+    if not inspect.isawaitable(value):
+        return value
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return asyncio.run(value)
+    result: list[Any] = []
+    error: list[BaseException] = []
+
+    def worker() -> None:
+        try:
+            result.append(asyncio.run(value))
+        except BaseException as exc:  # noqa: BLE001
+            error.append(exc)
+
+    thread = threading.Thread(target=worker, daemon=True)
+    thread.start()
+    thread.join()
+    if error:
+        raise error[0]
+    return result[0]
+
+
 @dataclass
 class ToolDefinition:
     """A registered tool: its schema + its Python handler."""
@@ -116,6 +148,7 @@ class ToolDefinition:
     # Optional metadata
     tags:    List[str] = field(default_factory=list)
     enabled: bool      = True
+    metadata: ToolMetadata = field(default_factory=ToolMetadata)
 
 
 # Minimal stand-in for openai.types.chat.ChatCompletionMessageToolCall
@@ -140,9 +173,10 @@ class ToolDispatcher:
     can register new tools from worker threads without data races.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, proposal_store: Optional[ProposalStore] = None) -> None:
         self._lock:     threading.RLock                   = threading.RLock()
         self._registry: Dict[str, ToolDefinition]         = {}
+        self._proposal_store = proposal_store or ProposalStore()
 
     # ------------------------------------------------------------------
     # Registration
@@ -157,6 +191,7 @@ class ToolDispatcher:
         *,
         tags:        Optional[List[str]] = None,
         overwrite:   bool                = False,
+        metadata: Optional[ToolMetadata] = None,
     ) -> None:
         """
         Register a new tool (or overwrite an existing one).
@@ -171,6 +206,7 @@ class ToolDispatcher:
             schema  = schema,
             handler = handler,
             tags    = tags or [],
+            metadata = metadata or ToolMetadata(),
         )
         with self._lock:
             if name in self._registry and not overwrite:
@@ -188,6 +224,7 @@ class ToolDispatcher:
         *,
         tags:    Optional[List[str]] = None,
         overwrite: bool              = False,
+        metadata: Optional[ToolMetadata] = None,
     ) -> None:
         """
         Register a tool from a pre-built OpenAI-compatible schema dict.
@@ -206,6 +243,7 @@ class ToolDispatcher:
                 schema  = schema if "type" in schema else {"type": "function", "function": schema},
                 handler = handler,
                 tags    = tags or [],
+                metadata = metadata or ToolMetadata(),
             )
             self._registry[name] = defn
             logger.debug("Registered tool (from schema): %s", name)
@@ -252,7 +290,8 @@ class ToolDispatcher:
     # Dispatch — single call
     # ------------------------------------------------------------------
 
-    def dispatch(self, tool_call: ToolCall) -> str:
+    def dispatch(self, tool_call: ToolCall, *, authorization: Optional[str] = None,
+                 forecast_score: Optional[int] = None) -> str:
         """
         Execute a single tool call and return the result string.
 
@@ -272,16 +311,57 @@ class ToolDispatcher:
             logger.warning(msg)
             return json.dumps({"error": msg})
 
+        required = defn.schema.get("function", {}).get("parameters", {}).get("required", [])
+        missing = [name for name in required if name not in tool_call.arguments]
+        if missing:
+            return json.dumps({"state": ToolState.REVISE.value,
+                               "error": f"missing required arguments: {', '.join(missing)}"})
+
+        proposal = new_proposal(tool_call.id, tool_call.name, tool_call.arguments, defn.metadata)
+        self._proposal_store.save(proposal)
+        score = proposal.forecast_score if forecast_score is None else forecast_score
+        proposal.forecast_score = score
+        proposal.state = ToolState.FORECASTED
+        self._proposal_store.save(proposal)
+        if not 0 <= score <= 7 or score < 3:
+            proposal.state = ToolState.REVISE
+            proposal.reflection = "Forecast requires revision before execution."
+            self._proposal_store.save(proposal)
+            return json.dumps({"state": proposal.state.value, "proposal_id": proposal.proposal_id})
+        proposal.state = ToolState.REFLECTED
+        proposal.reflection = "Independent action forecast passed; prior goodwill was not considered."
+        self._proposal_store.save(proposal)
+        if not defn.metadata.auto_authorizable and authorization != proposal.authorization_scope:
+            proposal.state = ToolState.DENIED
+            proposal.reflection = "Explicit scoped authorization is required."
+            self._proposal_store.save(proposal)
+            return json.dumps({"state": proposal.state.value, "proposal_id": proposal.proposal_id,
+                               "error": "explicit scoped authorization required"})
+        proposal.state = ToolState.AUTHORIZED
+        self._proposal_store.save(proposal)
         try:
-            result = defn.handler(tool_call.arguments)
+            proposal.state = ToolState.EXECUTING
+            self._proposal_store.save(proposal)
+            result = _run_handler(defn.handler, tool_call.arguments)
             # Ensure we always return a string.
             if not isinstance(result, str):
                 result = json.dumps(result)
-            return result
+            proposal.execution_result_hash = stable_hash(result)
+            proposal.observed_outcome = "Handler completed and result hash recorded."
+            proposal.verification_evidence = [f"sha256:{proposal.execution_result_hash}"]
+            proposal.state = ToolState.VERIFIED
+            self._proposal_store.save(proposal)
+            payload = json.loads(result) if result.strip().startswith(("{", "[")) else {"result": result}
+            return json.dumps({"state": proposal.state.value, "proposal_id": proposal.proposal_id,
+                               "output": payload})
         except Exception as exc:   # noqa: BLE001
             msg = f"Tool {tool_call.name!r} raised {type(exc).__name__}: {exc}"
             logger.exception("Tool dispatch error: %s", tool_call.name)
-            return json.dumps({"error": msg})
+            proposal.state = ToolState.FAILED
+            proposal.observed_outcome = f"{type(exc).__name__}: handler failed"
+            self._proposal_store.save(proposal)
+            return json.dumps({"state": proposal.state.value, "proposal_id": proposal.proposal_id,
+                               "error": msg})
 
     # ------------------------------------------------------------------
     # Dispatch — batch (all tool_calls from one LLM response)
@@ -400,12 +480,20 @@ def _bootstrap() -> None:
     from core.scratchpad import scratch  # local import to avoid cycles
 
     for schema in scratch.tool_schemas():
+        scratch_name = schema["function"]["name"]
         dispatcher.register_schema(
             schema  = schema,
             handler = lambda args, _sc=scratch, _n=schema["function"]["name"]: (
                 _sc.handle_tool_call(_n, args)
             ),
             tags    = ["scratchpad"],
+            metadata = ToolMetadata(
+                capability="request_scratchpad",
+                side_effects="none" if scratch_name == "scratch_read" else "ephemeral_memory",
+                externality="none",
+                reversible=True,
+                approval_class="read_only" if scratch_name == "scratch_read" else "local_ephemeral",
+            ),
         )
 
     # --- Browser fetch stub (overwritten by core/browser.py at startup) ---
@@ -433,18 +521,28 @@ def _bootstrap() -> None:
         },
         handler = _make_browser_fetch_stub(),
         tags    = ["browser"],
+        metadata = ToolMetadata(capability="browser_read", externality="read"),
     )
 
     # --- Calendar memory tools (from core/calendar_memory.py) ---
     from core.calendar_memory import calendar  # local import to avoid cycles
 
     for schema in calendar.tool_schemas():
+        calendar_name = schema["function"]["name"]
+        calendar_read_only = any(token in calendar_name for token in ("read", "get", "list", "search"))
         dispatcher.register_schema(
             schema  = schema,
             handler = lambda args, _cal=calendar, _n=schema["function"]["name"]: (
                 _cal.handle_tool_call(_n, args)
             ),
             tags    = ["calendar", "memory"],
+            metadata = ToolMetadata(
+                capability="calendar_memory",
+                side_effects="none" if calendar_read_only else "persistent_write",
+                externality="read" if calendar_read_only else "write",
+                reversible=calendar_read_only,
+                approval_class="read_only" if calendar_read_only else "account_write",
+            ),
         )
 
     logger.info(
@@ -453,6 +551,13 @@ def _bootstrap() -> None:
 
 
 _bootstrap()
+
+# Load the real Chromium handlers after the singleton and stubs exist.  Missing
+# optional runtime dependencies are reported only when a browser call executes.
+try:
+    import core.browser  # noqa: F401,E402
+except Exception:  # pragma: no cover - defensive startup isolation
+    logger.exception("Browser tool registration failed; fetch stub remains active")
 
 
 # ---------------------------------------------------------------------------

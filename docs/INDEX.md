@@ -20,6 +20,12 @@
 | `config/member_profiles.example.json` | Generic profile template | — |
 | `docs/INFERENCE_DIRECTOR_MAP.md` | Current inference paths, root-cause analysis, and parallel design map | — |
 | `docs/CREDITS_AND_PROVENANCE.md` | Credits and evidence limits | — |
+| `docs/GOOGLE_RESEARCH_GUIDE.md` | Focused, source-preserving Google research workflow | — |
+| `docs/CATEGORY_ADAPTIVE_LEARNING_EVALUATION.md` | Shadow-only controlled evaluation contract | — |
+| `docs/CATEGORY_ADAPTIVE_REASONING_ROADMAP.md` | Boundary and gated path from routing research to offline adapters | — |
+| `docs/BEFORE_AFTER_METRICS.md` | Measured candidate comparison and regression disclosure | — |
+| `docs/LIMITATIONS_AND_FOLLOWUPS.md` | Unverified surfaces, blockers, and gated follow-ups | — |
+| `CHANGELOG.md` | Release-facing change history | — |
 | `training/arc_dual_inference_ab/` | Synthetic A/B evaluation and run records; no model updates | — |
 | `loci/slp_encoding.py` | SLP register layout, heat encode/decode, L1 cache-line packing | `SLPRegister`, `ClassFlags`, `RoutingHint`, `heat_to_u16()`, `ALPHA`, `H_MAX` |
 | `loci/glassbox_ingest.py` | Gmail → Glassbox Compendium ingest pipeline | `NormalizedRecord`, `Package`, `dual_write()` |

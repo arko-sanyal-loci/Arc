@@ -44,6 +44,7 @@ from core.tiered_memory  import TieredMemoryManager, plan_migrations
 from core.gpu_telemetry  import collect_gpu_telemetry
 from core.orientation    import collect_orientation
 from core.profiles       import get_profile, load_profiles
+from core.tool_dispatcher import ToolCall, dispatcher
 from core import offline_ledger
 
 
@@ -493,6 +494,14 @@ MCP_TOOLS = [
     },
 ]
 
+for _schema in dispatcher.schemas(tags=["browser"]):
+    _fn = _schema["function"]
+    MCP_TOOLS.append({
+        "name": _fn["name"],
+        "description": _fn["description"],
+        "inputSchema": _fn["parameters"],
+    })
+
 
 @app.post("/mcp")
 async def mcp_endpoint(request: Request):
@@ -505,6 +514,12 @@ async def mcp_endpoint(request: Request):
     if method == "tools/call":
         tool  = body.get("params", {}).get("name", "")
         args  = body.get("params", {}).get("arguments", {})
+
+        if tool in {"arc_browser_search", "arc_browser_fetch"}:
+            result = dispatcher.dispatch(ToolCall(
+                id=str(body.get("id", uuid.uuid4())), name=tool, arguments=args,
+            ))
+            return {"content": [{"type": "text", "text": result}]}
 
         if tool == "arc_status":
             s = await status()
