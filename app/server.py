@@ -5,6 +5,7 @@ FastAPI + WebSocket backend:
   GET  /                     → serves index.html
   GET  /api/status           → engine status (heartbeat, GPU, API health)
   POST /api/chat             → single-turn completion (JSON)
+  POST /api/agent/chat       → authenticated loopback agent completion (JSON)
   WS   /ws/chat              → streaming chat (WebSocket)
   GET  /api/memory/search    → Loci memory search
   POST /api/memory/ingest    → ingest a document into Loci
@@ -27,13 +28,14 @@ import time
 import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Literal
 
 from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.gzip import GZipMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
 # Arc core
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -41,6 +43,8 @@ from core.heartbeat      import HeartbeatEngine, LANE_RTX, LANE_ARC, LANE_CPU
 from core.engine_sync    import EngineSync
 from core.gpu_offload    import GPUOffloadManager, query_vram, LANE_RTX as _LANE_RTX, LANE_ARC as _LANE_ARC
 from core.api_provision  import APIProvisioner, CompletionRequest, ChatMessage, Provider
+from core.agent_auth     import AgentAuthenticationError, authenticate_agent
+from core.cache_layer    import AgentCacheScope
 from core.tiered_memory  import TieredMemoryManager, plan_migrations
 from core.gpu_telemetry  import collect_gpu_telemetry
 from core.orientation    import collect_orientation
@@ -310,6 +314,57 @@ class ChatRequest(BaseModel):
     max_tokens:  int = 1024
     temperature: float = 0.7
     profile_id: str | None = None
+
+
+class AgentMessage(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    role: Literal["system", "user", "assistant"]
+    content: str = Field(min_length=1, max_length=32_768)
+
+
+class AgentChatRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    agent_id: str
+    project_id: str
+    locus_id: str
+    task_id: str
+    messages: list[AgentMessage] = Field(min_length=1, max_length=64)
+    model: str | None = None
+    provider: str = "LOCAL"
+    max_tokens: int = Field(default=1024, ge=1, le=8192)
+
+
+@app.post("/api/agent/chat")
+async def agent_chat(req: AgentChatRequest, request: Request):
+    """Use a server-verified agent identity to opt into scoped response reuse."""
+    if not _local_writer(request):
+        return JSONResponse({"error": "agent chat is limited to loopback"}, status_code=403)
+    if not provisioner:
+        return JSONResponse({"error": "provisioner not ready"}, status_code=503)
+    provider_name = req.provider.upper()
+    if provider_name not in Provider.__members__:
+        return JSONResponse({"error": "unknown provider"}, status_code=400)
+    try:
+        authenticate_agent(authorization=request.headers.get("authorization"),
+                           agent_id=req.agent_id, project_id=req.project_id,
+                           locus_id=req.locus_id, provider=provider_name)
+        scope = AgentCacheScope(req.project_id, req.agent_id, req.locus_id, req.task_id)
+    except AgentAuthenticationError:
+        return JSONResponse({"error": "agent credentials or scope rejected"}, status_code=403)
+    except ValueError:
+        return JSONResponse({"error": "invalid agent cache scope"}, status_code=400)
+    completion = CompletionRequest(
+        messages=[ChatMessage(role=item.role, content=item.content) for item in req.messages],
+        model=req.model, provider=Provider[provider_name], max_tokens=req.max_tokens,
+        temperature=0, stream=False, tools=[], retrieved_items=[],
+        agent_cache_scope=scope,
+    )
+    response = await provisioner.complete(completion)
+    if response.error:
+        return JSONResponse({"error": response.error}, status_code=502)
+    return {"content": response.content, "provider": response.provider.name,
+            "model": response.model, "tokens_used": response.tokens_used,
+            "latency_ms": round(response.latency_ms, 1), "cache_hit": response.cache_hit}
 
 
 def _chat_messages_with_scratchpad(messages: list[dict], pad: RequestScratchPad) -> list[ChatMessage]:
