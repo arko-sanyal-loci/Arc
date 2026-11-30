@@ -10,6 +10,7 @@ mkdir -p "$HOME/Desktop/Codex"
 git clone --depth 1 --branch codex/arc-vps-control-provenance \
   https://github.com/arko-sanyal-loci/arc.git "$HOME/Desktop/Codex/arc-review"
 bash "$HOME/Desktop/Codex/arc-review/scripts/workstation_audit.sh"
+bash "$HOME/Desktop/Codex/arc-review/scripts/workstation_gpu_access.sh"
 ```
 
 If `arc-review` already exists, update that review checkout deliberately
@@ -28,11 +29,15 @@ if you want to fast-forward **clean** checkouts already under `Desktop/GitHub`.
 Dirty, detached, and no-upstream repositories are skipped. The script does not
 clone every accessible GitHub repository or merge divergent branches.
 
-To let Codex reach the workstation, open the installed ChatGPT desktop app,
-then use Arc's profile > **Computers/Devices > Allow access**. Keep the app
-running. Access is granted through that desktop UI, not by the script. The
-Hostinger connector also needs a browser sign-in on the machine running its
-MCP session; never paste a Hostinger API token into chat.
+The GPU report checks PCI devices, loaded drivers, device permissions, NVIDIA
+status, optional Intel compute discovery, and this Ubuntu user's folder access.
+It does not prove that the ChatGPT app itself can open the folder, or that a
+model is using either GPU. The current cloud chat cannot directly see your
+physical desktop. If the desktop app offers an **Open folder** or workspace
+picker, select the Arc checkout there; if it does not, share a screenshot of
+the app menu so we can identify the actual control instead of guessing.
+The Hostinger connector needs a separate browser sign-in on the machine
+running its MCP session; never paste a Hostinger API token into chat.
 
 Use the inventory to decide which drive should hold repositories, model
 weights, caches, backups, and snapshots. Keep an index with source path,
