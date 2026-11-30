@@ -15,6 +15,11 @@ small chat model fits, pull and smoke-test it separately with Ollama, then set
 actual weights, data, and a trainer; the current synthetic A/B tests and LoRA
 scaffold do not produce trained Arc weights.
 
+From a checkout on the VPS, run `bash scripts/vps_preflight.sh` as its normal
+service user. It writes a private report under ignored `work/` and makes no
+changes to drivers, models, or services. Use that report to choose a model
+and decide which filesystem should hold weights and caches.
+
 For the Python app, use Python 3.11+ in a virtual environment:
 
 ```sh
