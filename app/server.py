@@ -32,6 +32,7 @@ from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.gzip import GZipMiddleware
 from pydantic import BaseModel
 
 # Arc core
@@ -45,6 +46,9 @@ from core.gpu_telemetry  import collect_gpu_telemetry
 from core.orientation    import collect_orientation
 from core.profiles       import get_profile, load_profiles
 from core import offline_ledger
+from core.http_compression import GzipRequestMiddleware
+from core.scratchpad import RequestScratchPad, request_scratchpad
+from core.tool_loop import complete_with_tools
 
 
 # ── Global state (initialised in lifespan) ────────────────────────────────────
@@ -139,6 +143,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.add_middleware(GZipMiddleware, minimum_size=1000)
+app.add_middleware(GzipRequestMiddleware)
 
 STATIC_DIR = Path(__file__).parent / "static"
 if STATIC_DIR.exists():
@@ -243,6 +249,7 @@ async def ledger(request: Request):
         return JSONResponse({"error": "ledger reads are limited to loopback"}, status_code=403)
     return {"cache": offline_ledger.cache_status(),
             "work": offline_ledger.recent_work(50),
+            "provenance": offline_ledger.verify_work_provenance(),
             "liabilities": offline_ledger.current_liabilities(100)}
 
 
@@ -305,6 +312,15 @@ class ChatRequest(BaseModel):
     profile_id: str | None = None
 
 
+def _chat_messages_with_scratchpad(messages: list[dict], pad: RequestScratchPad) -> list[ChatMessage]:
+    """Copy client messages and prepend this request's ephemeral kernel, if any."""
+    result = [ChatMessage(role=m["role"], content=m["content"]) for m in messages]
+    context = pad.to_context_block()
+    if context:
+        result.insert(0, ChatMessage(role="system", content=context))
+    return result
+
+
 @app.post("/api/chat")
 async def chat(req: ChatRequest):
     if not provisioner:
@@ -317,16 +333,16 @@ async def chat(req: ChatRequest):
     if req.profile_id and profile is None:
         return JSONResponse({"error": "unknown interaction profile"}, status_code=400)
 
-    completion_req = CompletionRequest(
-        messages=[ChatMessage(role=m["role"], content=m["content"]) for m in req.messages],
-        model=req.model,
-        max_tokens=req.max_tokens,
-        temperature=req.temperature,
-        provider=provider,
-        metadata={"interaction_profile": profile},
-    )
-
-    resp = await provisioner.complete(completion_req)
+    with request_scratchpad() as pad:
+        completion_req = CompletionRequest(
+            messages=_chat_messages_with_scratchpad(req.messages, pad),
+            model=req.model,
+            max_tokens=req.max_tokens,
+            temperature=req.temperature,
+            provider=provider,
+            metadata={"interaction_profile": profile},
+        )
+        resp = await complete_with_tools(provisioner, completion_req, pad)
 
     if resp.error:
         return JSONResponse({"error": resp.error}, status_code=502)
@@ -368,30 +384,28 @@ async def ws_chat(ws: WebSocket):
                 await ws.send_json({"type": "error", "error": "unknown interaction profile"})
                 continue
 
-            req = CompletionRequest(
-                messages=[
-                    ChatMessage(role=m["role"], content=m["content"])
-                    for m in data.get("messages", [])
-                ],
-                model=data.get("model"),
-                max_tokens=data.get("max_tokens", 1024),
-                temperature=data.get("temperature", 0.7),
-                provider=provider,
-                stream=True,
-                metadata={"interaction_profile": profile},
-            )
-
             if not provisioner:
                 await ws.send_json({"error": "provisioner not ready"})
                 continue
 
-            started_at = time.perf_counter()
-            request_sha256 = hashlib.sha256("\n".join(
-                str(m.get("content", "")) for m in data.get("messages", [])
-            ).encode()).hexdigest()
-            await ws.send_json({"type": "start"})
-            async for chunk in provisioner.stream(req):
-                await ws.send_json({"type": "chunk", "content": chunk})
+            with request_scratchpad() as pad:
+                req = CompletionRequest(
+                    messages=_chat_messages_with_scratchpad(data.get("messages", []), pad),
+                    model=data.get("model"),
+                    max_tokens=data.get("max_tokens", 1024),
+                    temperature=data.get("temperature", 0.7),
+                    provider=provider,
+                    stream=True,
+                    metadata={"interaction_profile": profile},
+                )
+
+                started_at = time.perf_counter()
+                request_sha256 = hashlib.sha256("\n".join(
+                    str(m.get("content", "")) for m in data.get("messages", [])
+                ).encode()).hexdigest()
+                await ws.send_json({"type": "start"})
+                async for chunk in provisioner.stream(req):
+                    await ws.send_json({"type": "chunk", "content": chunk})
             offline_ledger.record_work(actor="Arc", event_type="inference", title="Streaming inference completed",
                 detail="Prompt/response content omitted; request fingerprint retained.", project="Arc inference",
                 metadata={"provider": provider.name, "model": req.model,
@@ -468,7 +482,7 @@ MCP_TOOLS = [
             "type": "object",
             "properties": {
                 "message":  {"type": "string"},
-                "provider": {"type": "string", "enum": ["LOCAL", "NEXOS", "XAI"]},
+                "provider": {"type": "string", "enum": ["LOCAL", "NEXOS", "XAI", "ANTHROPIC"]},
                 "profile_id": {"type": "string", "description": "Optional self-selected interaction profile"},
             },
             "required": ["message"],

@@ -64,16 +64,8 @@ TIER_THRESHOLDS: Dict[Tier, Tuple[float, float]] = {
 def heat_to_tier(heat: float) -> Tier:
     """Map an SLP heat value to the appropriate storage tier.
 
-    Two-threshold VRAM design (from core.heat):
-      - VRAM_ADMISSION_THRESHOLD (θ_HOT = 0.700): a node must CROSS this
-        threshold to be *admitted* to VRAM. Prevents thrashing.
-      - TIER_HOT_BOUNDARY (0.800): the tier *classification* boundary.
-        Nodes between 0.70–0.80 that already reside in VRAM stay there;
-        new nodes from DDR5 must cross 0.70 before promotion.
-
-    plan_migrations() uses pending_migrations() which calls heat_to_tier()
-    on the *current* p.heat; for admission gating on new placements,
-    callers should use core.heat.vram_eligible() directly.
+    The HOT and VRAM admission boundaries are both 0.700, matching current
+    LOCI heat math and this module's documented tier ranges.
     """
     if heat >= TIER_HOT_BOUNDARY:
         return Tier.VRAM

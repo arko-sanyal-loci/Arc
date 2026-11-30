@@ -28,6 +28,8 @@ tool_dispatcher.py can register them without circular imports.
 from __future__ import annotations
 
 import json
+from contextlib import contextmanager
+from contextvars import ContextVar, Token
 import threading
 import time
 from dataclasses import dataclass, field
@@ -455,6 +457,30 @@ class RequestScratchPad:
 #: end of each request to reset state.
 scratch: RequestScratchPad = RequestScratchPad()
 
+# A context-local scratchpad lets concurrent async requests use the same
+# dispatcher without sharing working memory. The module singleton remains as
+# a compatibility fallback for callers outside a request scope.
+_current_scratchpad: ContextVar[Optional[RequestScratchPad]] = ContextVar(
+    "arc_request_scratchpad", default=None
+)
+
+
+def current_scratchpad() -> RequestScratchPad:
+    """Return the scratchpad bound to this execution context, if any."""
+    bound = _current_scratchpad.get()
+    return bound if bound is not None else scratch
+
+
+@contextmanager
+def request_scratchpad(pad: Optional[RequestScratchPad] = None):
+    """Bind a fresh or supplied scratchpad for one request/task scope."""
+    bound = pad if pad is not None else RequestScratchPad()
+    token: Token = _current_scratchpad.set(bound)
+    try:
+        yield bound
+    finally:
+        _current_scratchpad.reset(token)
+
 
 # ---------------------------------------------------------------------------
 # Convenience re-exports
@@ -464,6 +490,8 @@ __all__ = [
     "RequestScratchPad",
     "ScratchEntry",
     "scratch",
+    "current_scratchpad",
+    "request_scratchpad",
     "KERNEL_CAP",
     "HOP_CAP",
 ]

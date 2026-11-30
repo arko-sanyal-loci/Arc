@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Arc Control Center</title>
+<style>
+  :root { color-scheme: dark; font: 15px/1.5 system-ui, sans-serif; background: #10131b; color: #edf1fa; }
+  body { max-width: 1100px; margin: auto; padding: 24px; }
+  header { display: flex; justify-content: space-between; gap: 16px; align-items: center; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 1.5rem; }
+  h2 { font-size: 1rem; margin: 0 0 12px; }
+  p, small { color: #aab6cb; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 14px; margin-top: 22px; }
+  .card { background: #1b2230; border: 1px solid #344052; border-radius: 12px; padding: 18px; min-height: 135px; }
+  .value { font-size: 1.4rem; font-weight: 700; }
+  .good { color: #79dda3; } .bad { color: #ff9b9b; }
+  .row { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid #344052; padding: 5px 0; }
+  .row:first-of-type { border-top: 0; }
+  input, button { font: inherit; border-radius: 8px; padding: 8px 10px; }
+  input { border: 1px solid #59677f; background: #10131b; color: #edf1fa; }
+  button { border: 0; background: #6887ef; color: #fff; cursor: pointer; }
+  #auth { display: flex; gap: 8px; align-items: center; }
+  #notice { min-height: 1.5em; }
+</style>
+<header>
+  <div><h1>Arc Control Center</h1><small>Live readings from this VPS · refreshes every 2 seconds</small></div>
+  <form id="auth"><input id="token" type="password" autocomplete="off" placeholder="Control token, if configured" aria-label="Control token"><button>Connect</button></form>
+</header>
+<p id="notice" role="status">Connecting…</p>
+<div class="grid">
+  <section class="card"><h2>CPU</h2><div id="cpu" class="value">—</div><small id="uptime">—</small></section>
+  <section class="card"><h2>Memory</h2><div id="memory" class="value">—</div><small id="memory-detail">—</small></section>
+  <section class="card"><h2>Root disk</h2><div id="disk" class="value">—</div><small id="disk-detail">—</small></section>
+  <section class="card"><h2>Arc service</h2><div id="arc" class="value">—</div><small>Local inference API</small></section>
+  <section class="card"><h2>Model service</h2><div id="ollama" class="value">—</div><small id="models">—</small></section>
+  <section class="card"><h2>Required models</h2><div id="requirements">—</div></section>
+  <section class="card"><h2>GPU on this VPS</h2><div id="gpu">—</div></section>
+  <section class="card"><h2>Work provenance</h2><div id="provenance">—</div></section>
+  <section class="card"><h2>Secret setup</h2><div id="config">—</div><small>Values are never returned. Use a private credential file or an environment variable on the server.</small></section>
+</div>
+<script>
+  'use strict';
+  let controlToken = '';
+  const byId = id => document.getElementById(id);
+  const gb = bytes => `${(bytes / 1073741824).toFixed(1)} GiB`;
+  async function get(path) {
+    const headers = controlToken ? {Authorization: `Bearer ${controlToken}`} : {};
+    const response = await fetch(path, {headers, cache: 'no-store'});
+    if (!response.ok) throw new Error(response.status === 401 ? 'Control token required or incorrect.' : `Monitor returned HTTP ${response.status}.`);
+    return response.json();
+  }
+  function status(id, available) {
+    const el = byId(id);
+    el.textContent = available ? 'Online' : 'Offline';
+    el.className = `value ${available ? 'good' : 'bad'}`;
+  }
+  async function refresh() {
+    try {
+      const [data, config] = await Promise.all([get('/api/telemetry'), get('/api/config')]);
+      byId('notice').textContent = `Updated ${new Date(data.timestamp * 1000).toLocaleTimeString()}`;
+      byId('cpu').textContent = `${data.host.cpu_percent.toFixed(1)}%`;
+      byId('uptime').textContent = `${data.host.cpu_count} cores · 1m load ${data.host.load_1m ?? '—'} · up ${Math.floor(data.host.uptime_seconds / 3600)} hours`;
+      byId('memory').textContent = `${data.host.memory_percent.toFixed(1)}%`;
+      byId('memory-detail').textContent = `${gb(data.host.memory_used)} / ${gb(data.host.memory_total)}`;
+      byId('disk').textContent = `${data.host.disk_percent.toFixed(1)}%`;
+      byId('disk-detail').textContent = `${gb(data.host.disk_used)} / ${gb(data.host.disk_total)}`;
+      status('arc', data.arc.available);
+      status('ollama', data.ollama.available);
+      byId('models').textContent = data.ollama.models.length ? data.ollama.models.join(', ') : 'No models reported';
+      byId('requirements').textContent = `Nomic embeddings: ${data.requirements.nomic_embed_text ? 'ready' : 'missing'} · Chat model: ${data.requirements.chat_model ? 'ready' : 'missing'}`;
+      byId('gpu').textContent = data.gpu.available ? data.gpu.devices.map(d => `${d.vendor} ${d.name}: ${d.gpu_util_pct ?? '—'}% use, ${d.temperature_c ?? '—'}°C`).join(' · ') : 'No GPU telemetry detected on this VPS';
+      byId('provenance').textContent = data.provenance.valid ? `${data.provenance.chained_events} chained entries · head ${data.provenance.head_hash.slice(0, 12)}… · ${data.provenance.legacy_unchained_events} older unchained` : `Verification failed at entry ${data.provenance.failed_chain_seq}`;
+      byId('config').textContent = `Access: ${config.access} · Token: ${config.token_source} · Nexos key: ${config.provider_keys.ARC_NEXOS_KEY ? 'configured' : 'absent'} · xAI key: ${config.provider_keys.ARC_XAI_KEY ? 'configured' : 'absent'}`;
+    } catch (error) {
+      byId('notice').textContent = error.message;
+    }
+  }
+  byId('auth').addEventListener('submit', event => {
+    event.preventDefault(); controlToken = byId('token').value; byId('token').value = ''; refresh();
+  });
+  refresh(); setInterval(refresh, 2000);
+</script>
+</html>

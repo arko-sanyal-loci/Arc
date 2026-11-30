@@ -21,7 +21,7 @@ Two TTL tiers:
 
 Heat-tier → TTL mapping (from Loci heat law)
 --------------------------------------------
-  HOT  (heat ≥ 0.80) → 1-hour  (extended)  — high read rate justifies 2× cost
+  HOT  (heat ≥ 0.70) → 1-hour  (extended)  — high read rate justifies 2× cost
   MILD (heat ≥ 0.35) → 5-min   (ephemeral) — standard cache
   COLD (heat <  0.35) → no cache            — near-zero hit probability
 
@@ -59,11 +59,22 @@ Compatibility
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import logging
+import os
+import re
+import secrets
+import stat
+import threading
+import time
+from collections import OrderedDict
 from dataclasses import dataclass, field
 from enum import Enum
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+from core.heat import TIER_HOT_BOUNDARY as _TIER_HOT_BOUNDARY
+from core.heat import TIER_MILD_BOUNDARY as _TIER_MILD_BOUNDARY
 
 logger = logging.getLogger(__name__)
 
@@ -72,9 +83,7 @@ logger = logging.getLogger(__name__)
 # Constants
 # ---------------------------------------------------------------------------
 
-# Heat thresholds — must stay in sync with core/heat.py
-_TIER_HOT_BOUNDARY:  float = 0.800
-_TIER_MILD_BOUNDARY: float = 0.350
+# Heat thresholds come from the canonical Arc port of LOCI's current law.
 
 # Models that support cache_control  (prefix-match)
 _CACHE_CAPABLE_PREFIXES = (
@@ -156,6 +165,257 @@ class LociItem:
     key:   str   = ""
     tier:  str   = "hop"   # "kernel" | "hop" | "nvme"
     extra: Dict[str, Any] = field(default_factory=dict)
+
+
+_SCOPE_PART = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+
+
+@dataclass(frozen=True)
+class AgentCacheScope:
+    """Trusted internal caller identity and task provenance for response reuse.
+
+    The HTTP chat routes must not construct this from unauthenticated client
+    fields. A new task ID prevents an old answer from crossing task boundaries.
+    """
+
+    project_id: str
+    agent_id: str
+    locus_id: str
+    task_id: str
+
+    def __post_init__(self) -> None:
+        if not all(_SCOPE_PART.fullmatch(value) for value in
+                   (self.project_id, self.agent_id, self.locus_id, self.task_id)):
+            raise ValueError("agent cache scope requires short project, agent, Locus and task IDs")
+
+
+class AgentResponseCache:
+    """Bounded LRU for opt-in deterministic agent responses.
+
+    Keys are keyed hashes of the complete provider payload plus provenance;
+    neither prompts nor credentials are retained. Optional disk redundancy
+    encrypts the response body and expires it; otherwise values live in RAM.
+    """
+
+    def __init__(self, *, ttl_seconds: float = 60, max_entries: int = 64,
+                 max_bytes: int = 2_000_000,
+                 disk_dir: Optional[str | Path] = None) -> None:
+        if not 0 < ttl_seconds <= 86_400 or max_entries <= 0 or max_bytes <= 0:
+            raise ValueError("cache bounds must be positive")
+        self.ttl_seconds = ttl_seconds
+        self.max_entries = max_entries
+        self.max_bytes = max_bytes
+        self._disk = (_EncryptedResponseStore(Path(disk_dir), max_entries=max_entries,
+                                              max_bytes=max_bytes)
+                      if disk_dir is not None else None)
+        self._secret = self._disk.fingerprint_key if self._disk else secrets.token_bytes(32)
+        self._entries: OrderedDict[str, tuple[float, str, int]] = OrderedDict()
+        self._bytes = 0
+        self._lock = threading.Lock()
+
+    def fingerprint(self, scope: AgentCacheScope, provider: str,
+                    payload: Dict[str, Any], credential: Optional[str] = None) -> str:
+        """Hash only serializable exact requests; never store raw inputs."""
+        raw = json.dumps({"scope": (scope.project_id, scope.agent_id,
+                                     scope.locus_id, scope.task_id),
+                          "provider": provider, "credential": credential,
+                          "payload": payload},
+                         sort_keys=True, separators=(",", ":"), ensure_ascii=True,
+                         allow_nan=False).encode()
+        return hashlib.blake2b(raw, key=self._secret, digest_size=32).hexdigest()
+
+    def get(self, fingerprint: str) -> Optional[str]:
+        with self._lock:
+            self._expire(time.monotonic())
+            entry = self._entries.get(fingerprint)
+            if entry is not None:
+                self._entries.move_to_end(fingerprint)
+                return entry[1]
+            if self._disk is None:
+                return None
+            stored = self._disk.get(fingerprint)
+            if stored is None:
+                return None
+            content, remaining = stored
+            size = len(content.encode("utf-8"))
+            if size <= self.max_bytes:
+                self._add_memory(fingerprint, content, size,
+                                 time.monotonic() + remaining)
+            return content
+
+    def put(self, fingerprint: str, content: str) -> None:
+        size = len(content.encode("utf-8"))
+        if not content or size > self.max_bytes:
+            return
+        with self._lock:
+            self._expire(time.monotonic())
+            if self._disk is not None:
+                try:
+                    self._disk.put(fingerprint, content, self.ttl_seconds)
+                except OSError:
+                    logger.warning("Encrypted agent cache write failed")
+            self._add_memory(fingerprint, content, size,
+                             time.monotonic() + self.ttl_seconds)
+
+    def _add_memory(self, fingerprint: str, content: str, size: int,
+                    deadline: float) -> None:
+        old = self._entries.pop(fingerprint, None)
+        if old is not None:
+            self._bytes -= old[2]
+        while self._entries and (len(self._entries) >= self.max_entries or
+                                 self._bytes + size > self.max_bytes):
+            _, evicted = self._entries.popitem(last=False)
+            self._bytes -= evicted[2]
+        self._entries[fingerprint] = (deadline, content, size)
+        self._bytes += size
+
+    def clear(self) -> None:
+        """Discard RAM copies; encrypted offline redundancy expires on schedule."""
+        with self._lock:
+            self._entries.clear()
+            self._bytes = 0
+
+    def _expire(self, now: float) -> None:
+        for key, (deadline, _, size) in list(self._entries.items()):
+            if deadline <= now:
+                del self._entries[key]
+                self._bytes -= size
+
+
+class _EncryptedResponseStore:
+    """Private Fernet files for opt-in offline redundancy, never plaintext."""
+
+    def __init__(self, directory: Path, *, max_entries: int, max_bytes: int) -> None:
+        from cryptography.fernet import Fernet
+
+        directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+        directory_stat = directory.lstat()
+        if (not stat.S_ISDIR(directory_stat.st_mode) or
+                directory_stat.st_uid != os.getuid() or
+                directory_stat.st_mode & 0o077):
+            raise ValueError("agent cache directory must be owned by this user and mode 0700")
+        self.directory = directory
+        self.max_entries = max_entries
+        self.max_bytes = max_bytes
+        key_path = directory / "key"
+        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+        try:
+            fd = os.open(key_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        except FileExistsError:
+            fd = None
+        if fd is not None:
+            try:
+                with os.fdopen(fd, "wb") as key_file:
+                    key_file.write(Fernet.generate_key())
+                    key_file.flush()
+                    os.fsync(key_file.fileno())
+            finally:
+                self._sync_dir()
+        key_fd = os.open(key_path, flags)
+        try:
+            key_stat = os.fstat(key_fd)
+            if (not stat.S_ISREG(key_stat.st_mode) or
+                    key_stat.st_uid != os.getuid() or key_stat.st_mode & 0o077):
+                raise ValueError("agent cache key must be owned by this user and mode 0600")
+            key = os.read(key_fd, 128)
+        finally:
+            os.close(key_fd)
+        self.fernet = Fernet(key)
+        self.fingerprint_key = hashlib.sha256(b"Arc-Agent-Response-Cache-v1:" + key).digest()
+        self._prune()
+
+    def _sync_dir(self) -> None:
+        fd = os.open(self.directory, os.O_RDONLY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+
+    def _path(self, fingerprint: str) -> Path:
+        if not re.fullmatch(r"[0-9a-f]{64}", fingerprint):
+            raise ValueError("invalid agent cache fingerprint")
+        return self.directory / f"{fingerprint}.bin"
+
+    def get(self, fingerprint: str) -> Optional[tuple[str, float]]:
+        path = self._path(fingerprint)
+        try:
+            fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+            try:
+                file_stat = os.fstat(fd)
+                if (not stat.S_ISREG(file_stat.st_mode) or
+                        file_stat.st_uid != os.getuid() or
+                        file_stat.st_mode & 0o077 or
+                        file_stat.st_size > self.max_bytes):
+                    raise ValueError("invalid encrypted cache entry")
+                encrypted = os.read(fd, self.max_bytes + 1)
+            finally:
+                os.close(fd)
+            if len(encrypted) > self.max_bytes:
+                raise ValueError("oversize encrypted cache entry")
+            from cryptography.fernet import InvalidToken
+            try:
+                payload = json.loads(self.fernet.decrypt(encrypted))
+            except (InvalidToken, ValueError, UnicodeError) as exc:
+                raise ValueError("invalid encrypted cache entry") from exc
+            expires_at = float(payload["expires_at"])
+            if (payload["fingerprint"] != fingerprint or
+                    not isinstance(payload["content"], str) or
+                    expires_at <= time.time() or
+                    expires_at > time.time() + 86_400):
+                raise ValueError("expired or mismatched cache entry")
+            return payload["content"], expires_at - time.time()
+        except FileNotFoundError:
+            return None
+        except (OSError, KeyError, TypeError, ValueError):
+            try:
+                path.unlink(missing_ok=True)
+            except OSError:
+                pass
+            return None
+
+    def put(self, fingerprint: str, content: str, ttl_seconds: float) -> None:
+        payload = json.dumps({"fingerprint": fingerprint, "content": content,
+                              "expires_at": time.time() + ttl_seconds},
+                             separators=(",", ":"), ensure_ascii=True).encode()
+        token = self.fernet.encrypt(payload)
+        if len(token) > self.max_bytes:
+            return
+        destination = self._path(fingerprint)
+        temporary = self.directory / f".{fingerprint}.{secrets.token_hex(8)}.tmp"
+        try:
+            fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "wb") as handle:
+                handle.write(token)
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(temporary, destination)
+            self._sync_dir()
+            self._prune()
+        finally:
+            temporary.unlink(missing_ok=True)
+
+    def _prune(self) -> None:
+        entries: list[tuple[float, int, Path]] = []
+        for path in self.directory.glob("*.bin"):
+            fingerprint = path.stem
+            if not re.fullmatch(r"[0-9a-f]{64}", fingerprint):
+                path.unlink(missing_ok=True)
+                continue
+            if self.get(fingerprint) is None:
+                continue
+            try:
+                info = path.lstat()
+                entries.append((info.st_mtime, info.st_size, path))
+            except FileNotFoundError:
+                continue
+        total = sum(size for _, size, _ in entries)
+        count = len(entries)
+        for _, size, path in sorted(entries):
+            if count <= self.max_entries and total <= self.max_bytes:
+                break
+            path.unlink(missing_ok=True)
+            count -= 1
+            total -= size
 
 
 # ---------------------------------------------------------------------------
@@ -288,6 +548,11 @@ class PromptCacheLayer:
         # BP2 — system message
         for msg in result:
             if msg.get("role") == "system":
+                # Orientation and scratchpad are refreshed for each request.
+                # Marking either as a stable prefix prevents useful hits and
+                # can retain short-lived context at the provider.
+                if _has_dynamic_context(msg):
+                    break
                 cc = _cache_control(self._bp2_ttl)
                 if cc is not None:
                     msg = _ensure_content_block(msg)
@@ -299,7 +564,7 @@ class PromptCacheLayer:
         # non-user message.  We look for a message whose content contains
         # the sentinel <loci_context> wrapper (injected by app/server.py).
         for msg in result:
-            if _has_loci_context(msg):
+            if msg.get("role") != "user" and _has_loci_context(msg):
                 cc = _best_loci_cache_control(retrieved_items)
                 if cc is not None:
                     msg = _ensure_content_block(msg)
@@ -379,6 +644,15 @@ def _has_loci_context(msg: Dict[str, Any]) -> bool:
     return False
 
 
+def _has_dynamic_context(msg: Dict[str, Any]) -> bool:
+    content = msg.get("content", "")
+    blocks = [content] if isinstance(content, str) else [
+        block.get("text", "") for block in content if isinstance(block, dict)
+    ] if isinstance(content, list) else []
+    return any("Arc operational orientation snapshot" in block or
+               "<scratchpad>" in block for block in blocks)
+
+
 def _best_loci_cache_control(
     items: List[LociItem],
 ) -> Optional[Dict[str, Any]]:
@@ -437,6 +711,8 @@ __all__ = [
     "PromptCacheLayer",
     "CacheTTL",
     "LociItem",
+    "AgentCacheScope",
+    "AgentResponseCache",
     "heat_to_ttl",
     "cache_layer",
 ]

@@ -34,7 +34,7 @@ Every training example is scored by the LOCI heat system before it
 enters the batch. The heat score gates admission and weights the loss:
 
   TIER FILTER:
-    HOT  H ≥ 0.80 → PRIMARY batch   — full gradient, full KD weight
+    HOT  H ≥ 0.70 → PRIMARY batch   — full gradient, full KD weight
     MILD H ≥ 0.35 → SECONDARY batch — half gradient, discounted KD weight
     COLD H <  0.35 → FILTERED OUT   — noise, skip (no gradient computed)
 
@@ -95,7 +95,7 @@ try:
     )
 except ImportError:
     # Standalone fallback constants
-    TIER_HOT_BOUNDARY = 0.80
+    TIER_HOT_BOUNDARY = 0.70
     TIER_MILD_BOUNDARY = 0.35
     ALPHA = 0.05
 
@@ -105,7 +105,7 @@ except ImportError:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 class ExampleTier(Enum):
-    HOT        = "hot"       # H ≥ 0.80 — primary batch, full gradient
+    HOT        = "hot"       # H ≥ 0.70 — primary batch, full gradient
     MILD       = "mild"      # H ≥ 0.35 — secondary batch, discounted gradient
     COLD       = "cold"      # H <  0.35 — filtered (noise)
 
