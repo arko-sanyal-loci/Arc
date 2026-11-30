@@ -260,7 +260,7 @@ MIT © [Billo Tech](https://billo.tech) · Built by [Arko Sanyal](https://github
 
 Arc's local command center exposes an append-only SQLite activity and evidence ledger at `data/arc_offline_cache.sqlite` (override with `ARC_OFFLINE_CACHE_DB`). It needs no network connection. Inference events retain metadata and a SHA-256 fingerprint of the request text, not prompt or response bodies. Liability records are locally entered claims with a source note or evidence reference; they are not legal determinations and have no upstream Gmail/accounting synchronization. The dashboard refreshes every five seconds while open. Keep the app bound to loopback for local-only operation.
 
-Agents can use `POST /api/agent/chat` from loopback with a bearer token. Set `ARC_AGENT_CREDENTIALS_JSON` on the server to a JSON map of agent IDs to a 32+ character random `token`, authorized `projects` and Locus IDs, and optional `providers` (defaults to `LOCAL`):
+Agents can use `POST /api/agent/chat` from loopback with a bearer token. Set `ARC_AGENT_CREDENTIALS_FILE` on the server to a private 0600 JSON file containing a map of agent IDs to a 32+ character random `token`, authorized `projects` and Locus IDs, and optional `providers` (defaults to `LOCAL`). For development, `ARC_AGENT_CREDENTIALS_JSON` is a fallback when no file is set:
 
 ```json
 {"agent-a":{"token":"<32+ random characters>","projects":{"project-a":["locus-1"]},"providers":["LOCAL"]}}

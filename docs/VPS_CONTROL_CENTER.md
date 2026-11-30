@@ -59,6 +59,11 @@ the minimum filesystem paths it needs. Do not copy a workstation `.env` onto
 the VPS. Restart the affected service after rotating a credential and verify
 the old token fails.
 
+For the local agent route, put each agent token and its allowed project/Locus
+IDs in a 0600 JSON credential file and set `ARC_AGENT_CREDENTIALS_FILE` to its
+path. Keep this file outside Git; systemd `LoadCredential=` is suitable. The
+environment JSON alternative is intended for development.
+
 ## Compression
 
 Arc uses the LOCI TF-IDF compressor on older conversation turns when the

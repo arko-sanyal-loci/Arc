@@ -2,6 +2,7 @@
 
 import json
 import os
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -96,6 +97,19 @@ class AgentChatRouteTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await self._post(self.body(tools=[{"name": "shell"}]))).status_code, 422)
         self.assertEqual((await self._post(self.body(temperature=1))).status_code, 422)
         self.assertEqual(server.provisioner._session.posts, 0)
+
+    async def test_private_credential_file_overrides_environment(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "agents.json")
+            with open(path, "w", encoding="utf-8") as handle:
+                json.dump({"agent-a": {"token": "c" * 40,
+                                       "projects": {"project-a": ["locus-1"]}}}, handle)
+            os.chmod(path, 0o600)
+            with patch.dict(os.environ, {"ARC_AGENT_CREDENTIALS_FILE": path}):
+                self.assertEqual((await self._post(self.body())).status_code, 403)
+                self.assertEqual((await self._post(self.body(), token="c" * 40)).status_code, 200)
+                os.chmod(path, 0o644)
+                self.assertEqual((await self._post(self.body(), token="c" * 40)).status_code, 403)
 
 
 if __name__ == "__main__":

@@ -12,6 +12,7 @@ from __future__ import annotations
 import hmac
 import json
 import os
+import stat
 from typing import Any
 
 
@@ -19,11 +20,29 @@ class AgentAuthenticationError(Exception):
     pass
 
 
+def _registry_json() -> str:
+    path = os.environ.get("ARC_AGENT_CREDENTIALS_FILE")
+    if not path:
+        return os.environ.get("ARC_AGENT_CREDENTIALS_JSON", "{}")
+    try:
+        fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+        try:
+            info = os.fstat(fd)
+            if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or
+                    info.st_mode & 0o077 or info.st_size > 65_536):
+                raise AgentAuthenticationError("agent credential file must be private")
+            return os.read(fd, 65_537).decode("utf-8")
+        finally:
+            os.close(fd)
+    except (OSError, UnicodeError) as exc:
+        raise AgentAuthenticationError("agent credential file cannot be read") from exc
+
+
 def authenticate_agent(*, authorization: str | None, agent_id: str,
                        project_id: str, locus_id: str, provider: str) -> None:
     """Bind the caller's bearer secret to one agent and its allowed scope."""
     try:
-        registry: Any = json.loads(os.environ.get("ARC_AGENT_CREDENTIALS_JSON", "{}"))
+        registry: Any = json.loads(_registry_json())
     except json.JSONDecodeError as exc:
         raise AgentAuthenticationError("agent credential registry is invalid") from exc
     if not isinstance(registry, dict):

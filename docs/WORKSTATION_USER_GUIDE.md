@@ -6,8 +6,15 @@ the workstation is explicitly connected. Run the inventory script **on the
 installed Ubuntu workstation**, not in a live USB or container:
 
 ```sh
-bash scripts/workstation_audit.sh
+mkdir -p "$HOME/Desktop/Codex"
+git clone --depth 1 --branch codex/arc-vps-control-provenance \
+  https://github.com/arko-sanyal-loci/arc.git "$HOME/Desktop/Codex/arc-review"
+bash "$HOME/Desktop/Codex/arc-review/scripts/workstation_audit.sh"
 ```
+
+If `arc-review` already exists, update that review checkout deliberately
+instead of cloning over it. This separate clone leaves the existing
+`Desktop/GitHub/arc` worktree untouched.
 
 It writes a dated report under `Desktop/Codex/reports/`. Share that report in
 this chat. It records filesystem capacity, the size and location of snap-named
