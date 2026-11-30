@@ -67,13 +67,13 @@ Nodes do not jump between tiers; they stream. `TierStream` runs on every 140 ms 
 
 ### Model staging (`core/model_stager.py`)
 
-Model weights go through the same stream, one `StreamItem` per layer, steered by priority instead of heat:
+The placement plan tracks one `StreamItem` per weight layer, steered by priority instead of heat:
 
-1. **Scaffold.** The small draft model is resident on the B70 and does the first pass. The target's layers stream NVMe → DDR5 → VRAM in layer order behind it, using only free VRAM (they do not evict hot context yet).
-2. **Overlap.** When the scaffold pass is done and draft + target + KV fit, the target finishes landing with priority over context and the pair runs speculative decoding.
-3. **Handoff.** If both do not fit, the draft is released to DDR5 (instant, it keeps its RAM shadow) so the target can take its VRAM. The draft stays warm for the next request.
+1. **Scaffold.** The plan keeps the draft in VRAM while streaming target layers through the ledger without displacing hot context.
+2. **Overlap.** If both planned models and their KV reserve fit after scaffolding, the plan retains the draft and finishes staging the target.
+3. **Handoff.** Otherwise, the plan demotes the draft to its simulated RAM shadow so the target can take its predicted VRAM allocation.
 
-What is real today: `PageCacheMover` reads each target layer's GGUF byte range into the page cache (`posix_fadvise WILLNEED`) as it "lands" in DDR5, so the runtime's model load is PCIe-bound, not SSD-bound. `ModelStager.target_can_load()` says when to start the target server. The DDR5 → VRAM hop for weights is performed by the inference runtime when it loads the model; per-layer upload inside a running `llama-server` is not exposed, so that hop is a ledger move here.
+`PageCacheMover` issues advisory GGUF range prefetch hints (`posix_fadvise WILLNEED`). The ledger cannot confirm kernel page-cache residency, PCIe throughput, or actual GPU loading. `target_can_load()` is a scheduling hint. The opt-in [inference runtime adapter](INFERENCE_RUNTIME_ADAPTER.md) separately controls actual load, readiness and generation through an injected backend. It confirms actual draft release before loading the target on a handoff. The server does not enable that adapter by default.
 
 ---
 

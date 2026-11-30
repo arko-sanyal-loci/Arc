@@ -13,6 +13,8 @@
 | `core/context_compression.py` | LOCI LDCE context compression: kernel / hop (symbol) / offload, LOCI DB source, VRAM pin bridge | `compute_tiers()`, `render()`, `sync_placements()`, `LociMemorySource`, `build_context()`, `LDCE_SOURCE` |
 | `core/tier_stream.py` | Continuous tier streaming: hop-by-hop pipelined moves, mild/cold demotion, buoyancy prefetch, pressure eviction, dirty write-back | `TierStream`, `StreamItem`, `TransferEvent`, `Mover`, `pipelined_load_seconds()` |
 | `core/model_stager.py` | Draft scaffolds while target streams in; overlap (speculative) or handoff (draft → RAM); GGUF page-cache prewarm | `ModelStager`, `ModelSpec`, `Phase`, `PageCacheMover` |
+| `core/inference_runtime.py` | Opt-in GPU lifecycle boundary with verified leases, capacity admission and rollback | `InferenceRuntimeAdapter`, `StagedInference`, `RuntimeBackend` |
+| [`docs/RUNTIME_COMPATIBILITY.md`](RUNTIME_COMPATIBILITY.md) | Runtime regression, mock endurance and API compatibility results | — |
 | `docs/HYBRID_INFERENCE_DESIGN.md` | Hybrid local-first + remote-oversight engine design and plan | — |
 | `scripts/arc_repair_and_update.sh` | Diagnose-first dpkg repair; drivers, CUDA, B70 runtimes, firmware (WSL-aware) | — |
 | `scripts/setup_terminal.sh` | Friendly terminal: Starship, fzf, zoxide, eza, `arc` status card | — |
