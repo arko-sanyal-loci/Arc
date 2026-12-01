@@ -1,0 +1,21 @@
+Confirmed domain and unattended-upgrades check — 2026-12-02 04:40 +06:00
+
+This note supersedes the earlier website-spelling question: the user confirmed evolutionvapes.com for both the website and support email.
+
+DNS changes remain pending. The mail-hosting provider and Billo Tech redirect destination are not yet confirmed. Hostinger management access remains unavailable, and no authoritative zone was read or changed.
+
+The user reports a screen stuck at unattended upgrades. Read-only checks of the accessible local machine found:
+- The installed unattended-upgrades.service runs unattended-upgrade-shutdown --wait-for-signal and has TimeoutStopSec=1800.
+- The journal records successful startup of this service at 2026-11-30 22:48:25 and graphical.target at 22:48:28.
+- apt-daily-upgrade completed successfully at 2026-12-01 06:51:10.
+- apt-daily completed successfully at 2026-12-02 00:36:52.
+- The dpkg log records Git/GStreamer upgrades and man-db trigger completion at 2026-12-02 04:33:22.
+- dpkg --audit returned no findings at the time of inspection.
+- The root filesystem reports 410 GB available.
+- Host process/lock ownership cannot be established from the isolated process namespace; system-bus access is denied.
+
+These observations do not establish a current unattended-upgrades hang. The exact screen wording, whether this is boot or shutdown, and whether the affected machine is the accessible laptop or another host still need confirmation.
+No package processes were killed, locks deleted, upgrade services disabled or firmware changed.
+
+Delivery status
+The original ZIP and second work-map update were sent to the user's Gmail. The original attachment was read back and its size verified. GitHub archive bytes and the second work-map text were independently read back and matched their local originals. VPS copying is still blocked.
