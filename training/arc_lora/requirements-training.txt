@@ -1,0 +1,6 @@
+# Optional; install only on a training machine. Pin after validating on your GPU stack.
+torch
+transformers>=4.44
+peft>=0.12
+datasets>=2.20
+bitsandbytes>=0.43   # CUDA (RTX 5060 Ti) only; Intel XPU needs an XPU torch build

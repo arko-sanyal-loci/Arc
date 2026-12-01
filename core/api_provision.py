@@ -116,12 +116,22 @@ class APIKeys:
             import yaml  # type: ignore
             cfg = yaml.safe_load(Path(config_path).read_text())
             keys = cfg.get("api_keys", {})
+            env = cls.from_env()
+
+            def resolve(value, fallback):
+                # "${VAR}" placeholders must never be sent as a literal credential.
+                if isinstance(value, str):
+                    value = os.path.expandvars(value)
+                    if "${" in value or value.startswith("$"):
+                        value = ""
+                return value or fallback
+
             return cls(
-                nexos=keys.get("nexos"),
-                xai=keys.get("xai"),
-                local=keys.get("local", "ollama"),
-                local_intel=keys.get("local_intel", "local"),
-                local_sglang=keys.get("local_sglang", "local"),
+                nexos=resolve(keys.get("nexos"), env.nexos),
+                xai=resolve(keys.get("xai"), env.xai),
+                local=resolve(keys.get("local"), env.local),
+                local_intel=resolve(keys.get("local_intel"), env.local_intel),
+                local_sglang=resolve(keys.get("local_sglang"), env.local_sglang),
             )
         except Exception:
             return cls.from_env()
@@ -217,8 +227,19 @@ async def health_check_all(keys: APIKeys) -> dict[Provider, ProviderHealth]:
 
 @dataclass
 class ChatMessage:
-    role:    str
-    content: str
+    role:         str
+    content:      str
+    tool_calls:   Optional[list] = None   # assistant tool-call turn (OpenAI format)
+    tool_call_id: Optional[str]  = None   # tool-result turn
+
+
+def _message_dict(m: "ChatMessage") -> dict:
+    d: dict = {"role": m.role, "content": m.content}
+    if m.tool_calls:
+        d["tool_calls"] = m.tool_calls
+    if m.tool_call_id:
+        d["tool_call_id"] = m.tool_call_id
+    return d
 
 
 @dataclass
@@ -244,6 +265,7 @@ class CompletionResponse:
     tokens_used:  int
     latency_ms:   float
     error:        Optional[str]  = None
+    tool_calls:   list           = field(default_factory=list)
 
 
 class APIProvisioner:
@@ -290,7 +312,9 @@ class APIProvisioner:
 
     # ── Routing ───────────────────────────────────────────────────────────────
 
-    def _pick_provider(self, requested: Provider) -> Provider:
+    def _pick_provider(
+        self, requested: Provider, allowed: Optional[set] = None,
+    ) -> Provider:
         """
         Follow the priority chain, falling back on health.
 
@@ -309,6 +333,8 @@ class APIProvisioner:
             Provider.XAI:          [Provider.XAI],
         }
         for p in chains.get(requested, [requested]):
+            if allowed is not None and p not in allowed:
+                continue
             h = self._health.get(p)
             if h and h.reachable:
                 return p
@@ -318,7 +344,7 @@ class APIProvisioner:
     # ── Completion ────────────────────────────────────────────────────────────
 
     async def complete(self, req: CompletionRequest) -> CompletionResponse:
-        provider = self._pick_provider(req.provider)
+        provider = self._pick_provider(req.provider, req.metadata.get("allowed_providers"))
         endpoint = PROVIDER_ENDPOINTS[provider]
         model    = req.model or PROVIDER_MODELS[provider]
         key      = self._keys.for_provider(provider)
@@ -333,7 +359,7 @@ class APIProvisioner:
         # requests that reach this provisioner outside the dashboard UI.
         from core.orientation import orient_messages
         oriented = orient_messages(req.messages, req.metadata.get("interaction_profile"))
-        raw_msgs: list[dict] = [{"role": m.role, "content": m.content} for m in oriented]
+        raw_msgs: list[dict] = [_message_dict(m) for m in oriented]
         raw_tools = req.tools or []
 
         # Apply prompt caching breakpoints for Claude-family models
@@ -381,7 +407,8 @@ class APIProvisioner:
                         latency_ms=latency,
                         error=f"HTTP {resp.status}: {data}",
                     )
-                content     = data["choices"][0]["message"]["content"]
+                message     = data["choices"][0]["message"]
+                content     = message.get("content") or ""
                 tokens_used = data.get("usage", {}).get("total_tokens", 0)
                 return CompletionResponse(
                     content=content,
@@ -389,6 +416,7 @@ class APIProvisioner:
                     model=model,
                     tokens_used=tokens_used,
                     latency_ms=latency,
+                    tool_calls=message.get("tool_calls") or [],
                 )
         except Exception as exc:
             latency = (time.monotonic() - t0) * 1000
@@ -406,7 +434,7 @@ class APIProvisioner:
         req: CompletionRequest,
     ) -> AsyncGenerator[str, None]:
         """Streaming completion — yields content chunks."""
-        provider = self._pick_provider(req.provider)
+        provider = self._pick_provider(req.provider, req.metadata.get("allowed_providers"))
         endpoint = PROVIDER_ENDPOINTS[provider]
         model    = req.model or PROVIDER_MODELS[provider]
         key      = self._keys.for_provider(provider)
@@ -419,7 +447,7 @@ class APIProvisioner:
 
         from core.orientation import orient_messages
         oriented = orient_messages(req.messages, req.metadata.get("interaction_profile"))
-        raw_msgs2: list[dict] = [{"role": m.role, "content": m.content} for m in oriented]
+        raw_msgs2: list[dict] = [_message_dict(m) for m in oriented]
         raw_tools2 = req.tools or []
 
         cache2 = PromptCacheLayer(

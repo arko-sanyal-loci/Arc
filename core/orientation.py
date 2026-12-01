@@ -152,6 +152,8 @@ def orient_messages(messages: list[Any], profile: dict[str, Any] | None = None) 
     normalized = [ChatMessage(
         role=m.role if hasattr(m, "role") else m.get("role", "user"),
         content=(m.content if hasattr(m, "content") else str(m.get("content", ""))),
+        tool_calls=getattr(m, "tool_calls", None),
+        tool_call_id=getattr(m, "tool_call_id", None),
     ) for m in messages]
     for item in normalized:
         if item.role == "system":

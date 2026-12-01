@@ -348,6 +348,55 @@ async def chat(req: ChatRequest):
     }
 
 
+# ── Agent workflow (tool loop; opt-in, local-only by default) ────────────────
+
+class AgentRunRequest(BaseModel):
+    messages:       list[dict]
+    model:          str | None = None
+    provider:       str = "LOCAL"
+    allowed_tools:  list[str] = []
+    allow_outbound: bool = False
+    weight_steps:   list[str] = []
+    max_steps:      int = 4
+    max_tokens:     int = 1024
+    temperature:    float = 0.7
+
+
+@app.post("/api/agent/run")
+async def agent_run(req: AgentRunRequest):
+    if not provisioner:
+        return JSONResponse({"error": "provisioner not ready"}, status_code=503)
+    if req.provider.upper() not in Provider.__members__:
+        return JSONResponse({"error": "unknown provider"}, status_code=400)
+    from core.agent_workflow import AgentWorkflow
+    from core.tool_dispatcher import dispatcher
+    from core import vps_ssh, lora_plan, workspace_files
+    vps_ssh.register(dispatcher)
+    lora_plan.register(dispatcher)
+    workspace_files.register(dispatcher)
+    try:
+        result = await AgentWorkflow(provisioner, dispatcher).run(
+            [ChatMessage(role=m["role"], content=m["content"]) for m in req.messages],
+            provider=Provider[req.provider.upper()], model=req.model,
+            allowed_tools=req.allowed_tools, allow_outbound=req.allow_outbound,
+            weight_steps=req.weight_steps, max_steps=req.max_steps, max_tokens=req.max_tokens, temperature=req.temperature,
+        )
+    except PermissionError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=403)
+    offline_ledger.record_work(actor="Arc", event_type="agent_run", title="Agent workflow run",
+        detail="Content omitted; ethical-core signature retained.", project="Arc agent",
+        metadata={"signature": result.signature, "stopped": result.stopped, "steps": result.steps,
+                  "tools": [t["tool"] for t in result.tool_log if t["executed"]]})
+    if result.stopped == "blocked":
+        return JSONResponse({"error": result.error, "signature": result.signature,
+                             "ethics_log": result.ethics_log}, status_code=403)
+    if result.error:
+        return JSONResponse({"error": result.error, "tool_log": result.tool_log}, status_code=502)
+    return {"signature": result.signature, "ethics_log": result.ethics_log,
+            "weight_steps_used": result.weight_steps_used, "content": result.content, "provider": result.provider, "model": result.model,
+            "steps": result.steps, "stopped": result.stopped, "tool_log": result.tool_log}
+
+
 # ── Chat (WebSocket streaming) ────────────────────────────────────────────────
 
 @app.websocket("/ws/chat")
