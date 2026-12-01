@@ -1,0 +1,53 @@
+Arc runtime and dual-KVM work archive
+Prepared 2026-12-02 (Asia/Dhaka)
+
+Scope
+This documents work performed in this conversation on December 1–2, plus clearly labelled findings from the two referenced Codex tasks. It is not a claim that all historical Arc work or the live VPS has been inventoried.
+
+Completed
+- Searched Gmail and local Copilot/workspace evidence for dual-KVM infrastructure and prior work.
+- Read the December 1 network/storage blueprint. It describes Hostinger as primary, TetraHost as standby, verified encrypted checkpoints, and one writer.
+- Located TetraHost provisioning evidence. Provisioning does not prove present server health, capacity, or login access.
+- Read both user-referenced Codex tasks: Build Arc Electron desktop app and Find Boost 1.88 tool dependencies.
+- Located the existing staged runtime adapter in arko-sanyal-loci/arc, commit 464c13cf0637417799cbdd438996845a6ad7c3dd, branch codex/inference-runtime-adapter.
+- Created an isolated local staging copy of that commit. No implementation changes were made to its runtime.
+- Parsed five Python files successfully: core/inference_runtime.py, core/model_stager.py, core/tier_stream.py, tests/test_inference_runtime.py and tests/test_tier_stream.py.
+- Attempted pytest for inference-runtime and tier-stream tests. The interpreter reported no module named pytest; those tests did not run.
+- Saved a local JSON handoff with verified findings and blockers.
+
+Referenced task findings, not fresh validation
+The Electron task reported synthetic replay tests passing but no verified Electron scaffolding, installers, live inference or GPU test completion. The Boost task reported installed Boost tools, GPU/OpenGL errors in the desktop app and a software-rendering launcher; the visual fix remained unverified. These reports do not establish deployment readiness.
+
+Runtime boundary
+The staged adapter separates predicted placement from backend-observed readiness. It has lease, capacity, timeout and cleanup contracts with mocked tests. Its own documentation explicitly excludes a concrete GPU backend, process launcher, model download, streaming transport and HTTP/WebSocket routing integration. No physical GPU residency or live inference was verified here.
+
+Infrastructure outcome
+No A/AAAA/PTR records were created. No heartbeat, replication schedule, failover, VPS deployment or service restart was performed.
+Assigned IPv6 addresses and desired per-node DNS names are unverified.
+The intended recovery model remains one writer with verified checkpoints and primary fencing before standby promotion. Heartbeat monitoring by itself does not establish state consistency.
+
+Access checks
+Hostinger MCP is not configured in this session.
+The December 1 DNS attempt failed because the sandbox denied network sockets.
+SSH failed on local ownership/permissions for /etc/ssh/ssh_config.d/20-systemd-ssh-proxy.conf. A December 2 read-only retry failed with the same error.
+No VPS destination directory or current deployment was verified. No files were copied to the VPS.
+
+Website request
+No website, Shopify SKU workflow, checkout or related plugin was created or deployed. The requested vape-sales functionality was declined. No existing website on the VPS was verified.
+
+Archive contents
+This package contains this report, a sanitized status JSON, a source snapshot of the staged commit (excluding its nested ZIP and environment example), and a per-file SHA-256 manifest.
+Credentials, raw Gmail messages, raw session logs, private host identifiers, SSH files and private handoff data are excluded from this shareable package.
+The source is existing staged work, not new code authored in this conversation.
+Delivery receipts are recorded separately after sending/uploading, so the archive remains immutable.
+
+Next work
+1. Restore permitted authenticated VPS/Hostinger access and inspect the actual service layout.
+2. Run the staged test suite in an isolated environment with its dependencies.
+3. Select and implement a concrete inference backend; verify readiness, cleanup and routing.
+4. Verify host identities, assigned IPv6 and desired DNS names before A/AAAA and provider PTR changes.
+5. Perform a checkpoint transfer and restore drill before recurring replication.
+6. Deploy a verified release to an explicit new destination with rollback and post-deploy checks.
+
+Source
+https://github.com/arko-sanyal-loci/arc/commit/464c13cf0637417799cbdd438996845a6ad7c3dd
