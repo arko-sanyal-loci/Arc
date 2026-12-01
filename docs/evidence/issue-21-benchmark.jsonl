@@ -1,0 +1,4 @@
+{"mode": "baseline", "samples": 50, "warmup": 10, "median_ms": 1.462, "p95_ms": 2.025}
+{"mode": "candidate", "samples": 50, "warmup": 10, "median_ms": 1.303, "p95_ms": 1.846}
+{"mode": "candidate", "samples": 50, "warmup": 10, "median_ms": 1.485, "p95_ms": 2.119}
+{"mode": "baseline", "samples": 50, "warmup": 10, "median_ms": 1.462, "p95_ms": 2.088}

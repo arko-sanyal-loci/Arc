@@ -36,6 +36,7 @@ from dataclasses import dataclass, field
 from enum import Enum, auto
 from pathlib import Path
 from typing import AsyncGenerator, Optional
+from urllib.parse import urlsplit
 
 import aiohttp
 
@@ -70,6 +71,21 @@ PROVIDER_ENDPOINTS = {
     Provider.XAI:    "https://api.x.ai/v1",
     Provider.ANTHROPIC: "https://api.anthropic.com/v1",
 }
+
+def project_memory_endpoint() -> str:
+    """Only a literal loopback OpenAI-compatible listener may receive private evidence."""
+    value = PROVIDER_ENDPOINTS[Provider.LOCAL]
+    if any(ord(ch) <= 32 or ord(ch) == 127 or ch == "\\" for ch in value):
+        raise ValueError("invalid local inference endpoint")
+    url = urlsplit(value)
+    if (url.scheme != "http" or url.hostname not in {"localhost", "127.0.0.1", "::1"}
+            or url.username is not None or url.password is not None
+            or url.path not in {"/v1", "/v1/"} or url.query or url.fragment
+            or not url.port):
+        raise ValueError("private memory requires a literal loopback inference endpoint")
+    host = "[::1]" if url.hostname == "::1" else "127.0.0.1"
+    return f"http://{host}:{url.port}/v1"
+
 
 PROVIDER_MODELS = {
     Provider.LOCAL:        os.environ.get("LOCI_LOCAL_MODEL", "arc-local"),
@@ -368,6 +384,7 @@ class CompletionRequest:
     enable_caching:   bool                 = True
     # Internal trusted agent callers only. HTTP chat does not set this.
     agent_cache_scope: Optional[AgentCacheScope] = None
+    private_project_memory: bool = False
 
 
 @dataclass
@@ -460,8 +477,20 @@ class APIProvisioner:
     # ── Completion ────────────────────────────────────────────────────────────
 
     async def complete(self, req: CompletionRequest) -> CompletionResponse:
-        provider = self._pick_provider(req.provider)
-        endpoint = PROVIDER_ENDPOINTS[provider]
+        if req.private_project_memory:
+            try:
+                if (req.provider is not Provider.LOCAL or req.model is not None or req.stream
+                        or req.tools or req.enable_caching or req.agent_cache_scope is not None
+                        or (self._session is not None and self._session.trust_env)):
+                    raise ValueError("unapproved private memory inference route")
+                endpoint = project_memory_endpoint()
+            except ValueError:
+                return CompletionResponse("", Provider.LOCAL, "", 0, 0.0,
+                                          "Private memory inference unavailable")
+            provider = Provider.LOCAL  # never call the provider fallback selector
+        else:
+            provider = self._pick_provider(req.provider)
+            endpoint = PROVIDER_ENDPOINTS[provider]
         model    = req.model or PROVIDER_MODELS[provider]
         key      = self._keys.for_provider(provider)
 
@@ -552,10 +581,14 @@ class APIProvisioner:
                 headers=headers,
                 json=payload,
                 timeout=aiohttp.ClientTimeout(total=120),
+                **({"allow_redirects": False} if req.private_project_memory else {}),
             ) as resp:
                 latency = (time.monotonic() - t0) * 1000
                 data = await resp.json()
                 if resp.status != 200:
+                    if req.private_project_memory:
+                        return CompletionResponse("", provider, model, 0, latency,
+                                                  "Private memory inference unavailable")
                     detail = (data.get("error", {}).get("type", "unknown")
                               if provider == Provider.ANTHROPIC else str(data))
                     return CompletionResponse(
@@ -603,7 +636,8 @@ class APIProvisioner:
                 model=model,
                 tokens_used=0,
                 latency_ms=latency,
-                error=str(exc),
+                error=("Private memory inference unavailable"
+                       if req.private_project_memory else str(exc)),
             )
 
     async def stream(
@@ -611,6 +645,8 @@ class APIProvisioner:
         req: CompletionRequest,
     ) -> AsyncGenerator[str, None]:
         """Streaming completion — yields content chunks."""
+        if req.private_project_memory:
+            raise ValueError("private project memory is not supported on streaming transport")
         provider = self._pick_provider(req.provider)
         endpoint = PROVIDER_ENDPOINTS[provider]
         model    = req.model or PROVIDER_MODELS[provider]

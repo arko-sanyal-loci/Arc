@@ -8,7 +8,7 @@ from core.api_provision import (
     APIKeys, APIProvisioner, ChatMessage, CompletionRequest, CompletionResponse, Provider,
 )
 from core.scratchpad import request_scratchpad
-from core.tool_loop import SAFE_TOOLS, complete_with_tools
+from core.tool_loop import SAFE_TOOLS, complete_with_tools, dispatcher
 
 
 def reply(content="", calls=None):
@@ -70,20 +70,30 @@ class ToolLoopTest(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("arc_browser_fetch", {s["function"]["name"] for s in model.requests[0].tools})
         self.assertEqual(json.loads(model.requests[1].messages[-1].content)["error"], "tool is not permitted")
 
-    async def test_browser_is_advertised_only_when_explicitly_enabled(self):
+    async def test_browser_flag_is_not_chat_authorization_and_calculator_still_works(self):
         model = FakeProvisioner([
-            reply(calls=[call("browser", "arc_browser_fetch", {"url": "https://example.com"})]),
-            reply("Fetched."),
+            reply(calls=[call("browser", "arc_browser_fetch", {"url": "https://example.invalid"}),
+                         call("calc", "arc_calculate", {"operation": "add", "a": 2, "b": 3})]),
+            reply("The answer is 5; browser unavailable."),
         ])
         with patch.dict(os.environ, {"ARC_BROWSER_FETCH_ENABLED": "1"}), patch(
-            "core.browser.fetch_page", return_value={
-                "source_url": "https://example.com/", "title": "Example", "text": "Hello"
-            }
-        ), request_scratchpad() as pad:
+            "core.browser.fetch_page", return_value={"text": "not reached"}
+        ) as fetch, patch.object(dispatcher, "dispatch", wraps=dispatcher.dispatch) as execute, \
+                request_scratchpad() as pad:
             result = await complete_with_tools(model, self.request(), pad)
-        self.assertEqual(result.content, "Fetched.")
-        self.assertIn("arc_browser_fetch", {s["function"]["name"] for s in model.requests[0].tools})
-        self.assertEqual(json.loads(model.requests[1].messages[-1].content)["text"], "Hello")
+        # External tool must be denied *before* dispatcher/handler; the real
+        # inert calculator dispatch is retained to prove a usable chat path.
+        fetch.assert_not_called()
+        self.assertEqual([c.args[0].name for c in execute.call_args_list], ["arc_calculate"])
+        self.assertEqual(result.content, "The answer is 5; browser unavailable.")
+        advertised = {s["function"]["name"] for s in model.requests[0].tools}
+        self.assertEqual(advertised, {"scratch_write", "scratch_read", "scratch_clear",
+                                      "arc_calculate", "arc_tool_health"})
+        browser, calc = model.requests[1].messages[-2:]
+        self.assertEqual(browser.tool_call_id, "browser")
+        self.assertEqual(json.loads(browser.content)["error"], "tool is not permitted")
+        self.assertEqual(calc.tool_call_id, "calc")
+        self.assertEqual(json.loads(calc.content)["result"], "5")
 
     async def test_malformed_and_oversized_arguments_return_errors_without_writing(self):
         model = FakeProvisioner([

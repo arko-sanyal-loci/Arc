@@ -39,7 +39,8 @@ def _registry_json() -> str:
 
 
 def authenticate_agent(*, authorization: str | None, agent_id: str,
-                       project_id: str, locus_id: str, provider: str) -> None:
+                       project_id: str, locus_id: str, provider: str,
+                       require_unique_token: bool = False) -> None:
     """Bind the caller's bearer secret to one agent and its allowed scope."""
     try:
         registry: Any = json.loads(_registry_json())
@@ -52,10 +53,15 @@ def authenticate_agent(*, authorization: str | None, agent_id: str,
         raise AgentAuthenticationError("agent credentials rejected")
     expected = entry.get("token")
     scheme, _, supplied = (authorization or "").partition(" ")
-    if (not isinstance(expected, str) or len(expected) < 32 or
+    if (not isinstance(expected, str) or not expected.isascii() or len(expected) < 32 or
             scheme.lower() != "bearer" or not supplied or
-            not hmac.compare_digest(supplied, expected)):
+            not hmac.compare_digest(supplied.encode("utf-8"), expected.encode("utf-8"))):
         raise AgentAuthenticationError("agent credentials rejected")
+    if require_unique_token and any(
+        name != agent_id and isinstance(other, dict) and other.get("token") == expected
+        for name, other in registry.items()
+    ):
+        raise AgentAuthenticationError("project memory requires an unshared agent credential")
     projects = entry.get("projects", {})
     loci = projects.get(project_id) if isinstance(projects, dict) else None
     providers = entry.get("providers", ["LOCAL"])

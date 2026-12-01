@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="title description">
+  <title id="title">Arc X·I</title>
+  <desc id="description">An X, a centered dot, and an I shaped like a text cursor.</desc>
+  <defs>
+    <linearGradient id="edge" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#7C3AED"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="#090C17" stroke="url(#edge)" stroke-width="4"/>
+  <path d="M13 21 24 43 M24 21 13 43" fill="none" stroke="#EDF0FF" stroke-width="4.2" stroke-linecap="round"/>
+  <circle cx="32" cy="32" r="3.4" fill="#53E1CB"/>
+  <path d="M41 21h11 M46.5 21v22 M41 43h11" fill="none" stroke="#EDF0FF" stroke-width="4.2" stroke-linecap="round"/>
+</svg>

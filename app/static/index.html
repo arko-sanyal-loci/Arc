@@ -37,12 +37,9 @@
     padding: 18px 16px 14px; border-bottom: 1px solid var(--border);
     display: flex; align-items: center; gap: 10px;
   }
-  .arc-logo {
-    width: 28px; height: 28px; border-radius: 8px;
-    background: linear-gradient(135deg, var(--accent) 0%, #9f6cff 100%);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 14px; font-weight: 700; color: #fff; flex-shrink: 0;
-  }
+  .arc-logo { display: block; flex-shrink: 0; }
+  .chat-brand { display: flex; align-items: center; gap: 8px; }
+  .mobile-brand-mark { display: none; }
   #sidebar-header h1 { font-size: 16px; font-weight: 600; }
   #new-chat-btn {
     margin: 12px; padding: 9px 14px; background: var(--surface2);
@@ -146,12 +143,7 @@
     flex: 1; display: flex; flex-direction: column; align-items: center;
     justify-content: center; gap: 10px; color: var(--text-dim); padding: 24px;
   }
-  #empty-state .big-logo {
-    width: 56px; height: 56px; border-radius: 16px;
-    background: linear-gradient(135deg, var(--accent) 0%, #9f6cff 100%);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 26px; font-weight: 700; color: #fff; margin-bottom: 6px;
-  }
+  #empty-state .big-logo { display: block; margin-bottom: 6px; }
   #empty-state h2 { font-size: 22px; color: var(--text); }
   #empty-state p  { font-size: 14px; text-align: center; max-width: 400px; }
   .suggestion-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
@@ -204,6 +196,27 @@
   .telemetry-metrics { display:grid; grid-template-columns:1fr 1fr; gap:5px; color:var(--text-dim); margin-top:6px; font-family:var(--mono); font-size:11px; }
   .telemetry-alert { margin-top:6px; padding:6px 8px; border-radius:6px; font-size:11px; background:#302717; color:var(--yellow); }
   .telemetry-alert.critical { background:#351d1d; color:var(--red); }
+  #chat-header { gap: 10px; flex-wrap: wrap; }
+  #tool-scope { margin: 12px 24px 0; padding: 8px 12px; border: 1px solid var(--border);
+    border-radius: 9px; background: var(--surface); font-size: 12px; }
+  #tool-scope summary { cursor: pointer; font-weight: 600; }
+  #tool-scope ul { padding-left: 20px; margin: 8px 0; }
+  .scope-note, #capabilities-state, #chat-state { color: var(--text-dim); font-size: 12px; }
+  .route-chip { color: var(--text-dim); font-size: 12px; white-space: nowrap; }
+  .reply-error { border-color: var(--red) !important; }
+  .message { min-width: 0; overflow-wrap: anywhere; }
+  .message-content { min-width: 0; }
+  #mobile-new-chat { display: none; }
+  @media (max-width: 640px) { #mobile-new-chat { display: inline-block; } }
+  .suggestion-card { color: var(--text); font-family: inherit; }
+  #gpu-overlay { width: min(330px, calc(100vw - 36px)); }
+  @media (max-width: 640px) {
+    #sidebar { display: none; }
+    #chat-header, #messages, #input-area { padding-left: 12px; padding-right: 12px; }
+    #tool-scope { margin-left: 12px; margin-right: 12px; }
+    #chat-header .chat-brand { flex-basis: 100%; }
+    .mobile-brand-mark { display: block; }
+  }
 </style>
 </head>
 <body>
@@ -211,7 +224,7 @@
   <!-- Sidebar -->
   <aside id="sidebar">
     <div id="sidebar-header">
-      <div class="arc-logo">A</div>
+      <img class="arc-logo" src="/static/arc-xi-mark.svg" width="28" height="28" alt="">
       <h1>Arc</h1>
     </div>
     <button id="new-chat-btn" onclick="newChat()">
@@ -220,94 +233,69 @@
       </svg>
       New conversation
     </button>
-    <div id="history"></div>
+    <div id="history" aria-label="Recent chat labels; not saved conversations"></div>
     <div id="status-bar">
-      <div class="status-row">
-        <span><span class="dot" id="hb-dot"></span>Heartbeat</span>
-        <span id="hb-tick" style="font-family:var(--mono)">—</span>
-      </div>
-      <div class="status-row">
-        <span>RTX</span>
-        <span style="display:flex;align-items:center;width:60%">
-          <div class="vram-bar"><div class="vram-fill" id="rtx-bar" style="width:0%"></div></div>
-          <span id="rtx-pct" style="margin-left:6px;font-family:var(--mono);min-width:32px">—</span>
-        </span>
-      </div>
-      <div class="status-row">
-        <span>Arc B70</span>
-        <span style="display:flex;align-items:center;width:60%">
-          <div class="vram-bar"><div class="vram-fill" id="arc-bar" style="width:0%"></div></div>
-          <span id="arc-pct" style="margin-left:6px;font-family:var(--mono);min-width:32px">—</span>
-        </span>
-      </div>
-      <div class="status-row" style="margin-top:2px">
-        <span><span class="dot" id="nexos-dot"></span>nexos</span>
-        <span><span class="dot" id="xai-dot"></span>xAI</span>
-        <span><span class="dot" id="local-dot"></span>local</span>
-      </div>
+      <div class="status-row"><span>Workspace</span><span id="workspace-state">Checking</span></div>
+      <div class="status-row"><span>Host GPUs</span><span id="gpu-summary">Not checked</span></div>
+      <div class="status-row"><span>Request GPU</span><span>Not attributed</span></div>
     </div>
   </aside>
 
   <!-- Main -->
   <main id="main">
     <div id="chat-header">
-      <span style="font-size:14px;color:var(--text-dim)" id="chat-title">Arc</span>
+      <div class="chat-brand">
+        <img class="mobile-brand-mark" src="/static/arc-xi-mark.svg" width="24" height="24" alt="">
+        <span style="font-size:14px;color:var(--text-dim)" id="chat-title">Arc</span>
+      </div>
       <label class="cc-muted">Interaction profile <select id="interaction-profile" aria-label="Interaction profile"></select></label>
       <button id="command-center-toggle" onclick="toggleCommandCenter()">Command center</button>
       <button id="gpu-overlay-toggle" onclick="toggleTelemetry()">GPU telemetry</button>
-      <div id="model-selector" onclick="cycleProvider()">
-        <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-          <circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.5"/>
-          <path d="M6 1v5l3 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-        </svg>
-        <span id="model-label">Local</span>
-        <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
-          <path d="M2 3.5l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </div>
+      <button id="mobile-new-chat" type="button" onclick="newChat()">New chat</button><span id="route-label" class="route-chip">Route request: LOCAL</span>
     </div>
+    <details id="tool-scope">
+      <summary id="tools-summary">Chat tools · checking</summary>
+      <p id="capabilities-state" aria-live="polite">Checking what this Arc server exposes.</p>
+      <ul id="tools-list"></ul>
+      <p class="scope-note">Calculation is read-only. Scratch changes last for one request only. No browser,
+        shell, or filesystem actions are offered in this chat.</p>
+    </details>
 
-    <div id="messages">
+    <details id="project-review" hidden style="margin: 8px 24px; padding: 8px; border: 1px solid var(--border)">
+      <summary>Project memory · review only</summary>
+      <p id="project-review-state" role="status" aria-live="polite">Memory Off</p>
+      <div id="project-review-enroll">
+        <label>One-time local review code
+          <input id="project-review-code" type="password" maxlength="43" autocomplete="off" spellcheck="false">
+        </label>
+        <button id="project-review-unlock" type="button" onclick="unlockProjectReview()">Unlock local review</button>
+      </div>
+      <div id="project-review-mode" hidden>
+        <label><input id="project-memory-on" type="checkbox" autocomplete="off" onchange="changeProjectMemory()"> Use the approved project facts</label>
+        <button id="project-review-lock" type="button" onclick="lockProjectReview()">Lock review</button>
+      </div>
+      <p class="scope-note">Defaults to Off. Private turns are not added to chat history; switching Off removes them from this view. Review replies are single-turn and do not use tools or profiles.</p>
+    </details>
+
+    <div id="messages" role="log" aria-label="Conversation">
       <div id="empty-state">
-        <div class="big-logo">A</div>
-        <h2>Arc</h2>
-        <p>Loci-powered local AI with dynamic GPU offloading across Arc B70 and RTX 5060 Ti</p>
+        <img class="big-logo" src="/static/arc-xi-mark.svg" width="56" height="56" alt="">
+        <h2>Make something with Arc</h2>
+        <p>Ask a question, work through a calculation, or start a draft.</p>
         <div class="suggestion-grid">
-          <div class="suggestion-card" onclick="suggest('What is my current memory state?')">
-            <div class="s-icon">🧠</div>
-            <div>Memory state</div>
-            <div class="s-text">What is my current memory state?</div>
-          </div>
-          <div class="suggestion-card" onclick="suggest('Show me GPU utilisation')">
-            <div class="s-icon">⚡</div>
-            <div>GPU status</div>
-            <div class="s-text">Show me GPU utilisation</div>
-          </div>
-          <div class="suggestion-card" onclick="suggest('Search memory for recent context')">
-            <div class="s-icon">🔍</div>
-            <div>Search memory</div>
-            <div class="s-text">Search memory for recent context</div>
-          </div>
-          <div class="suggestion-card" onclick="suggest('Run a quick self-test')">
-            <div class="s-icon">🧪</div>
-            <div>Self-test</div>
-            <div class="s-text">Run a quick self-test</div>
-          </div>
+          <button type="button" class="suggestion-card" onclick="suggest('Calculate 17 × 23 and report the result.')">Try a calculation</button>
+          <button type="button" class="suggestion-card" onclick="suggest('Help me outline a short project brief.')">Outline a project</button>
         </div>
       </div>
     </div>
 
     <div id="input-area">
-      <div class="input-hints">
-        <span class="hint-chip" onclick="suggest('@memory search...')">@memory</span>
-        <span class="hint-chip" onclick="suggest('@status')">@status</span>
-        <span class="hint-chip" onclick="suggest('@ingest ')">@ingest</span>
-        <span class="hint-chip" onclick="cycleProvider()">Switch provider</span>
-      </div>
+      <div id="chat-state" role="status" aria-live="polite">Ready to compose.</div>
       <div id="input-box">
-        <textarea id="message-input" rows="1" placeholder="Message Arc…"
+        <textarea id="message-input" rows="1" maxlength="4000" aria-label="Message Arc" placeholder="Message Arc…"
           onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
-        <button id="send-btn" onclick="sendMessage()" title="Send">
+        <label id="draft-control" hidden><input id="draft-opt-in" type="checkbox"> Allow text draft</label>
+        <button id="send-btn" onclick="sendMessage()" title="Send" aria-label="Send message">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
             <path d="M14 2L2 7l5 2 2 5 5-12z" fill="currentColor"/>
           </svg>
@@ -331,172 +319,290 @@
 </aside>
 
 <script>
-// ── State ──────────────────────────────────────────────────────────────────
-const PROVIDERS = ['LOCAL', 'NEXOS', 'XAI', 'ANTHROPIC'];
-const PROVIDER_LABELS = { LOCAL: 'Local', NEXOS: 'nexos.ai', XAI: 'xAI Grok', ANTHROPIC: 'Anthropic Claude' };
-let currentProvider = 0;
-let ws = null;
-let isStreaming = false;
-let conversations = [];
-let currentConvId = null;
-let statusInterval = null;
+// ── Chat ──────────────────────────────────────────────────────────
+const REQUESTED_ROUTE = 'LOCAL';
+const TOOL_LABELS = {
+  arc_calculate: 'Calculator · read-only', arc_tool_health: 'Dispatcher status · read-only',
+  scratch_write: 'Scratch write · this request only', scratch_read: 'Scratch read · this request only',
+  scratch_clear: 'Scratch clear · this request only'
+};
+let pending = false;
 let telemetryVisible = false;
 let commandCenterVisible = false;
-let currentProfileId = localStorage.getItem('arc-profile-id') || 'arko-sanyal';
+let currentProfileId = localStorage.getItem('arc-profile-id') || '';
+let committedTurns = [];
+let activeHistoryLabel = null;
+let reviewActive = false;
+const privateReviewRows = new Set();
+const emptyMarkup = document.getElementById('empty-state').outerHTML;
 
-// ── WebSocket ──────────────────────────────────────────────────────────────
-function connectWS() {
-  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-  ws = new WebSocket(`${proto}//${location.host}/ws/chat`);
-  ws.onclose = () => { ws = null; setTimeout(connectWS, 3000); };
-  ws.onerror = () => {};
-  ws.onmessage = handleWSMessage;
-}
-connectWS();
+function byId(id) { return document.getElementById(id); }
 
-// ── Send ───────────────────────────────────────────────────────────────────
-let streamBuffer = '';
-let streamEl = null;
-
-function handleWSMessage(event) {
-  const data = JSON.parse(event.data);
-  if (data.type === 'start') {
-    streamBuffer = '';
-    streamEl = addBubble('arc', '', true);
-    document.getElementById('send-btn').disabled = true;
-    isStreaming = true;
-  } else if (data.type === 'chunk') {
-    streamBuffer += data.content;
-    if (streamEl) streamEl.innerHTML = renderMarkdown(streamBuffer);
-    scrollToBottom();
-  } else if (data.type === 'done') {
-    if (streamEl) {
-      streamEl.classList.remove('streaming');
-      addMeta(streamEl.closest('.message'), PROVIDERS[currentProvider]);
+async function loadCapabilities() {
+  const list = byId('tools-list');
+  list.replaceChildren();
+  try {
+    const r = await fetch('/api/chat/capabilities');
+    if (!r.ok) throw new Error('capability read failed');
+    const data = await r.json();
+    if (data.transport !== 'rest' || !Array.isArray(data.tools)) throw new Error('invalid capability reply');
+    const names = [...new Set(data.tools.map(x => x?.name).filter(name => Object.hasOwn(TOOL_LABELS, name)))];
+    for (const name of names) {
+      const item = document.createElement('li');
+      item.textContent = TOOL_LABELS[name];
+      list.appendChild(item);
     }
-    document.getElementById('send-btn').disabled = false;
-    isStreaming = false;
-    saveToHistory();
-  } else if (data.type === 'error') {
-    if (streamEl) streamEl.innerHTML = `<span style="color:var(--red)">${escapeHtml(data.error)}</span>`;
-    document.getElementById('send-btn').disabled = false;
-    isStreaming = false;
+    byId('tools-summary').textContent = 'Chat tools · ' + names.length + ' reported';
+    byId('capabilities-state').textContent = data.dispatcher_initialized === true
+      ? 'Reported by this server. A listing does not confirm that a tool was used.'
+      : 'Server reports registered tools, but its chat dispatcher is not initialized.';
+    byId('draft-control').hidden = data.text_draft_opt_in !== true;
+    byId('workspace-state').textContent = data.dispatcher_initialized === true ? 'Configured' : 'Unavailable';
+  } catch {
+    byId('tools-summary').textContent = 'Chat tools · unknown';
+    byId('capabilities-state').textContent = 'This server has not reported a tool inventory.';
+    byId('workspace-state').textContent = 'Unknown';
   }
 }
 
-function sendMessage() {
-  const input = document.getElementById('message-input');
-  const text = input.value.trim();
-  if (!text || isStreaming) return;
+async function reviewFetch(action, payload = {}) {
+  return fetch('/api/project-review/' + action, {
+    method: 'POST', credentials: 'same-origin', cache: 'no-store', redirect: 'error',
+    headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+  });
+}
 
+function clearPrivateReviewRows() {
+  for (const row of privateReviewRows) row.remove();
+  privateReviewRows.clear();
+}
+
+function changeProjectMemory() {
+  const on = reviewActive && byId('project-memory-on').checked === true;
+  if (!on) {
+    byId('project-memory-on').checked = false;
+    if (privateReviewRows.size) byId('message-input').value = '';
+    clearPrivateReviewRows();
+  }
+  byId('project-review-state').textContent = on ? 'Memory On · approved project only' : 'Memory Off';
+}
+
+function applyProjectReviewState(active) {
+  reviewActive = active === true;
+  byId('project-review-mode').hidden = !reviewActive;
+  byId('project-review-enroll').hidden = reviewActive;
+  byId('project-memory-on').checked = false;
+  changeProjectMemory();
+}
+
+async function loadProjectReview() {
+  byId('project-memory-on').checked = false;
+  try {
+    const r = await reviewFetch('status');
+    if (!r.ok) return;
+    const state = await r.json();
+    if (state.enabled !== true) return;
+    byId('project-review').hidden = false;
+    applyProjectReviewState(state.active);
+  } catch { /* Disabled or unavailable stays hidden and off. */ }
+}
+
+async function unlockProjectReview() {
+  if (pending || byId('project-review-unlock').disabled) return;
+  const input = byId('project-review-code');
+  const code = input.value;
+  input.value = '';
+  if (!code) return;
+  byId('project-review-unlock').disabled = true;
+  try {
+    const r = await reviewFetch('unlock', {code});
+    if (!r.ok) throw new Error('unlock unavailable');
+    const state = await r.json();
+    if (state.active !== true) throw new Error('not unlocked');
+    applyProjectReviewState(true);
+  } catch {
+    byId('project-review-state').textContent = 'Unlock did not succeed. Memory Off.';
+  } finally {
+    byId('project-review-unlock').disabled = false;
+  }
+}
+
+async function lockProjectReview() {
+  if (pending) return;
+  applyProjectReviewState(false);
+  try {
+    const r = await reviewFetch('lock');
+    if (!r.ok) throw new Error('lock unavailable');
+  } catch {
+    byId('project-review-state').textContent = 'Memory Off here. Could not confirm server lock; known grant expires automatically.';
+  }
+}
+
+function renderProjectSources(container, raw) {
+  // Receipt is server evidence, not model-generated markup.
+  const details = document.createElement('details');
+  const label = document.createElement('summary');
+  label.textContent = 'Retrieved project sources';
+  details.appendChild(label);
+  const list = document.createElement('ul');
+  for (const source of Array.isArray(raw) ? raw.slice(0, 3) : []) {
+    if (typeof source?.source_uri !== 'string' || typeof source.version_id !== 'string') continue;
+    let href;
+    try {
+      href = new URL(source.source_uri);
+      if (href.protocol !== 'https:' || !href.hostname || href.username || href.password || href.search) continue;
+    } catch { continue; }
+    const item = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = href.href;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = href.href;
+    const version = document.createElement('div');
+    version.textContent = 'Version ' + source.version_id + (source.supersedes_id ? ' · corrected record' : '');
+    item.appendChild(a);
+    item.appendChild(version);
+    list.appendChild(item);
+  }
+  if (!list.childElementCount) {
+    const none = document.createElement('p');
+    none.textContent = 'No verified project sources matched.';
+    details.appendChild(none);
+  } else details.appendChild(list);
+  container.appendChild(details);
+}
+
+function setPending(value, detail) {
+  pending = value;
+  byId('send-btn').disabled = value;
+  byId('message-input').disabled = value;
+  byId('new-chat-btn').disabled = value;
+  byId('mobile-new-chat').disabled = value;
+  byId('project-memory-on').disabled = value;
+  byId('project-review-lock').disabled = value;
+  byId('chat-state').textContent = detail;
+  byId('messages').setAttribute('aria-busy', value ? 'true' : 'false');
+}
+
+function traceReceipt(data) {
+  const usable = value => typeof value === 'string' && value.trim() ? value.slice(0, 160) : 'not reported';
+  const text = [
+    'Requested: ' + REQUESTED_ROUTE,
+    'Server reported route: ' + usable(data.provider),
+    'Server reported model: ' + usable(data.model),
+    'GPU: not attributed'
+  ];
+  if (Number.isFinite(data.latency_ms)) text.push(data.latency_ms + ' ms provider time');
+  if (Number.isInteger(data.tokens_used) && data.tokens_used > 0) text.push(data.tokens_used + ' tokens reported');
+  return text.join(' · ');
+}
+
+async function sendMessage() {
+  const input = byId('message-input');
+  const text = input.value.trim();
+  if (!text || pending) return;
+  const privateTurn = reviewActive && byId('project-memory-on').checked === true;
+  const draftOptIn = byId('draft-opt-in');
+  const allowDraft = !privateTurn && draftOptIn.checked === true && !byId('draft-control').hidden;
+  draftOptIn.checked = false;
   hideEmpty();
-  addBubble('user', text);
+  const userBubble = addBubble('user', text);
   input.value = '';
   autoResize(input);
-
-  // Handle special commands
-  if (text.startsWith('@status')) { fetchStatus(); return; }
-  if (text.startsWith('@memory search')) {
-    const q = text.replace('@memory search', '').trim();
-    fetchMemorySearch(q);
-    return;
+  const el = addBubble('arc', 'Arc is working…', true);
+  if (privateTurn) {
+    privateReviewRows.add(userBubble.closest('.message'));
+    privateReviewRows.add(el.closest('.message'));
   }
-  if (text.startsWith('@ingest ')) {
-    const content = text.replace('@ingest ', '');
-    fetchIngest(content);
-    return;
-  }
-
-  if (!ws || ws.readyState !== WebSocket.OPEN) {
-    fallbackFetch(text);
-    return;
-  }
-
-  const messages = buildMessages(text);
-  ws.send(JSON.stringify({
-    messages,
-    provider: PROVIDERS[currentProvider],
-    profile_id: currentProfileId,
-    max_tokens: 1024,
-    temperature: 0.7,
-  }));
-}
-
-function fallbackFetch(text) {
-  const messages = buildMessages(text);
-  const el = addBubble('arc', '', true);
-  document.getElementById('send-btn').disabled = true;
-
-  fetch('/api/chat', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ messages, provider: PROVIDERS[currentProvider], profile_id: currentProfileId }),
-  })
-  .then(r => r.json())
-  .then(data => {
-    el.classList.remove('streaming');
-    el.innerHTML = renderMarkdown(data.content || data.error || 'No response');
-    addMeta(el.closest('.message'), PROVIDERS[currentProvider]);
-    document.getElementById('send-btn').disabled = false;
-    scrollToBottom();
-  })
-  .catch(e => {
-    el.innerHTML = `<span style="color:var(--red)">${escapeHtml(e.message)}</span>`;
-    el.classList.remove('streaming');
-    document.getElementById('send-btn').disabled = false;
-  });
-}
-
-// ── Special commands ───────────────────────────────────────────────────────
-function fetchStatus() {
-  fetch('/api/status')
-    .then(r => r.json())
-    .then(data => {
-      const el = addBubble('arc', '');
-      el.innerHTML = `<strong>Arc Engine Status</strong><pre><code>${escapeHtml(JSON.stringify(data, null, 2))}</code></pre>`;
-      scrollToBottom();
+  setPending(true, privateTurn ? 'Waiting for the local project review.' : 'Waiting for Arc. Chat tools can run within this request.');
+  let finalState = 'Request did not complete.';
+  let errorMessage = 'Arc did not return a reply. Try again.';
+  try {
+    const r = privateTurn ? await reviewFetch('chat', {message: text}) : await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: buildMessages(text), provider: REQUESTED_ROUTE, profile_id: currentProfileId || null, allow_text_draft: allowDraft }),
     });
-}
-
-function fetchMemorySearch(q) {
-  fetch(`/api/memory/search?q=${encodeURIComponent(q)}&limit=5`)
-    .then(r => r.json())
-    .then(data => {
-      const el = addBubble('arc', '');
-      const results = data.results || [];
-      if (!results.length) {
-        el.innerHTML = '<em>No memory nodes matched.</em>';
-      } else {
-        el.innerHTML = `<strong>Memory search: "${escapeHtml(q)}"</strong><br><br>` +
-          results.map(r =>
-            `<div style="padding:8px;border:1px solid var(--border);border-radius:7px;margin-bottom:6px">
-              <span style="font-family:var(--mono);font-size:11px;color:var(--text-dim)">${escapeHtml(r.node_id)}</span>
-              <span class="provider-badge">${escapeHtml(r.category)}</span><br>
-              <span style="font-size:13px">${escapeHtml(r.content)}</span>
-             </div>`
-          ).join('');
+    if (!r.ok) {
+      if (privateTurn) {
+        if (r.status === 403) applyProjectReviewState(false);
+        errorMessage = 'Local project review unavailable. Request was not sent to another chat route.';
+        throw new Error('review failed');
       }
-      scrollToBottom();
-    });
-}
-
-function fetchIngest(content) {
-  fetch('/api/memory/ingest', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ content, category: 'STANDARD' }),
-  })
-  .then(r => r.json())
-  .then(data => {
-    const el = addBubble('arc', '');
-    el.innerHTML = `<span style="color:var(--green)">✓ Ingested</span> → node <code>${escapeHtml(data.node_id)}</code>`;
+      errorMessage = r.status === 503 ? 'Arc chat is not ready on this server.' :
+        r.status === 400 ? 'Arc rejected this request. Check the selected profile.' :
+        'Arc could not complete the request (HTTP ' + r.status + ').';
+      throw new Error('chat failed');
+    }
+    const data = await r.json();
+    if (typeof data.content !== 'string' || !data.content.trim()) {
+      errorMessage = 'Arc returned no usable text.';
+      throw new Error('no text');
+    }
+    if (privateTurn) {
+      if (data.project_memory?.enabled !== true) throw new Error('missing project receipt');
+      el.textContent = data.content;
+      renderProjectSources(el.closest('.message'), data.project_memory.sources);
+    } else el.innerHTML = renderMarkdown(data.content);
+    addMeta(el.closest('.message'), traceReceipt(data));
+    if (allowDraft && data.text_draft?.name === 'arc-draft.txt' &&
+        data.text_draft.mime === 'text/plain' && typeof data.text_draft.text === 'string') {
+      appendTextDraft(el.closest('.message'), data.text_draft.text);
+    }
+    if (!privateTurn) {
+      committedTurns.push({ role: 'user', content: text }, { role: 'assistant', content: data.content });
+      committedTurns = committedTurns.slice(-12);
+      saveToHistory();
+    }
+    finalState = privateTurn ? 'Project review reply ready.' : 'Reply ready.';
+  } catch {
+    el.textContent = errorMessage;
+    el.classList.add('reply-error');
+    if (!privateTurn) input.value = text; // Never move a private prompt into the ordinary composer.
+    if (privateTurn && !reviewActive) finalState = errorMessage;
+    autoResize(input);
+  } finally {
+    el.classList.remove('streaming');
+    setPending(false, finalState);
     scrollToBottom();
-  });
+  }
 }
 
 // ── Helpers ────────────────────────────────────────────────────────────────
+function appendTextDraft(container, text) {
+  if (!container || new TextEncoder().encode(text).length > 6144) return;
+  const preview = document.createElement('details');
+  const label = document.createElement('summary');
+  label.textContent = 'Review plain-text draft';
+  const body = document.createElement('pre');
+  body.style.whiteSpace = 'pre-wrap';
+  body.textContent = text;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = 'Save text draft';
+  button.addEventListener('click', () => {
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'arc-draft.txt';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  preview.append(label, body, button);
+  container.appendChild(preview);
+}
+
 function buildMessages(text) {
-  return [{ role: 'user', content: text }];
+  const recent = [];
+  let budget = 12000 - text.length;
+  for (let i = committedTurns.length - 2; i >= 0; i -= 2) {
+    const turn = committedTurns.slice(i, i + 2);
+    const size = turn.reduce((n, m) => n + m.content.length, 0);
+    if (size > budget) break;
+    budget -= size;
+    recent.unshift(...turn);
+  }
+  return [...recent, { role: 'user', content: text }];
 }
 
 function hideEmpty() {
@@ -510,20 +616,18 @@ function addBubble(role, text, streaming = false) {
   msg.className = `message ${role}`;
   const initial = role === 'arc' ? 'A' : '👤';
   const html = `<div class="avatar ${role}">${initial}</div>
-    <div class="bubble ${role}${streaming ? ' streaming' : ''}">${renderMarkdown(text)}</div>`;
+    <div class="message-content"><div class="bubble ${role}${streaming ? ' streaming' : ''}">${renderMarkdown(text)}</div></div>`;
   msg.innerHTML = html;
   container.appendChild(msg);
   scrollToBottom();
   return msg.querySelector('.bubble');
 }
 
-function addMeta(msgEl, provider) {
+function addMeta(msgEl, receipt) {
   const meta = document.createElement('div');
   meta.className = 'meta';
-  const label = PROVIDER_LABELS[provider] || provider;
-  const badgeClass = provider.toLowerCase();
-  meta.innerHTML = `<span class="provider-badge ${badgeClass}">${label}</span>`;
-  msgEl.appendChild(meta);
+  meta.textContent = receipt;
+  msgEl.querySelector('.bubble').after(meta);
 }
 
 function renderMarkdown(text) {
@@ -562,65 +666,31 @@ function suggest(text) {
   autoResize(input);
 }
 
-function cycleProvider() {
-  currentProvider = (currentProvider + 1) % PROVIDERS.length;
-  document.getElementById('model-label').textContent = PROVIDER_LABELS[PROVIDERS[currentProvider]];
-}
-
 function newChat() {
-  const container = document.getElementById('messages');
-  container.innerHTML = '';
-  const e = document.createElement('div');
-  e.id = 'empty-state';
-  e.innerHTML = document.querySelector('#empty-state')?.innerHTML || '<p>New conversation</p>';
-  container.appendChild(e);
+  if (pending) return;
+  byId('project-memory-on').checked = false;
+  changeProjectMemory();
+  committedTurns = [];
+  activeHistoryLabel = null;
+  byId('messages').innerHTML = emptyMarkup;
+  byId('chat-state').textContent = 'Ready to compose.';
+  byId('message-input').value = '';
+  autoResize(byId('message-input'));
 }
 
 function saveToHistory() {
-  const msgs = document.querySelectorAll('.message.user .bubble');
-  if (!msgs.length) return;
+  const msgs = Array.from(document.querySelectorAll('.message.user .bubble'))
+    .filter(el => !privateReviewRows.has(el.closest('.message')));
+  if (!msgs.length || activeHistoryLabel) return;
   const first = msgs[0].textContent.slice(0, 48) + (msgs[0].textContent.length > 48 ? '…' : '');
   const item = document.createElement('div');
   item.className = 'history-item';
   item.textContent = first;
   document.getElementById('history').prepend(item);
+  activeHistoryLabel = item;
 }
 
 // ── Status polling ─────────────────────────────────────────────────────────
-function pollStatus() {
-  fetch('/api/status')
-    .then(r => r.json())
-    .then(data => {
-      // Heartbeat
-      const tick = data.heartbeat?.tick_id ?? 0;
-      document.getElementById('hb-tick').textContent = tick ? `#${tick}` : '—';
-      const hbDot = document.getElementById('hb-dot');
-      hbDot.className = `dot ${data.heartbeat?.tick_id ? 'green' : 'red'}`;
-
-      // GPU
-      const rtxPct = data.gpu?.rtx?.util_pct ?? 0;
-      const arcPct = data.gpu?.arc?.util_pct ?? 0;
-      document.getElementById('rtx-bar').style.width = rtxPct + '%';
-      document.getElementById('arc-bar').style.width = arcPct + '%';
-      document.getElementById('rtx-pct').textContent = rtxPct + '%';
-      document.getElementById('arc-pct').textContent = arcPct + '%';
-    })
-    .catch(() => {});
-
-  fetch('/api/health')
-    .then(r => r.json())
-    .then(data => {
-      const dot = (name, id) => {
-        const h = data[name] || {};
-        document.getElementById(id).className = `dot ${h.reachable ? 'green' : 'red'}`;
-      };
-      dot('LOCAL', 'local-dot');
-      dot('NEXOS', 'nexos-dot');
-      dot('XAI',   'xai-dot');
-    })
-    .catch(() => {});
-}
-
 function toggleTelemetry() {
   telemetryVisible = !telemetryVisible;
   document.getElementById('gpu-overlay').hidden = !telemetryVisible;
@@ -642,8 +712,8 @@ function loadProfiles() {
   fetch('/api/profiles').then(r => r.json()).then(data => {
     const profiles = data.profiles || [];
     const select = document.getElementById('interaction-profile');
-    select.innerHTML = profiles.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('');
-    if (!profiles.some(p => p.id === currentProfileId)) currentProfileId = profiles[0]?.id || '';
+    select.innerHTML = '<option value="">No profile</option>' + profiles.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('');
+    if (!profiles.some(p => p.id === currentProfileId)) currentProfileId = '';
     select.value = currentProfileId;
     select.onchange = () => { currentProfileId = select.value; localStorage.setItem('arc-profile-id', currentProfileId); };
     document.getElementById('profile-note').textContent = data.identity_note || 'Reference profiles; identity is not authenticated.';
@@ -685,30 +755,36 @@ function pollOrientation() {
 }
 
 function formatMetric(label, value, unit = '') {
-  return `<span>${label}: ${value === null || value === undefined ? '—' : value + unit}</span>`;
+  return `<span>${label}: ${value === null || value === undefined ? 'Unavailable' : escapeHtml(value + unit)}</span>`;
 }
 
 function pollTelemetry() {
   if (!telemetryVisible) return;
   fetch('/api/gpu-telemetry')
-    .then(r => r.json())
+    .then(r => { if (!r.ok) throw new Error('telemetry failed'); return r.json(); })
     .then(data => {
       const host = document.getElementById('telemetry-content');
-      document.getElementById('telemetry-updated').textContent = new Date(data.timestamp * 1000).toLocaleTimeString();
-      if (!data.available) {
-        host.innerHTML = '<span style="color:var(--text-dim);font-size:12px">No GPU telemetry source detected on this host. Install the appropriate GPU driver/tooling and run Arc on the GPU workstation.</span>';
+      byId('telemetry-updated').textContent = Number.isFinite(data.timestamp) ?
+        new Date(data.timestamp * 1000).toLocaleTimeString() : 'Not reported';
+      if (!data.available || !Array.isArray(data.devices) || !data.devices.length) {
+        byId('gpu-summary').textContent = 'Not reported';
+        host.innerHTML = '<span style="color:var(--text-dim);font-size:12px">No GPU measurements reported by this host. This does not establish which GPU served a reply.</span>';
         return;
       }
+      byId('gpu-summary').textContent = data.devices.length + ' detected';
       host.innerHTML = data.devices.map(d => {
-        const alerts = (d.alerts || []).map(a => `<div class="telemetry-alert ${a.level === 'critical' ? 'critical' : ''}">${a.kind}: ${a.message}</div>`).join('');
-        return `<section class="telemetry-device"><strong>${d.vendor} · ${d.name}</strong><div class="telemetry-metrics">${formatMetric('Temp', d.temperature_c, '°C')}${formatMetric('GPU', d.gpu_util_pct, '%')}${formatMetric('VRAM', d.memory_used_mb === null || d.memory_total_mb === null ? null : d.memory_used_mb + '/' + d.memory_total_mb, ' MiB')}${formatMetric('Mem', d.memory_util_pct, '%')}${formatMetric('Power', d.power_draw_w === null ? null : d.power_draw_w, ' W')}${formatMetric('P-state', d.pstate)}</div>${alerts}</section>`;
+        const alerts = (d.alerts || []).map(a => `<div class="telemetry-alert ${a.level === 'critical' ? 'critical' : ''}">${escapeHtml(a.kind)}: ${escapeHtml(a.message)}</div>`).join('');
+        return `<section class="telemetry-device"><strong>${escapeHtml(d.vendor)} · ${escapeHtml(d.name)}</strong><div class="telemetry-metrics">${formatMetric('Temp', d.temperature_c, '°C')}${formatMetric('GPU', d.gpu_util_pct, '%')}${formatMetric('VRAM', !Number.isFinite(d.memory_used_mb) || !Number.isFinite(d.memory_total_mb) ? null : d.memory_used_mb + '/' + d.memory_total_mb, ' MiB')}${formatMetric('Mem', d.memory_util_pct, '%')}${formatMetric('Power', !Number.isFinite(d.power_draw_w) ? null : d.power_draw_w, ' W')}${formatMetric('P-state', d.pstate)}</div>${alerts}</section>`;
       }).join('');
     })
-    .catch(() => { document.getElementById('telemetry-content').textContent = 'Telemetry endpoint unavailable.'; });
+    .catch(() => {
+      byId('telemetry-content').textContent = 'Telemetry endpoint unavailable.';
+      byId('telemetry-updated').textContent = 'Unavailable';
+      byId('gpu-summary').textContent = 'Unavailable';
+    });
 }
 
-pollStatus();
-statusInterval = setInterval(pollStatus, 5000);
+loadCapabilities();
 setInterval(pollTelemetry, 5000);
 loadProfiles();
 setInterval(pollOrientation, 5000);
@@ -732,6 +808,13 @@ document.getElementById('liability-form').addEventListener('submit', async event
     formElement.reset(); pollLedger();
   } catch (error) { document.getElementById('liability-note').textContent = error.message; }
 });
+if (typeof window !== 'undefined') window.addEventListener('pagehide', () => {
+  byId('project-memory-on').checked = false;
+  const code = byId('project-review-code');
+  code.value = '';
+  changeProjectMemory();
+});
+loadProjectReview();
 </script>
 </body>
 </html>

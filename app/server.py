@@ -7,14 +7,14 @@ FastAPI + WebSocket backend:
   POST /api/chat             → single-turn completion (JSON)
   POST /api/agent/chat       → authenticated loopback agent completion (JSON)
   WS   /ws/chat              → streaming chat (WebSocket)
-  GET  /api/memory/search    → Loci memory search
-  POST /api/memory/ingest    → ingest a document into Loci
+  GET  /api/memory/search    → disabled pending scoped memory
+  POST /api/memory/ingest    → disabled pending scoped memory
   GET  /api/health           → provider health (xAI + nexos + local)
   POST /mcp                  → MCP protocol endpoint (tool calls)
 
 MCP compatibility:
   Implements a subset of the Model Context Protocol server spec.
-  Tools exposed: arc_chat, arc_memory_search, arc_status, arc_ingest
+  Tools exposed: arc_chat, arc_status
 """
 
 from __future__ import annotations
@@ -25,7 +25,6 @@ import json
 import os
 import sys
 import time
-import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
@@ -35,25 +34,28 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.gzip import GZipMiddleware
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, ValidationError
 
 # Arc core
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from core.heartbeat      import HeartbeatEngine, LANE_RTX, LANE_ARC, LANE_CPU
 from core.engine_sync    import EngineSync
 from core.gpu_offload    import GPUOffloadManager, query_vram, LANE_RTX as _LANE_RTX, LANE_ARC as _LANE_ARC
-from core.api_provision  import APIProvisioner, CompletionRequest, ChatMessage, Provider
+from core.api_provision  import APIProvisioner, CompletionRequest, ChatMessage, Provider, project_memory_endpoint
 from core.agent_auth     import AgentAuthenticationError, authenticate_agent
 from core.cache_layer    import AgentCacheScope
 from core.tiered_memory  import TieredMemoryManager, plan_migrations
 from core.gpu_telemetry  import collect_gpu_telemetry
 from core.orientation    import collect_orientation
 from core.profiles       import get_profile, public_profiles
-from core import offline_ledger
+from core import offline_ledger, project_memory
+from core.browser_project_memory import BrowserProjectReview, COOKIE, SESSION_SECONDS
 from core.http_compression import GzipRequestMiddleware
 from core.scratchpad import RequestScratchPad, request_scratchpad
-from core.tool_loop import complete_with_tools
+from core.tool_loop import complete_with_tools, chat_tool_schemas
 from core.private_media_guard import PrivateMediaGuardMiddleware
+from core.staged_project_runtime import StagedProjectRuntime
+from core.inference_runtime import RuntimeAdapterError
 from app.private_media_routes import router as private_media_router
 
 
@@ -320,7 +322,22 @@ async def liability_record(req: LiabilityRecordRequest, request: Request):
         return JSONResponse({"error": str(exc)}, status_code=400)
 
 
+@app.get("/api/chat/capabilities")
+async def chat_capabilities():
+    """Discovery metadata, not evidence of model, tool success, or GPU readiness."""
+    return {
+        "transport": "rest",
+        "text_draft_opt_in": True,
+        "dispatcher_initialized": provisioner is not None,
+        "tools": [{"name": schema["function"]["name"]} for schema in chat_tool_schemas()],
+        "gpu_attribution": "unverified",
+    }
+
+
 # ── Chat (REST) ───────────────────────────────────────────────────────────────
+
+from core.chat_artifact import TextDraft
+
 
 class ChatRequest(BaseModel):
     messages:    list[dict]           # [{role, content}]
@@ -329,12 +346,19 @@ class ChatRequest(BaseModel):
     max_tokens:  int = 1024
     temperature: float = 0.7
     profile_id: str | None = None
+    allow_text_draft: bool = False
 
 
 class AgentMessage(BaseModel):
     model_config = ConfigDict(extra="forbid")
     role: Literal["system", "user", "assistant"]
     content: str = Field(min_length=1, max_length=32_768)
+
+
+class ProjectFactRef(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    entity_id: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+    key: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 
 
 class AgentChatRequest(BaseModel):
@@ -347,6 +371,8 @@ class AgentChatRequest(BaseModel):
     model: str | None = None
     provider: str = "LOCAL"
     max_tokens: int = Field(default=1024, ge=1, le=8192)
+    memory_enabled: StrictBool | None = None
+    memory_facts: list[ProjectFactRef] = Field(default_factory=list, max_length=3)
 
 
 @app.post("/api/agent/chat")
@@ -362,24 +388,183 @@ async def agent_chat(req: AgentChatRequest, request: Request):
     try:
         authenticate_agent(authorization=request.headers.get("authorization"),
                            agent_id=req.agent_id, project_id=req.project_id,
-                           locus_id=req.locus_id, provider=provider_name)
+                           locus_id=req.locus_id, provider=provider_name,
+                           require_unique_token=req.memory_enabled is True)
         scope = AgentCacheScope(req.project_id, req.agent_id, req.locus_id, req.task_id)
     except AgentAuthenticationError:
         return JSONResponse({"error": "agent credentials or scope rejected"}, status_code=403)
     except ValueError:
         return JSONResponse({"error": "invalid agent cache scope"}, status_code=400)
-    completion = CompletionRequest(
-        messages=[ChatMessage(role=item.role, content=item.content) for item in req.messages],
-        model=req.model, provider=Provider[provider_name], max_tokens=req.max_tokens,
-        temperature=0, stream=False, tools=[], retrieved_items=[],
-        agent_cache_scope=scope,
-    )
-    response = await provisioner.complete(completion)
+    private = req.memory_enabled is True
+    refs = [(f.entity_id, f.key) for f in req.memory_facts]
+    if (refs and not private) or (private and (
+            not refs or len(refs) != len(set(refs)) or req.messages[-1].role != "user")):
+        return JSONResponse({"error": "invalid project memory selection"}, status_code=400)
+    messages = [ChatMessage(role=item.role, content=item.content) for item in req.messages]
+    if private:
+        if provider_name != "LOCAL" or req.model is not None:
+            return JSONResponse({"error": "project memory requires the configured local model"}, status_code=403)
+        return await _private_project_reply(messages, scope, refs, req.max_tokens)
+    # Explicit OFF disables the legacy response cache. Omitted preserves it.
+    legacy_cache = req.memory_enabled is None
+    response = await provisioner.complete(CompletionRequest(
+        messages=messages, model=req.model, provider=Provider[provider_name],
+        max_tokens=req.max_tokens, temperature=0, stream=False, tools=[], retrieved_items=[],
+        agent_cache_scope=scope if legacy_cache else None, enable_caching=legacy_cache,
+    ))
     if response.error:
         return JSONResponse({"error": response.error}, status_code=502)
+    result = _agent_response(response)
+    if req.memory_enabled is False:
+        result["project_memory"] = {"enabled": False, "sources": []}
+    return result
+
+
+def _agent_response(response):
     return {"content": response.content, "provider": response.provider.name,
             "model": response.model, "tokens_used": response.tokens_used,
             "latency_ms": round(response.latency_ms, 1), "cache_hit": response.cache_hit}
+
+
+async def _private_project_reply(messages, scope, refs, max_tokens, still_allowed=None):
+    """Shared after independent authorization; no credential is forwarded."""
+    staged = getattr(app.state, "staged_project_runtime", None)
+    if staged is not None and not isinstance(staged, StagedProjectRuntime):
+        return JSONResponse({"error": "project memory inference unavailable"}, status_code=503)
+    if staged is None and not provisioner:
+        return JSONResponse({"error": "project memory inference unavailable"}, status_code=503)
+    if still_allowed is not None and not still_allowed():
+        return JSONResponse({"error": "review authorization expired"}, status_code=403)
+    try:
+        if staged is None:
+            project_memory_endpoint()  # reject hosted/invalid destination before SQL
+    except ValueError:
+        return JSONResponse({"error": "project memory inference unavailable"}, status_code=503)
+    try:
+        items = await asyncio.to_thread(project_memory.recall, scope, refs)
+    except project_memory.ProjectMemoryUnavailable:
+        return JSONResponse({"error": "project memory unavailable"}, status_code=503)
+    if still_allowed is not None and not still_allowed():
+        return JSONResponse({"error": "review authorization expired"}, status_code=403)
+    if items:
+        messages = [*messages[:-1], ChatMessage(
+            role="user", content=messages[-1].content + "\n\n" + project_memory.evidence_message(items))]
+    inference = CompletionRequest(
+        messages=messages, max_tokens=max_tokens, provider=Provider.LOCAL, temperature=0,
+        stream=False, tools=[], retrieved_items=[], enable_caching=False,
+        private_project_memory=True,
+    )
+    try:
+        if staged is not None:
+            response = await staged.complete(inference)
+        else:
+            response = await provisioner.complete(inference)
+    except RuntimeAdapterError:
+        # No provider retry, even for missing readiness or timeout.
+        return JSONResponse({"error": "project memory inference unavailable"}, status_code=503)
+    if response.error:
+        return JSONResponse({"error": "project memory inference unavailable"}, status_code=502)
+    result = _agent_response(response)
+    result["project_memory"] = {
+        "enabled": True, "sources": [{k: v for k, v in item.items() if k != "value"} for item in items],
+    }
+    return result
+
+
+class ReviewUnlock(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    code: str = Field(min_length=43, max_length=43)
+
+
+class ReviewPrompt(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    message: str = Field(min_length=1, max_length=4000)
+
+
+_NOSTORE = {"Cache-Control": "no-store"}
+
+
+def _browser_review(request: Request):
+    review = getattr(request.app.state, "project_memory_review", None)
+    if isinstance(review, BrowserProjectReview) and review.accepts(request):
+        return review
+    return None
+
+
+async def _bounded_review_json(request: Request, limit: int):
+    raw = bytearray()
+    async for chunk in request.stream():
+        if len(raw) + len(chunk) > limit:
+            raise ValueError("review request too large")
+        raw.extend(chunk)
+    try:
+        return json.loads(raw)
+    except (UnicodeError, RecursionError):
+        raise ValueError("invalid review request") from None
+
+
+def _review_json(body, status=200):
+    return JSONResponse(body, status_code=status, headers=_NOSTORE)
+
+
+@app.post("/api/project-review/status")
+async def project_review_status(request: Request):
+    review = _browser_review(request)
+    if review is None:
+        return _review_json({"enabled": False}, 404)
+    return _review_json({"enabled": True, "active": review.active(request.cookies.get(COOKIE))})
+
+
+@app.post("/api/project-review/unlock")
+async def project_review_unlock(request: Request):
+    review = _browser_review(request)
+    if review is None:
+        return _review_json({"error": "review unlock rejected"}, 403)
+    try:
+        req = ReviewUnlock.model_validate(await _bounded_review_json(request, 200))
+    except (ValidationError, ValueError):
+        return _review_json({"error": "invalid review request"}, 400)
+    token = review.unlock(req.code)
+    if token is None:
+        return _review_json({"error": "review unlock rejected"}, 403)
+    result = _review_json({"active": True})
+    result.set_cookie(COOKIE, token, max_age=SESSION_SECONDS, path="/", secure=True,
+                      httponly=True, samesite="strict")
+    return result
+
+
+@app.post("/api/project-review/lock")
+async def project_review_lock(request: Request):
+    review = _browser_review(request)
+    if review is None:
+        return _review_json({"error": "review unavailable"}, 404)
+    review.revoke(request.cookies.get(COOKIE))
+    result = _review_json({"active": False})
+    result.delete_cookie(COOKIE, path="/", secure=True, httponly=True, samesite="strict")
+    return result
+
+
+@app.post("/api/project-review/chat")
+async def project_review_chat(request: Request):
+    review = _browser_review(request)
+    if review is None or not review.active(request.cookies.get(COOKIE)):
+        return _review_json({"error": "review authorization required"}, 403)
+    try:
+        req = ReviewPrompt.model_validate(await _bounded_review_json(request, 25000))
+    except (ValidationError, ValueError):
+        return _review_json({"error": "invalid review request"}, 400)
+    def still_allowed():
+        return review.active(request.cookies.get(COOKIE))
+
+    result = await _private_project_reply(
+        [ChatMessage(role="user", content=req.message)], review.scope, review.refs, 1024, still_allowed)
+    # Even if authorization is revoked in flight, withhold the result.
+    if not review.active(request.cookies.get(COOKIE)):
+        return _review_json({"error": "review authorization expired"}, 403)
+    if isinstance(result, JSONResponse):
+        result.headers["Cache-Control"] = "no-store"
+        return result
+    return _review_json(result)
 
 
 def _chat_messages_with_scratchpad(messages: list[dict], pad: RequestScratchPad) -> list[ChatMessage]:
@@ -403,6 +588,7 @@ async def chat(req: ChatRequest):
     if req.profile_id and profile is None:
         return JSONResponse({"error": "unknown interaction profile"}, status_code=400)
 
+    draft = TextDraft() if req.allow_text_draft else None
     with request_scratchpad() as pad:
         completion_req = CompletionRequest(
             messages=_chat_messages_with_scratchpad(req.messages, pad),
@@ -412,7 +598,7 @@ async def chat(req: ChatRequest):
             provider=provider,
             metadata={"interaction_profile": profile},
         )
-        resp = await complete_with_tools(provisioner, completion_req, pad)
+        resp = await complete_with_tools(provisioner, completion_req, pad, draft=draft)
 
     if resp.error:
         return JSONResponse({"error": resp.error}, status_code=502)
@@ -426,6 +612,7 @@ async def chat(req: ChatRequest):
                   "request_sha256": content_hash, "profile_id": req.profile_id})
 
     return {
+        "text_draft":  draft.response() if draft is not None else None,
         "content":     resp.content,
         "provider":    resp.provider.name,
         "model":       resp.model,
@@ -495,51 +682,14 @@ async def ws_chat(ws: WebSocket):
 
 # ── Memory routes ─────────────────────────────────────────────────────────────
 
+_LEGACY_MEMORY_DISABLED = "Unscoped memory is disabled pending scoped access."
+
+
 @app.get("/api/memory/search")
-async def memory_search(q: str = "", limit: int = 10):
-    if not engine_sync or not engine_sync._conn:
-        return {"results": [], "error": "db not ready"}
-    try:
-        rows = engine_sync._conn.execute(
-            "SELECT node_id, category, content, heat_u16 FROM nodes WHERE content LIKE ? LIMIT ?",
-            (f"%{q}%", limit),
-        ).fetchall()
-        return {
-            "query":   q,
-            "results": [
-                {"node_id": r[0], "category": r[1], "content": r[2][:200], "heat_u16": r[3]}
-                for r in rows
-            ],
-        }
-    except Exception as exc:
-        return {"results": [], "error": str(exc)}
-
-
-class IngestRequest(BaseModel):
-    content:  str
-    category: str = "STANDARD"
-    project:  str = "default"
-
-
 @app.post("/api/memory/ingest")
-async def memory_ingest(req: IngestRequest):
-    if not engine_sync or not engine_sync._conn:
-        return JSONResponse({"error": "db not ready"}, status_code=503)
-    try:
-        node_id = str(uuid.uuid4())
-        now     = time.time()
-        h       = hashlib.sha256(
-            f"{now}{req.category}{req.content}".encode()
-        ).hexdigest()
-        engine_sync._conn.execute(
-            "INSERT INTO nodes (node_id, category, project, content, drive_hash, created_at, updated_at) "
-            "VALUES (?,?,?,?,?,?,?)",
-            (node_id, req.category, req.project, req.content, h, now, now),
-        )
-        engine_sync._conn.commit()
-        return {"node_id": node_id, "status": "ingested"}
-    except Exception as exc:
-        return JSONResponse({"error": str(exc)}, status_code=500)
+async def unscoped_memory_disabled():
+    """Contain the legacy routes without opening or modifying any memory store."""
+    return JSONResponse({"error": _LEGACY_MEMORY_DISABLED}, status_code=403)
 
 
 # ── MCP endpoint ──────────────────────────────────────────────────────────────
@@ -556,18 +706,6 @@ MCP_TOOLS = [
                 "profile_id": {"type": "string", "description": "Optional self-selected interaction profile"},
             },
             "required": ["message"],
-        },
-    },
-    {
-        "name":        "arc_memory_search",
-        "description": "Search Arc's Loci memory for relevant context",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "query": {"type": "string"},
-                "limit": {"type": "integer", "default": 5},
-            },
-            "required": ["query"],
         },
     },
     {
@@ -594,9 +732,10 @@ async def mcp_endpoint(request: Request):
             s = await status()
             return {"content": [{"type": "text", "text": json.dumps(s)}]}
 
-        if tool == "arc_memory_search":
-            r = await memory_search(q=args.get("query", ""), limit=args.get("limit", 5))
-            return {"content": [{"type": "text", "text": json.dumps(r)}]}
+        if tool in {"arc_memory_search", "arc_ingest"}:
+            return {"isError": True, "content": [
+                {"type": "text", "text": _LEGACY_MEMORY_DISABLED},
+            ]}
 
         if tool == "arc_chat":
             chat_req = ChatRequest(

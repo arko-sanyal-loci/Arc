@@ -1,0 +1,11 @@
+Ran 47 tests in 0.868s
+OK
+PASS ASGI served page + exact REST request + mocked model + real calculator 391 + reported receipt
+PASS capabilities exposes actual safe schemas; no runtime/GPU claimed
+PASS uninitialized service returns 503 and unavailable inventory status
+PASS served JS sends exact ASGI-tested REST request and renders real mocked calculator receipt safely
+PASS pending/reply, 503 and empty-result states; failed prompt remains available without auto-retry
+PASS unknown inventory clears old entries; GPU status distinguishes unreported from measured zero; reset clears thread
+PASS actual served chat JS over ASGI: Off by default, old 28 + source, process restart, fresh unlock, corrected 12 + versioned source, then Off with zero recall and no private carryover; cross-origin, code replay and revoked cookie denied.
+GUI draft: literal text, explicit save, fixed name and size limit verified in Node DOM fixture.
+Focused candidate gates passed; full pytest, real browser/GPU and live target excluded.

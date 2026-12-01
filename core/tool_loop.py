@@ -3,13 +3,12 @@
 from __future__ import annotations
 
 import json
-import asyncio
 from dataclasses import replace
 
+from core.chat_artifact import NAME, SCHEMA, TextDraft
 from core.api_provision import ChatMessage, CompletionRequest, CompletionResponse
 from core.scratchpad import RequestScratchPad
 from core.tool_dispatcher import ToolCall, dispatcher
-from core.browser import browser_enabled
 
 SAFE_TOOLS = frozenset({
     "scratch_write", "scratch_read", "scratch_clear",
@@ -19,6 +18,12 @@ MAX_TOOL_ROUNDS = 3
 MAX_CALLS_PER_ROUND = 4
 MAX_TOTAL_CALLS = 8
 MAX_ARGUMENT_BYTES = 8192
+
+
+def chat_tool_schemas() -> list[dict]:
+    """Report the same registered tool inventory the chat loop advertises."""
+    return [schema for schema in dispatcher.schemas()
+            if schema["function"]["name"] in SAFE_TOOLS]
 
 
 def _arguments(name: str, raw: object) -> dict:
@@ -49,15 +54,16 @@ def _arguments(name: str, raw: object) -> dict:
     return args
 
 
-async def complete_with_tools(provisioner, req: CompletionRequest, pad: RequestScratchPad) -> CompletionResponse:
+async def complete_with_tools(provisioner, req: CompletionRequest, pad: RequestScratchPad, draft: TextDraft | None = None) -> CompletionResponse:
     """Complete a chat with up to three tool rounds and an explicit allowlist.
 
     Tool state and transcript live only for this request. Unadvertised tools may
     appear in a model response, but are returned as errors and never dispatched.
     """
-    allowed = SAFE_TOOLS | ({"arc_browser_fetch"} if browser_enabled() else set())
-    schemas = [schema for schema in dispatcher.schemas()
-               if schema["function"]["name"] in allowed]
+    # Chat is limited to request-local built-ins. A process-wide browser flag
+    # does not authorize a browser action for this caller or request.
+    allowed = SAFE_TOOLS if draft is None else SAFE_TOOLS | {NAME}
+    schemas = chat_tool_schemas() + ([SCHEMA] if draft is not None else [])
     messages = list(req.messages)
     calls_used = 0
     tokens_used = 0
@@ -101,10 +107,11 @@ async def complete_with_tools(provisioner, req: CompletionRequest, pad: RequestS
             else:
                 try:
                     args = _arguments(name, call["function"].get("arguments", "{}"))
-                    tool_call = ToolCall(id=call["id"], name=name, arguments=args)
-                    # Network I/O must not stall other chat requests.
-                    result = (await asyncio.to_thread(dispatcher.dispatch, tool_call)
-                              if name == "arc_browser_fetch" else dispatcher.dispatch(tool_call))
+                    if name == NAME and draft is not None:
+                        result = json.dumps(draft.stage(args))
+                    else:
+                        tool_call = ToolCall(id=call["id"], name=name, arguments=args)
+                        result = dispatcher.dispatch(tool_call)
                 except (TypeError, ValueError) as exc:
                     result = json.dumps({"error": str(exc)})
             messages.append(ChatMessage(role="tool", content=result,
