@@ -20,6 +20,8 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Optional
 
+from core.sync_retention import prune_sync_telemetry
+
 # Loci modules (copied into arc-runtime/loci/)
 import sys
 sys.path.insert(0, str(Path(__file__).parent.parent / "loci"))
@@ -100,6 +102,7 @@ def _ensure_tables(conn: sqlite3.Connection) -> None:
             drift        INTEGER DEFAULT 0,
             duration_ms  REAL
         );
+        CREATE INDEX IF NOT EXISTS engine_syncs_timestamp ON engine_syncs(timestamp);
     """)
     conn.commit()
 
@@ -138,9 +141,13 @@ class EngineSync:
         self,
         db_path:            str = DEFAULT_DB_PATH,
         reconcile_on_drift: bool = True,
+        telemetry_retention: Optional[bool] = None,
     ) -> None:
         self._db_path           = db_path
         self._reconcile         = reconcile_on_drift
+        # Explicit opt-in: back up pre-existing telemetry before activation.
+        self._telemetry_retention = (os.environ.get("ARC_SYNC_RETENTION_ENABLED") == "1"
+                                     if telemetry_retention is None else telemetry_retention)
         self._reconciler:       Optional[ReconcileTicker] = None
         self._state             = EngineState(db_path=db_path)
         self._conn:             Optional[sqlite3.Connection] = None
@@ -195,21 +202,23 @@ class EngineSync:
         # 5 — Record sync to DB
         if self._conn:
             try:
-                self._conn.execute(
-                    """INSERT INTO engine_syncs
-                       (tick_id, timestamp, lane_mask, node_count, ledger_rows, drift, duration_ms)
-                       VALUES (?,?,?,?,?,?,?)""",
-                    (
-                        tick_id,
-                        state.timestamp,
-                        state.lane_mask,
-                        state.loci_node_count,
-                        state.loci_ledger_rows,
-                        int(state.drift_detected),
-                        state.sync_duration_ms,
-                    ),
-                )
-                self._conn.commit()
+                with self._conn:
+                    self._conn.execute(
+                        """INSERT INTO engine_syncs
+                           (tick_id, timestamp, lane_mask, node_count, ledger_rows, drift, duration_ms)
+                           VALUES (?,?,?,?,?,?,?)""",
+                        (
+                            tick_id,
+                            state.timestamp,
+                            state.lane_mask,
+                            state.loci_node_count,
+                            state.loci_ledger_rows,
+                            int(state.drift_detected),
+                            state.sync_duration_ms,
+                        ),
+                    )
+                    if self._telemetry_retention:
+                        prune_sync_telemetry(self._conn, now=state.timestamp)
             except Exception as exc:
                 state.errors.append(f"db_insert: {exc}")
 
