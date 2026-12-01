@@ -1,5 +1,9 @@
 # Ubuntu workstation handoff
 
+For a dynamic goal, learning checkpoints, and a handoff to local Codex, start
+with [the goal workflow guide](GOAL_WORKFLOW.md). The bootstrap creates a
+separate review checkout and preserves existing local projects.
+
 The Codex cloud runtime is a separate computer. It cannot see your physical
 Desktop, mounted drives, VS Code settings, or the ChatGPT desktop app until
 the workstation is explicitly connected. Run the inventory script **on the

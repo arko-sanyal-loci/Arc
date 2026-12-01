@@ -114,6 +114,9 @@ available as a staged module. See [the private media and profile relevance
 guide](docs/PROFILE_MEDIA_CLUSTER.md) for setup, consent, storage, and current
 limits. Install `requirements-media.txt` for picture previews.
 
+For a workstation checkout and a local Codex handoff driven by a goal,
+evidence and learning checkpoints, use [the goal workflow](docs/GOAL_WORKFLOW.md).
+
 ---
 
 ## Directory structure
