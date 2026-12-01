@@ -109,6 +109,11 @@ and returns at most 12,000 characters from a 256 KiB HTML or plain-text page.
 It sends no cookies or credentials and does not execute JavaScript. Keep the
 flag unset on a private VPS unless outbound public-page access is intended.
 
+Private local documents, pictures, and user-started audio/video capture are
+available as a staged module. See [the private media and profile relevance
+guide](docs/PROFILE_MEDIA_CLUSTER.md) for setup, consent, storage, and current
+limits. Install `requirements-media.txt` for picture previews.
+
 ---
 
 ## Directory structure
