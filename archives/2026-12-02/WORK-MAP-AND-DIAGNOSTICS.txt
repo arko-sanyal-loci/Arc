@@ -1,0 +1,44 @@
+Arc work map and diagnostics update — 2026-12-02
+
+Delivery map
+- Local archive: ArcWorkspace/archive/arc-work-20261202.zip; 325577 bytes; 104 entries.
+- SHA-256: 48431b4206a4bc570eba751aeee187c7cca15a2a9907999a3397f7b0b0170c87.
+- GitHub branch: archive/work-2026-12-02.
+- Archive commit: bb4e8eefa42fe1bf8895c65e14d92d2bba38e5b5.
+- GitHub ZIP was read back and its bytes match the local archive.
+- Gmail send succeeded; the sent message was read back and its ZIP attachment size is 325577 bytes.
+- VPS copy remains blocked. No remote file or application deployment occurred.
+
+Workstreams
+1. Runtime: source staged at 464c13cf0637417799cbdd438996845a6ad7c3dd; five syntax checks passed; pytest unavailable; concrete backend and routing integration incomplete.
+2. Electron: referenced task reported no verified installer/scaffolding completion; its synthetic replay tests do not verify Electron or live inference.
+3. Dual KVM: primary/standby checkpoint design recovered; no live replication, heartbeat or failover implemented.
+4. DNS/mail: desired mailbox names recorded privately; exact website spelling, mail-hosting provider and redirect destination require resolution. No MX, A, CNAME, AAAA or PTR mutation.
+5. Website: no storefront implementation or deployment in this task.
+6. Local diagnostics: read-only journal inspection completed; live service status could not be obtained through the restricted system bus.
+
+DNS evidence and limits
+Historical Hostinger email confirms evolutionvapes.com was connected to a site. Another Hostinger email requests confirmation of an info mailbox forwarder to the user's Gmail. Neither establishes current authoritative DNS or active forwarding.
+The requested website spelling differs from the support email's domain; clarification is pending.
+Local DNS queries were denied network sockets. Web-based DNS queries and Billo Tech page probes were unavailable; this does not establish that the domain is down.
+Adding the Hostinger MCP configuration failed because the configuration directory is read-only. No authenticated Hostinger management tools are available.
+Before writes: read authoritative zone and snapshot; preserve MX/SPF/DKIM/DMARC and verification records; validate actual IPv4/IPv6 targets and redirect service; re-read records after changes.
+
+Full local journal findings
+- Kernel reported by uname: 7.0.0-44-generic.
+- Repeated ACPI SystemCMOS/VRTC handler errors abort firmware method _Q9A.
+- msi_ec reports unsupported firmware version 15HKEMS1.104.
+- SMBus timeout occurred.
+- Bluetooth service reports an existing configuration-directory mode mismatch (755 vs requested 555).
+- SSSD service was skipped because no trigger condition checks were met; dependent socket jobs report dependency failures.
+- Cron reports EXTRA_OPTS unset.
+- Journald reports journal files corrupted or uncleanly shut down, then renamed/replaced them. This alone is not proof of drive failure.
+- Later logs include firmware-updater notifier failures and GNOME cursor/animation errors.
+- systemctl --failed could not access the system bus: Operation not permitted. No claim is made that failed-service state is current or complete.
+- SSH rejects a local system configuration file. Its sandbox-visible owner/group/mode are nobody/nogroup/777. This view is not sufficient reason to change host system permissions.
+No firmware, boot parameters, service configuration or system permissions were changed.
+
+Remaining dependencies
+A permitted authenticated VPS connection and Hostinger management session; verified domain spelling, mail provider and redirect destination; the user's actual symptom associated with the logs; runtime backend selection and runnable test dependencies.
+
+This update covers the conversation's work and inspected references. It is not an inventory of every historical repository, mailbox item, application or VPS service.
