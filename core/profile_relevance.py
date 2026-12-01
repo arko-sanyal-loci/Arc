@@ -41,6 +41,18 @@ def _unit(value: float, field: str) -> float:
     return float(value)
 
 
+def _representative_key(row: RankedCandidate) -> tuple:
+    """Choose one best-scoring observation; never sum duplicate scores.
+
+    Restoration time is used only to make otherwise identical representatives
+    deterministic, never to compute relevance or rank different source records.
+    """
+    item = row.candidate
+    return (-row.score, -row.semantic_component, -row.interest_component,
+            -row.decayed_heat_component, item.original_observed_at,
+            item.heat_at_observation, item.topics, repr(item.restored_at))
+
+
 def rank_for_profile(
     candidates: Iterable[RelevanceCandidate], *, profile_id: str,
     interest_weights: Mapping[str, float], now: float, limit: int = 10,
@@ -58,17 +70,15 @@ def rank_for_profile(
         raise ValueError("invalid ranking time, decay, or limit")
     interests = {topic: _unit(weight, "interest weight")
                  for topic, weight in interest_weights.items()}
-    scored: list[RankedCandidate] = []
-    seen: set[tuple[str, str]] = set()
+    best: dict[tuple[str, str], RankedCandidate] = {}
     for item in candidates:
         # Scope is checked before any scoring, so another profile's metadata
         # cannot affect ranking, tie breaks, or returned explanations.
         if item.profile_id != profile_id:
             continue
         key = (item.source_db_id, item.source_record_id)
-        if not all(key) or key in seen:
+        if not all(key):
             continue
-        seen.add(key)
         semantic = _unit(item.semantic_similarity, "semantic similarity")
         heat = _unit(item.heat_at_observation, "heat")
         if (not math.isfinite(item.original_observed_at) or
@@ -78,7 +88,9 @@ def rank_for_profile(
         decayed = max(ALPHA_FLOOR, decay(heat, age, tau_days))
         interest = max((interests.get(topic, 0.0) for topic in item.topics), default=0.0)
         score = 0.55 * semantic + 0.25 * interest + 0.20 * decayed
-        scored.append(RankedCandidate(item, score, semantic, interest, decayed))
-    scored.sort(key=lambda row: (-row.score, row.candidate.source_db_id,
-                                 row.candidate.source_record_id))
-    return scored[:limit]
+        row = RankedCandidate(item, score, semantic, interest, decayed)
+        previous = best.get(key)
+        if previous is None or _representative_key(row) < _representative_key(previous):
+            best[key] = row
+    return sorted(best.values(), key=lambda row: (-row.score, row.candidate.source_db_id,
+                                                   row.candidate.source_record_id))[:limit]
