@@ -1,0 +1,21 @@
+test_catalog_inspection_does_not_install_or_buy (test_adapters.AdapterTests.test_catalog_inspection_does_not_install_or_buy) ... ok
+test_failed_codex_queue_never_records_success (test_adapters.AdapterTests.test_failed_codex_queue_never_records_success) ... ok
+test_invalid_repository_never_runs_a_command (test_adapters.AdapterTests.test_invalid_repository_never_runs_a_command) ... ok
+test_original_worker_protocol_shares_queue_and_enforces_owner (test_workspace.HttpTrustTests.test_original_worker_protocol_shares_queue_and_enforces_owner) ... ok
+test_same_origin_can_write_but_stale_notes_return_conflict (test_workspace.HttpTrustTests.test_same_origin_can_write_but_stale_notes_return_conflict) ... ok
+test_untrusted_hosts_origins_and_form_posts_cannot_mutate_workspace (test_workspace.HttpTrustTests.test_untrusted_hosts_origins_and_form_posts_cannot_mutate_workspace) ... ok
+test_failed_tool_operation_preserves_state_and_returns_tool_error (test_workspace.McpProtocolTests.test_failed_tool_operation_preserves_state_and_returns_tool_error) ... ok
+test_resource_discovery_and_html_template_match_render_tool (test_workspace.McpProtocolTests.test_resource_discovery_and_html_template_match_render_tool) ... ok
+test_stdio_initialization_tool_calls_and_errors_round_trip (test_workspace.McpProtocolTests.test_stdio_initialization_tool_calls_and_errors_round_trip) ... ok
+test_chat_without_model_configuration_does_not_save_a_fake_reply (test_workspace.SharedWorkspaceTests.test_chat_without_model_configuration_does_not_save_a_fake_reply) ... ok
+test_claims_across_independent_stores_are_unique (test_workspace.SharedWorkspaceTests.test_claims_across_independent_stores_are_unique) ... ok
+test_goal_status_persists_without_creating_a_native_codex_goal (test_workspace.SharedWorkspaceTests.test_goal_status_persists_without_creating_a_native_codex_goal) ... ok
+test_model_chat_sends_messages_without_private_scratchpad_or_memory (test_workspace.SharedWorkspaceTests.test_model_chat_sends_messages_without_private_scratchpad_or_memory) ... ok
+test_only_owner_can_complete_once_and_claim_respects_target (test_workspace.SharedWorkspaceTests.test_only_owner_can_complete_once_and_claim_respects_target) ... ok
+test_stale_scratchpad_save_preserves_other_client_and_audit (test_workspace.SharedWorkspaceTests.test_stale_scratchpad_save_preserves_other_client_and_audit) ... ok
+test_valid_json_event_tampering_is_detected (test_workspace.SharedWorkspaceTests.test_valid_json_event_tampering_is_detected) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.171s
+
+OK

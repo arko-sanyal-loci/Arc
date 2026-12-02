@@ -1,0 +1,36 @@
+A Shared Local Coordination Store with Explicit External-Execution Boundaries Across CLI, HTTP, and MCP
+
+Technical disclosure draft | Arko Sanyal | 2 December 2026
+Authorship/inventorship and novelty require author review. Not submitted to TD Commons.
+
+Abstract
+This disclosure describes a local coordination implementation in which command-line, HTTP, and Model Context Protocol clients operate on the same SQLite-backed task and note store. Task claims and completion events are transactional; stale scratchpad writes fail against an expected revision. A local event hash chain supports detection of unrecomputed record edits. External agent dispatch is an explicit operation whose successful queue response does not assert execution. Local goals and notes remain distinct from remote application goals and memory. The candidate contribution is this boundary-preserving integration and its executable verification cases, not the individual transaction, versioning, or hash-chain techniques. Novelty remains unverified.
+
+1. Problem and system boundary
+Multiple interfaces can otherwise maintain inconsistent task state or present a queued handoff as completed work. An interface may also expose private notes to a model by sending an entire workspace snapshot. The implementation gives supported interfaces a common state service while keeping external effects explicit. The deployment boundary is one local machine and a trusted local user context. It is not a distributed consensus service, an identity provider, or a multi-tenant authorization system.
+
+2. Components
+core.py defines a Store, schema, transactions, task ownership checks, scratchpad revisions, and event serialization. service.py exposes operations used by the CLI and MCP server, with the HTTP handler applying its own request checks. mcp_server.py transports JSON-RPC over standard input/output and exposes an HTML resource for the workspace panel. app.py binds the HTTP service to loopback. adapters.py invokes selected external tools only through explicit operations. Optional desktop and terminal modules provide additional local surfaces. They do not automatically gain credentials from a chat connector.
+
+3. Transactional work protocol
+A task begins pending with no owner. A claim enters BEGIN IMMEDIATE, selects a pending task optionally filtered by target, updates status to active and records the supplied agent identifier, then appends a task.claimed event before committing. Completion enters another transaction, loads the task, and requires status active and the same agent identifier. It stores the result, marks done, and appends task.completed. A completion before claim, by another identifier, or after completion raises a conflict. These identifiers are application-level ownership labels; the store does not cryptographically authenticate a client that supplies them. SQLite serializes the relevant writes, and contention can still lead to busy/timeout errors [1].
+
+4. Scratchpad and event consistency
+A scratchpad writer supplies its last observed revision. The update succeeds only where the stored revision equals that value, increments the revision, and appends an event in the same transaction. A stale writer receives a conflict without modifying the accepted text or event list. Events include sequence, time, type, payload, and the previous event hash. A SHA-256 digest covers their canonical serialization. A reader can detect a payload edit whose chain hashes were not recomputed. An attacker who can rewrite the complete database can recompute the chain; no external checkpoint or signature currently prevents that attack.
+
+5. Explicit external effects and privacy
+A handoff creates a local task and returns a packet. It does not by itself start another agent. The external queue adapter checks command failure and does not record a successful dispatch for a failed command. Queue acceptance still does not establish execution or completion. Workspace goals are stored locally and are not native Codex thread goals. Workspace memory is not ChatGPT Memory. The model-call path sends message history rather than the entire scratchpad or memory collection; its test uses a mocked endpoint. The shell-enabled HTTP service remains loopback-only and rejects foreign Host/Origin values and non-JSON mutation requests. These controls reduce browser-origin exposure but do not defend against a malicious local process running as the same user.
+
+6. Example and interface flow
+Two clients read scratchpad revision 7. Client A saves a note and obtains revision 8; client B then attempts a save against 7 and receives a conflict. Separately, eight Store instances contend for 32 pending tasks; each successful claim owns a distinct task. A CLI or MCP request reaches the operation layer, enters the Store transaction, changes state and appends the event, and returns the committed result. An external queue request follows a separate adapter path and returns only its observed queue outcome. The architecture therefore records local state transitions and external dispatch evidence as different events.
+
+7. Verification
+From workspace/arcbus-workspace run python3 -B -m unittest -v and node --check static/app.js. Sixteen tests passed during packaging. The concurrency test uses eight independently connected Store objects in threads sharing one database and verifies 32 unique claims. Other tests check owner-only completion, stale-write rejection, detection of unrecomputed event tampering, persistence of local goal status, omission of scratchpad and memory from a mocked model request, MCP standard-input/output round trips, host/origin and content-type rejection, and adapter failure handling. These tests do not establish multi-host behavior, production model reliability, browser rendering quality, or live third-party authentication. The optional desktop shell is not validated by this release.
+
+8. Related work, candidate distinction, and limitations
+SQLite transaction control supplies the established single-writer mechanism [1]. The official MCP documentation describes a standard tool and resource interface [2]. Revision checks and hash-linked logs are established techniques; no first-invention claim is made for them. The candidate contribution is their particular integration with local-versus-remote state distinctions, deliberate dispatch boundaries, and shared behavioral checks across these interfaces. A fuller prior-art search is needed to assess whether that combination is new. There is no task lease expiry or crash-recovery reassignment policy in the current claim path. A process that exits after claiming can leave a task active. Scaling, authenticated worker identities, and externally witnessed event checkpoints are future work.
+
+References
+[1] SQLite, Transaction control. https://sqlite.org/lang_transaction.html
+[2] Model Context Protocol, Introduction. https://modelcontextprotocol.io/docs/getting-started/intro
+[3] Accompanying source: workspace/arcbus-workspace/core.py, service.py, app.py, adapters.py, mcp_server.py, test_workspace.py, and test_adapters.py. Source integrity is recorded in MANIFEST.json.

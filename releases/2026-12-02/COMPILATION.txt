@@ -1,0 +1,15 @@
+ARC WORKSPACE COMPILATION — 2 December 2026
+
+Public package: reviewed source from the Downloads/arc workspace and two technical disclosure drafts. The wider local archive covers all 17 repositories at pinned default-branch commits and identified cloud project files. Private repository snapshots and cloud originals are not part of this public package. Full Git history and all branches are outside these source snapshots.
+
+Contents: reproducible shadow-routing fixture; ArcBus CLI/HTTP/MCP coordination source and static UI; local GTK system monitor and scoped Remmina repair script; two technical disclosure drafts in PDF, DOCX and plain text; fresh test evidence and source manifest.
+
+Validation: 4 replay tests and 16 ArcBus tests passed. JavaScript syntax check passed. Python source parsed successfully. Run tests from workspace and workspace/arcbus-workspace respectively. Optional desktop dependencies and production integrations are not tested here.
+
+The two papers describe candidate contributions, not proven novelty. Their evidence is bounded to the supplied implementation and synthetic replay. Neither paper has been submitted to TD Commons. Author/inventor details need review before submission.
+
+PRIVATE MATERIAL: credentials, cloud account inventories, runtime databases, audit snapshots, network traces, caches and existing opaque archives remain in a separate local-only archive. No private archive or cloud token is included in this public package. The private archive captures stable bytes per file, not one atomic filesystem snapshot; a separate SQLite backup provides a consistent workspace database snapshot.
+
+Existing SHA256SUMS/verification files are historical snapshots and are not copied as current verification evidence. MANIFEST.json identifies this release.
+
+TD Commons describes account-based upload of defensive publications: https://www.tdcommons.org/faq.html . This package is a draft deliverable, not a submission receipt.

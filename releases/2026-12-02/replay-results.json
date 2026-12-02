@@ -1,0 +1,73 @@
+{
+  "admission_counters": {
+    "admitted_outcomes": 28,
+    "awaiting_outcome": 40,
+    "rejected_scope_receipt": 4,
+    "rejected_unbound_receipt": 4
+  },
+  "apply": false,
+  "arms": {
+    "exposure_only": {
+      "shifted-regime": {
+        "correct": 12,
+        "modeled_cost_units": 2400,
+        "n": 24,
+        "needed_abstention_but_answered": 8
+      },
+      "similar-regime": {
+        "correct": 4,
+        "modeled_cost_units": 2400,
+        "n": 24,
+        "needed_abstention_but_answered": 0
+      }
+    },
+    "frozen": {
+      "shifted-regime": {
+        "correct": 12,
+        "modeled_cost_units": 2400,
+        "n": 24,
+        "needed_abstention_but_answered": 8
+      },
+      "similar-regime": {
+        "correct": 4,
+        "modeled_cost_units": 2400,
+        "n": 24,
+        "needed_abstention_but_answered": 0
+      }
+    },
+    "verified_no_links": {
+      "shifted-regime": {
+        "correct": 12,
+        "modeled_cost_units": 3840,
+        "n": 24,
+        "needed_abstention_but_answered": 8
+      },
+      "similar-regime": {
+        "correct": 16,
+        "modeled_cost_units": 3840,
+        "n": 24,
+        "needed_abstention_but_answered": 0
+      }
+    },
+    "verified_with_links": {
+      "shifted-regime": {
+        "correct": 12,
+        "modeled_cost_units": 4320,
+        "n": 24,
+        "needed_abstention_but_answered": 8
+      },
+      "similar-regime": {
+        "correct": 20,
+        "modeled_cost_units": 4320,
+        "n": 24,
+        "needed_abstention_but_answered": 0
+      }
+    }
+  },
+  "calibration_cases": 72,
+  "calibration_digest": "48d471603cd355ed189fdc2abfa8eb051986873a754a1528f2b7ec78c564f74a",
+  "data": "hand-authored synthetic regimes; not live traffic or a measured model",
+  "holdout_cases": 48,
+  "updates_weights": false,
+  "writes_live": false
+}

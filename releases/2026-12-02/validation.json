@@ -1,0 +1,42 @@
+{
+  "checked_on": "2026-12-02",
+  "checks": [
+    {
+      "name": "replay-tests",
+      "command": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "-v"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "arcbus-tests",
+      "command": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "-v"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "javascript-syntax",
+      "command": [
+        "node",
+        "--check",
+        "static/app.js"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "python_files": "parsed with ast; no source mutation",
+  "limitations": [
+    "No live model inference or GPU measurement",
+    "No optional desktop UI validation",
+    "Not a comprehensive novelty or patent search"
+  ]
+}

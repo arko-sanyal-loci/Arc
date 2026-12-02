@@ -1,0 +1,9 @@
+test_cli_output_and_no_promotion (test_replay.TestReplay.test_cli_output_and_no_promotion) ... ok
+test_future_receipt_excluded_and_bad_review_rejected (test_replay.TestReplay.test_future_receipt_excluded_and_bad_review_rejected) ... ok
+test_holdout_disjoint_from_calibration (test_replay.TestReplay.test_holdout_disjoint_from_calibration) ... ok
+test_replay_exposes_shifted_window_cost_and_abstention_miss (test_replay.TestReplay.test_replay_exposes_shifted_window_cost_and_abstention_miss) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.035s
+
+OK

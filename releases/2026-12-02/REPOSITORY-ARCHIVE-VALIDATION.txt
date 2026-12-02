@@ -1,0 +1,5 @@
+Repository source snapshot verification — 2 December 2026
+
+All 17 accessible repositories were archived at their recorded default-branch commits. All 14,195 Git blobs matched the SHA-1 object identifiers in the pinned Git trees; zero missing files or mismatches. ZIP CRC checks passed. Python files were parsed without executing repository code; no syntax errors were found. These checks establish source integrity, not successful builds or functional validation of every repository. Repository inventories, exact commits and original archives remain in the private local archive.
+
+The current Arc source package passed 20 unit tests and its JavaScript syntax check. Cloud downloads are separately tracked and must not be inferred complete from repository verification.

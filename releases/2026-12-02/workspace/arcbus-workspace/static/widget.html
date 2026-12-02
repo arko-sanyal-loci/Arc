@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ArcBus workspace</title><style>
+:root{color-scheme:light dark;font:16px ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--bg:#0e1722;--panel:#172330;--line:#304253;--text:#e6eef2;--muted:#a1b1bf;--accent:#cef986;--cyan:#86dcd3}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:wait}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}button{color:var(--text);border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:10px 14px;font-size:.875rem}button.primary{background:var(--accent);color:#1c2918;border-color:var(--accent)}input,textarea,select{background:#0d1721;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:11px;width:100%;font-size:.875rem}textarea{resize:vertical;line-height:1.6}header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:21px 22px;border-bottom:1px solid var(--line)}.brand{display:flex;gap:11px;align-items:center}.mark{font:38px Georgia,serif;color:var(--accent)}.brand strong{font-size:1.05rem;letter-spacing:.04em}.brand p{margin:4px 0 0;color:var(--muted);font-size:.75rem}main{padding:20px 22px}.status{padding:12px 15px;border:1px solid #3c5148;background:#1e302a;color:#c0ddc5;border-radius:8px;font-size:.8rem;line-height:1.6}.status.error{background:#35232c;border-color:#69424f;color:#f3bfc5}.metrics{display:flex;gap:10px;margin:18px 0}.metric{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:13px 15px}.metric span{display:block;color:var(--muted);font-size:.75rem;margin-bottom:7px}.metric strong{font-size:1.2rem;font-weight:500}nav{display:flex;gap:7px;margin:20px 0 18px}nav button{flex:1}nav button.active{background:#2b3d32;border-color:#4c6a43;color:var(--accent)}section[hidden]{display:none}h2{font-size:1rem;font-weight:550;margin:0 0 14px}p{line-height:1.6}.hint{color:var(--muted);font-size:.8rem}.stack{display:grid;gap:10px}.row{display:flex;align-items:center;gap:10px}.row>select{flex:1}.row>button{flex:none}.list{margin-top:18px;max-height:300px;overflow:auto}.item{padding:14px 0;border-top:1px solid var(--line)}.item strong{font-size:.875rem;font-weight:550}.item p{color:#bacbd6;font-size:.875rem;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}.meta{display:block;color:var(--muted);font-size:.75rem;margin-top:7px}.empty{font-size:.875rem;line-height:1.7;color:var(--muted);text-align:center;padding:25px 10px}label{font-size:.875rem;color:#c6d8e1}footer{border-top:1px solid var(--line);padding:15px 22px;color:var(--muted);font-size:.75rem;line-height:1.7}.scratch-footer{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:12px}.scratch-footer span{font-size:.75rem;color:var(--muted)}@media(max-width:480px){header,main,footer{padding-inline:16px}.brand p{max-width:160px}.metrics{gap:6px}.metric{padding:12px 10px}.metric span{font-size:.7rem}nav{gap:5px}nav button{padding-inline:8px}.row{flex-wrap:wrap}.row>button{width:100%}}@media(prefers-color-scheme:light){:root{--bg:#f8faf8;--panel:#eef3ef;--line:#d1dcd6;--text:#182d27;--muted:#5a7069;--accent:#315c40;--cyan:#276e67}input,textarea,select{background:#fff}button.primary{color:#fff}.mark{color:#315c40}.status{background:#e9f1e8;color:#315c40;border-color:#b8ceba}.status.error{background:#f8e9ed;color:#8c3447;border-color:#dbb7c1}nav button.active{background:#e3ede3;color:#315c40;border-color:#9fb79e}.item p{color:#39564b}label{color:#39564b}}
+</style></head><body>
+<header><div class="brand"><span class="mark" aria-hidden="true">a</span><div><strong>ARCBUS</strong><p>A shared context for your next step.</p></div></div><button id="refresh">Refresh</button></header>
+<main><div id="status" class="status" role="status" aria-live="polite">Open this workspace through a registered ChatGPT MCP connection.</div><div class="metrics"><div class="metric"><span>Open tasks</span><strong id="tasks-count">—</strong></div><div class="metric"><span>Memories</span><strong id="memory-count">—</strong></div><div class="metric"><span>Local ledger</span><strong id="chain">—</strong></div></div>
+<nav aria-label="Widget sections"><button data-tab="queue" class="active" aria-pressed="true">Task queue</button><button data-tab="scratch" aria-pressed="false">Scratchpad</button><button data-tab="memory" aria-pressed="false">Memory</button></nav>
+<section id="queue"><h2>Make the next step explicit.</h2><form id="task-form" class="stack"><label for="task-title">Task title</label><input id="task-title" required maxlength="240" placeholder="What needs to happen?"><label for="task-body">Context</label><textarea id="task-body" rows="3" maxlength="32000" placeholder="Evidence, constraints, and expected result…"></textarea><div class="row"><label for="target">Destination</label><select id="target"><option value="local">Local worker</option><option value="codex">Codex</option><option value="chatgpt">ChatGPT</option><option value="research">Research</option></select><button class="primary" type="submit">Create task</button></div></form><p class="hint">Queueing a task does not send messages to other ChatGPT windows or execute a command.</p><div id="tasks" class="list"><p class="empty">Refresh to load the workspace through its connected tools.</p></div></section>
+<section id="scratch" hidden><h2>A working surface for shared thoughts.</h2><label for="scratch-text">Workspace scratchpad</label><textarea id="scratch-text" rows="10" maxlength="100000" placeholder="Capture ideas and working context…" style="margin-top:10px"></textarea><div class="scratch-footer"><span id="revision">Not loaded</span><div><button id="reload-scratch">Load saved version</button> <button id="save-scratch" class="primary">Save scratchpad</button></div></div><p class="hint">Concurrent saves are checked. Your unsaved draft remains visible if another worker saves a newer revision. Copy your draft before using Load saved version, which replaces it.</p></section>
+<section id="memory" hidden><h2>Keep useful context close.</h2><form id="memory-form" class="stack"><label for="memory-text">Memory to save</label><textarea id="memory-text" rows="4" required maxlength="32000" placeholder="A decision or fact to carry into the next task…"></textarea><button class="primary" type="submit">Save memory locally</button></form><div id="memories" class="list"><p class="empty">Refresh to load saved memories.</p></div></section></main>
+<footer>ArcBus stores this context on its connected server. ChatGPT history, other windows, and ChatGPT saved memory are separate.</footer>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+let scratchRevision = null;
+let scratchDirty = false;
+let requestId = 0;
+let trustedOrigin = null;
+let initialized;
+const pending = new Map();
+function setStatus(text, error = false) { $('status').textContent = text; $('status').classList.toggle('error', error); }
+function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = String(text); return n; }
+function request(method, params) {
+  if (window.parent === window) return Promise.reject(new Error('Open this workspace through a registered ChatGPT MCP connection.'));
+  const id = 'arcbus-ui-' + (++requestId);
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => { pending.delete(id); reject(new Error('The host did not respond. Check the ArcBus MCP connection and try Refresh.')); }, 15000);
+    pending.set(id, {resolve, reject, timer});
+    window.parent.postMessage({jsonrpc:'2.0', id, method, params}, trustedOrigin || '*');
+  });
+}
+window.addEventListener('message', event => {
+  if (event.source !== window.parent || (trustedOrigin && event.origin !== trustedOrigin)) return;
+  const data = event.data;
+  if (!data || data.jsonrpc !== '2.0') return;
+  if (data.id && pending.has(data.id)) {
+    if (!trustedOrigin && event.origin !== 'null') trustedOrigin = event.origin;
+    const promise = pending.get(data.id); pending.delete(data.id); clearTimeout(promise.timer);
+    if (data.error) promise.reject(new Error(data.error.message || 'The host rejected this request.')); else promise.resolve(data.result);
+  } else if (data.method === 'ui/notifications/tool-result') {
+    receive(data.params);
+  }
+});
+async function bridge() {
+  if (!initialized) {
+    initialized = request('ui/initialize', {appInfo:{name:'ArcBus',version:'1.0.0'},appCapabilities:{availableDisplayModes:['inline','fullscreen']},protocolVersion:'2026-01-26'}).then(result => {
+      window.parent.postMessage({jsonrpc:'2.0',method:'ui/notifications/initialized',params:{}}, trustedOrigin || '*');
+      return result;
+    }).catch(error => { initialized = null; throw error; });
+  }
+  return initialized;
+}
+function checkResult(result) {
+  if (result && result.isError) {
+    const text = (result.content || []).filter(c => c.type === 'text').map(c => c.text).join('\n');
+    throw new Error(text || 'The connected tool reported an error.');
+  }
+  return result;
+}
+async function tool(name, args) {
+  if (window.openai && typeof window.openai.callTool === 'function') return checkResult(await window.openai.callTool(name, args));
+  await bridge();
+  return checkResult(await request('tools/call', {name, arguments:args}));
+}
+function unwrap(value) {
+  if (!value) return null;
+  const s = value.structuredContent || value;
+  return s.workspace || s.state || s;
+}
+function receive(value) {
+  try {
+    checkResult(value);
+    const state = unwrap(value);
+    if (!state || !Array.isArray(state.tasks)) return false;
+    render(state);
+    setStatus('Connected to your ArcBus workspace.');
+    return true;
+  } catch (error) { setStatus(error.message, true); return false; }
+}
+async function refresh() {
+  const result = await tool('arc_get_state', {});
+  if (!receive(result)) throw new Error('The tool did not return an ArcBus workspace state.');
+}
+async function action(button, fn) {
+  button.disabled = true;
+  try { await fn(); } catch (error) { setStatus(error.message || String(error), true); }
+  finally { button.disabled = false; }
+}
+function render(state) {
+  $('tasks-count').textContent = state.tasks.filter(t => !['done','complete','completed'].includes(t.status)).length;
+  $('memory-count').textContent = (state.memories || []).length;
+  $('chain').textContent = state.chain_valid === true ? 'Intact' : state.chain_valid === false ? 'Check needed' : 'Unknown';
+  const tasks = document.createDocumentFragment();
+  if (!state.tasks.length) tasks.append(el('p','empty','No tasks yet. Give the next action a place to start.'));
+  for (const task of state.tasks.slice(0,20)) {
+    const row = el('article','item');
+    row.append(el('strong','',task.title),el('span','meta',(task.target || 'local') + ' · ' + (task.status || 'queued') + (task.owner ? ' · ' + task.owner : '')));
+    if (task.body) row.append(el('p','',task.body));
+    if (task.result) row.append(el('p','',task.result));
+    tasks.append(row);
+  }
+  $('tasks').replaceChildren(tasks);
+  const memories = document.createDocumentFragment();
+  if (!(state.memories || []).length) memories.append(el('p','empty','Save a decision or useful piece of context for the next task.'));
+  for (const memory of (state.memories || []).slice(0,20)) {
+    const row = el('article','item'); row.append(el('p','',memory.text)); memories.append(row);
+  }
+  $('memories').replaceChildren(memories);
+  if (state.scratchpad) {
+    if (!scratchDirty) { $('scratch-text').value = state.scratchpad.text || ''; scratchRevision = state.scratchpad.revision; $('revision').textContent = 'Revision ' + scratchRevision; }
+    else if (state.scratchpad.revision !== scratchRevision) $('revision').textContent = 'Newer saved revision available. Your draft is preserved.';
+  }
+}
+document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => {
+  const name = button.dataset.tab;
+  for (const id of ['queue','scratch','memory']) $(id).hidden = id !== name;
+  document.querySelectorAll('[data-tab]').forEach(b => { b.classList.toggle('active',b === button); b.setAttribute('aria-pressed',String(b === button)); });
+}));
+$('refresh').addEventListener('click', () => action($('refresh'), refresh));
+$('task-form').addEventListener('submit', event => {
+  event.preventDefault(); action(event.submitter, async () => {
+    const title = $('task-title').value.trim();
+    if (!title) throw new Error('Add a task title first.');
+    await tool('arc_create_task',{title,body:$('task-body').value.trim(),target:$('target').value});
+    $('task-form').reset(); await refresh(); setStatus('Task created in the ArcBus queue.');
+  });
+});
+$('memory-form').addEventListener('submit', event => {
+  event.preventDefault(); action(event.submitter, async () => {
+    const text = $('memory-text').value.trim();
+    if (!text) throw new Error('Write a memory first.');
+    await tool('arc_add_memory',{text}); $('memory-text').value = ''; await refresh(); setStatus('Memory saved on the ArcBus server.');
+  });
+});
+$('scratch-text').addEventListener('input', () => { scratchDirty = true; $('revision').textContent = 'Unsaved draft · based on revision ' + scratchRevision; });
+$('reload-scratch').addEventListener('click', () => action($('reload-scratch'), async () => {
+  const result = await tool('arc_get_state', {});
+  checkResult(result);
+  const saved = unwrap(result);
+  if (!saved || !saved.scratchpad) throw new Error('Saved scratchpad unavailable; your draft is preserved.');
+  scratchDirty = false;
+  receive(result);
+  setStatus('Loaded the saved scratchpad.');
+}));
+$('save-scratch').addEventListener('click', () => action($('save-scratch'), async () => {
+  if (scratchRevision === null) throw new Error('Refresh the saved scratchpad before saving a new revision.');
+  const text = $('scratch-text').value;
+  const result = unwrap(await tool('arc_save_scratchpad',{text,revision:scratchRevision}));
+  const saved = result && (result.scratchpad || result);
+  if (saved && saved.revision !== undefined) scratchRevision = saved.revision;
+  if ($('scratch-text').value === text) scratchDirty = false;
+  await refresh(); setStatus('Scratchpad saved on the ArcBus server.');
+}));
+window.addEventListener('openai:set_globals', event => {
+  const globals = event.detail && event.detail.globals;
+  if (globals && globals.toolOutput) receive(globals.toolOutput);
+});
+if (window.openai && window.openai.toolOutput) receive(window.openai.toolOutput);
+if (window.parent !== window && !(window.openai && typeof window.openai.callTool === 'function')) bridge().catch(error => setStatus(error.message,true));
+</script></body></html>

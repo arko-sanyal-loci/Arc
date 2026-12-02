@@ -1,0 +1,202 @@
+[
+  {
+    "path": "COMPILATION.txt",
+    "bytes": 1962,
+    "sha256": "749dc6a82b5296a2b0fe0f9c515c29ddf017c830688cd4f23f954508e9a06473"
+  },
+  {
+    "path": "REPOSITORY-ARCHIVE-VALIDATION.txt",
+    "bytes": 772,
+    "sha256": "aa637f825a2a666224ac6de04b08d6f3cd1e337235287b476f29598003c2c931"
+  },
+  {
+    "path": "arcbus-tests.txt",
+    "bytes": 2606,
+    "sha256": "a149bfd42230950f2c824b747ef74913303b769692172a74ba8157c81eaf5aca"
+  },
+  {
+    "path": "javascript-syntax.txt",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "path": "papers/01-shadow-outcome-admission.docx",
+    "bytes": 39835,
+    "sha256": "f02ded6a7d06835b493d834c10af1294d0658411a78ce6e5714cec2ef5409be7"
+  },
+  {
+    "path": "papers/01-shadow-outcome-admission.pdf",
+    "bytes": 7029,
+    "sha256": "9a9029360a5e21837ce77ee9dec1d3f9497ba8a985d6d7eb8cc10fe24a4f9e6c"
+  },
+  {
+    "path": "papers/01-shadow-outcome-admission.txt",
+    "bytes": 7415,
+    "sha256": "7990f88a292a99a7395da868e3c8f3d79c615135043bd6238c3db707bba29687"
+  },
+  {
+    "path": "papers/02-local-coordination-boundaries.docx",
+    "bytes": 39851,
+    "sha256": "bcd5879e69ca98d71ad7daa23d5f4f0b73ad93b1fb349c4bbf2d38db5ac0b0ae"
+  },
+  {
+    "path": "papers/02-local-coordination-boundaries.pdf",
+    "bytes": 7149,
+    "sha256": "31bcc602a4d338fe42a9c7401d726938ff6b614576c6dfd35eeb6d206a48d8cc"
+  },
+  {
+    "path": "papers/02-local-coordination-boundaries.txt",
+    "bytes": 7132,
+    "sha256": "6c31ddea854d5b4f2207f3ff10ed290416cb56dd9ca025c978ac8f85d7b7d4ed"
+  },
+  {
+    "path": "replay-results.json",
+    "bytes": 1826,
+    "sha256": "c86dd1ff553eb0c697db9bd4970f7217645c725fa9b52391fc4c373bc7c6237c"
+  },
+  {
+    "path": "replay-tests.txt",
+    "bytes": 596,
+    "sha256": "3b0062396000446fec53018ecfff0b5f549e402b556157a03cde129c17bdc265"
+  },
+  {
+    "path": "validation.json",
+    "bytes": 774,
+    "sha256": "2af8f87e141f7eada8d8fab40b88ce5b660665a0a975b3aee70134cc988f3f45"
+  },
+  {
+    "path": "workspace/AGENTS.md",
+    "bytes": 2721,
+    "sha256": "c2a9536036c1a2ea3b1c2aaede793189487a28b00a6009dd01d97e1246470edf"
+  },
+  {
+    "path": "workspace/README.md",
+    "bytes": 1938,
+    "sha256": "cf433afe9032ecbf9b23c2c7cf86b3978e4af9e8777e1a92fc6d437d0ef4c5db"
+  },
+  {
+    "path": "workspace/__pycache__/shadow_learning_bridge.cpython-314.pyc",
+    "bytes": 11509,
+    "sha256": "f89cd9a26a876847084b393cdd6de6aa96b787d524f19b22eb426d4000b10355"
+  },
+  {
+    "path": "workspace/arcbus-workspace/README.md",
+    "bytes": 9196,
+    "sha256": "952153254d121098768aec0c14d4a15498ed18f77ce39ffd7491a2529f1080dc"
+  },
+  {
+    "path": "workspace/arcbus-workspace/adapters.py",
+    "bytes": 1631,
+    "sha256": "816c872fc993a4920706c3f894f6f5e7288fe546c916be4f2e311bbedd43128c"
+  },
+  {
+    "path": "workspace/arcbus-workspace/app.py",
+    "bytes": 7339,
+    "sha256": "c38d2b0265c73c30251b716aaf17db55c5e28853816996e5476bd273e829fe5b"
+  },
+  {
+    "path": "workspace/arcbus-workspace/cli.py",
+    "bytes": 5631,
+    "sha256": "268cd92c7c1d61072e02420704b6c068dc0e9069fe15e5936f33a0b45b1d2d52"
+  },
+  {
+    "path": "workspace/arcbus-workspace/core.py",
+    "bytes": 10309,
+    "sha256": "38b60d630b7d84902464ce2985e8ffab6c9a7241538a341955476173c843c45d"
+  },
+  {
+    "path": "workspace/arcbus-workspace/desktop.py",
+    "bytes": 3719,
+    "sha256": "b1535a3e964e63ebb081bec7a7e478f8bfc77212c3cac29dfc2453e6039d9920"
+  },
+  {
+    "path": "workspace/arcbus-workspace/launch.sh",
+    "bytes": 119,
+    "sha256": "cc0f6af4b3d3cd61146e349550773732dacdb2cfeb8cc36caafe2d740dc797db"
+  },
+  {
+    "path": "workspace/arcbus-workspace/mcp_server.py",
+    "bytes": 6662,
+    "sha256": "471d65f5984195d6c01b797233e1a48afc1c4f46eeaa622ee458d42553344843"
+  },
+  {
+    "path": "workspace/arcbus-workspace/register-codex.sh",
+    "bytes": 517,
+    "sha256": "d4693b632303e34fc5c3e941756ec4028d91a1069dc046c206a1730836c5ac52"
+  },
+  {
+    "path": "workspace/arcbus-workspace/requirements-desktop.txt",
+    "bytes": 84,
+    "sha256": "90cd696ae1efb6779c02e8fdc4f3e7eb07fbd89dae6146981b8ff9028af3739c"
+  },
+  {
+    "path": "workspace/arcbus-workspace/service.py",
+    "bytes": 3303,
+    "sha256": "3dc4c9a0a8e38b0e65ba1c54ecd899696b18649ca0e75e3431e814d3eb6f90f0"
+  },
+  {
+    "path": "workspace/arcbus-workspace/static/app.js",
+    "bytes": 23363,
+    "sha256": "cf8ac0cce4621def75a553aa71fc79adbb4c9228c95e1934046ea9775fb7436b"
+  },
+  {
+    "path": "workspace/arcbus-workspace/static/index.html",
+    "bytes": 12058,
+    "sha256": "460c2e4533e320a4bf843c79ac98712d6ff26b404746d7d2055f81e60c759200"
+  },
+  {
+    "path": "workspace/arcbus-workspace/static/style.css",
+    "bytes": 24400,
+    "sha256": "c1eac5177010309745df539b1637484f4d54b6c96426f33be735e221500aa506"
+  },
+  {
+    "path": "workspace/arcbus-workspace/static/widget.html",
+    "bytes": 14999,
+    "sha256": "7568fc89646862327dc19befa410c48b75cc87911c2b2019b0940237c1071585"
+  },
+  {
+    "path": "workspace/arcbus-workspace/terminal.py",
+    "bytes": 3082,
+    "sha256": "5aa1eac0d80531e293ad9f4ed5c4a4a07ec2ebb1e9c6335acf82934226a07921"
+  },
+  {
+    "path": "workspace/arcbus-workspace/test_adapters.py",
+    "bytes": 1923,
+    "sha256": "99b8487e130ed91a7f164f434e0398dcfd01901095d84089918906683f65b256"
+  },
+  {
+    "path": "workspace/arcbus-workspace/test_workspace.py",
+    "bytes": 14530,
+    "sha256": "50c5df3ae1ab7d93f580f5562a8a05443d555d33578925d95f27c3138dd18e6e"
+  },
+  {
+    "path": "workspace/replay.py",
+    "bytes": 6053,
+    "sha256": "103ecedaa3d52428d83b76533d56b9e90b131647ead0da2df8ca8cabd660b0b0"
+  },
+  {
+    "path": "workspace/shadow_learning_bridge.py",
+    "bytes": 7064,
+    "sha256": "55e0d0051d9255cf89b4837bbe99829a59553c43d59e44e66b0b0febfe1b803f"
+  },
+  {
+    "path": "workspace/system-monitor/launch.sh",
+    "bytes": 114,
+    "sha256": "23c86aea7a462402a40cfe4b6e9933152d8c40abde38eec0ec1c0d98ec49749b"
+  },
+  {
+    "path": "workspace/system-monitor/monitor.py",
+    "bytes": 7835,
+    "sha256": "7ce2e2a3d19b66ef64406f2f0f6d4823c83baf5624ad7d286bf84518f3f06bea"
+  },
+  {
+    "path": "workspace/system-monitor/repair-remmina.py",
+    "bytes": 1497,
+    "sha256": "f8adeae89642f2ae21129a53ce56a0849c4bd2ca6c2e100a7719a23dc7f8d9dd"
+  },
+  {
+    "path": "workspace/test_replay.py",
+    "bytes": 1649,
+    "sha256": "f54035e2d98f6d14624c14b91853f222a7d7590b5d47e83551d47edfc7305c17"
+  }
+]
