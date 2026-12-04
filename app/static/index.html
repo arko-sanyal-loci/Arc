@@ -178,6 +178,7 @@
   .provider-badge.local  { background: #1a2e1a; color: var(--green); }
   .provider-badge.nexos  { background: #1a1a2e; color: var(--accent); }
   .provider-badge.xai    { background: #2e1a1a; color: #ff9f0a; }
+  .provider-badge.anthropic { background: #2e241a; color: #e4ad72; }
 
   /* ── GPU telemetry overlay ── */
   #gpu-overlay-toggle { cursor:pointer; border:1px solid var(--border); background:var(--surface2); color:var(--text); border-radius:8px; padding:6px 10px; font-size:12px; }
@@ -331,8 +332,8 @@
 
 <script>
 // ── State ──────────────────────────────────────────────────────────────────
-const PROVIDERS = ['LOCAL', 'NEXOS', 'XAI'];
-const PROVIDER_LABELS = { LOCAL: 'Local', NEXOS: 'nexos.ai', XAI: 'xAI Grok' };
+const PROVIDERS = ['LOCAL', 'NEXOS', 'XAI', 'ANTHROPIC'];
+const PROVIDER_LABELS = { LOCAL: 'Local', NEXOS: 'nexos.ai', XAI: 'xAI Grok', ANTHROPIC: 'Anthropic Claude' };
 let currentProvider = 0;
 let ws = null;
 let isStreaming = false;
@@ -377,7 +378,7 @@ function handleWSMessage(event) {
     isStreaming = false;
     saveToHistory();
   } else if (data.type === 'error') {
-    if (streamEl) streamEl.innerHTML = `<span style="color:var(--red)">${data.error}</span>`;
+    if (streamEl) streamEl.innerHTML = `<span style="color:var(--red)">${escapeHtml(data.error)}</span>`;
     document.getElementById('send-btn').disabled = false;
     isStreaming = false;
   }
@@ -440,7 +441,7 @@ function fallbackFetch(text) {
     scrollToBottom();
   })
   .catch(e => {
-    el.innerHTML = `<span style="color:var(--red)">${e.message}</span>`;
+    el.innerHTML = `<span style="color:var(--red)">${escapeHtml(e.message)}</span>`;
     el.classList.remove('streaming');
     document.getElementById('send-btn').disabled = false;
   });
@@ -452,7 +453,7 @@ function fetchStatus() {
     .then(r => r.json())
     .then(data => {
       const el = addBubble('arc', '');
-      el.innerHTML = `<strong>Arc Engine Status</strong><pre><code>${JSON.stringify(data, null, 2)}</code></pre>`;
+      el.innerHTML = `<strong>Arc Engine Status</strong><pre><code>${escapeHtml(JSON.stringify(data, null, 2))}</code></pre>`;
       scrollToBottom();
     });
 }
@@ -466,12 +467,12 @@ function fetchMemorySearch(q) {
       if (!results.length) {
         el.innerHTML = '<em>No memory nodes matched.</em>';
       } else {
-        el.innerHTML = `<strong>Memory search: "${q}"</strong><br><br>` +
+        el.innerHTML = `<strong>Memory search: "${escapeHtml(q)}"</strong><br><br>` +
           results.map(r =>
             `<div style="padding:8px;border:1px solid var(--border);border-radius:7px;margin-bottom:6px">
-              <span style="font-family:var(--mono);font-size:11px;color:var(--text-dim)">${r.node_id}</span>
-              <span class="provider-badge">${r.category}</span><br>
-              <span style="font-size:13px">${r.content}</span>
+              <span style="font-family:var(--mono);font-size:11px;color:var(--text-dim)">${escapeHtml(r.node_id)}</span>
+              <span class="provider-badge">${escapeHtml(r.category)}</span><br>
+              <span style="font-size:13px">${escapeHtml(r.content)}</span>
              </div>`
           ).join('');
       }
@@ -488,7 +489,7 @@ function fetchIngest(content) {
   .then(r => r.json())
   .then(data => {
     const el = addBubble('arc', '');
-    el.innerHTML = `<span style="color:var(--green)">✓ Ingested</span> → node <code>${data.node_id}</code>`;
+    el.innerHTML = `<span style="color:var(--green)">✓ Ingested</span> → node <code>${escapeHtml(data.node_id)}</code>`;
     scrollToBottom();
   });
 }
@@ -520,7 +521,7 @@ function addMeta(msgEl, provider) {
   const meta = document.createElement('div');
   meta.className = 'meta';
   const label = PROVIDER_LABELS[provider] || provider;
-  const badgeClass = provider === 'LOCAL' ? 'local' : provider === 'NEXOS' ? 'nexos' : 'xai';
+  const badgeClass = provider.toLowerCase();
   meta.innerHTML = `<span class="provider-badge ${badgeClass}">${label}</span>`;
   msgEl.appendChild(meta);
 }

@@ -100,17 +100,17 @@ Also: `thermal_gradient.py` implements Gaussian heat conduction over cosine dist
 | `valued_skill` | 20 | 0.08 |
 | `routine_observation` | 3 | 0.05 |
 
-**Hardware tier boundaries (Spark sweep, Nov 2026):**
+**Hardware tier boundaries (current LOCI source and Arc alignment):**
 | Tier | Boundary | Maps to |
 |------|----------|---------|
-| HOT | H ≥ 0.800 | VRAM active working set |
+| HOT | H ≥ 0.700 | VRAM active working set |
 | MILD | H ≥ 0.350 | Host RAM SymLinkPrev |
 | COLD | H < 0.350 | NVMe archival ledger |
 
-Note: `tiered_memory.py` in arc-runtime uses H≥0.70 for VRAM, H≥0.35 for DDR5.
-The LOCI-MEMORY-ENGINE defines HOT at 0.80. The VRAM *admission threshold*
-(θ_HOT) is 0.700 — these are different concepts. Recommend aligning arc-runtime
-thresholds to upstream values.
+Current LOCI `loci_engine/heat.py` defines HOT and VRAM admission at 0.700.
+The decision record `docs/decisions/0001-hot-threshold-0.70.md` describes a
+synthetic sweep; its recall numbers are historical claims, not this review's
+measurements. Arc now uses the same 0.700 boundary.
 
 **What is missing from arc-runtime:**
 - `core/heat.py` — the full evidence accumulation / hyperbolic activation law.

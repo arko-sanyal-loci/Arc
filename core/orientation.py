@@ -144,17 +144,28 @@ def orientation_system_message(profile: dict[str, Any] | None = None) -> str:
     return instruction
 
 
-def orient_messages(messages: list[Any], profile: dict[str, Any] | None = None) -> list[Any]:
-    """Prepend a grounded orientation system message to each inference call."""
+def orient_messages(messages: list[Any], profile: dict[str, Any] | None = None,
+                    *, separate_orientation: bool = False) -> list[Any]:
+    """Add a grounded orientation system message to each inference call.
+
+    Provider calls use a separate dynamic message so a preceding stable agent
+    system prompt can keep its own prompt-cache breakpoint.
+    """
     from core.api_provision import ChatMessage
 
     instruction = orientation_system_message(profile)
     normalized = [ChatMessage(
         role=m.role if hasattr(m, "role") else m.get("role", "user"),
         content=(m.content if hasattr(m, "content") else str(m.get("content", ""))),
-        tool_calls=getattr(m, "tool_calls", None),
-        tool_call_id=getattr(m, "tool_call_id", None),
+        tool_calls=(m.tool_calls if hasattr(m, "tool_calls") else m.get("tool_calls")),
+        tool_call_id=(m.tool_call_id if hasattr(m, "tool_call_id") else m.get("tool_call_id")),
     ) for m in messages]
+    if separate_orientation:
+        for index, item in enumerate(normalized):
+            if item.role != "system":
+                return [*normalized[:index], ChatMessage(role="system", content=instruction),
+                        *normalized[index:]]
+        return [*normalized, ChatMessage(role="system", content=instruction)]
     for item in normalized:
         if item.role == "system":
             item.content = item.content + "\n\n" + instruction

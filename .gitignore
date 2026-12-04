@@ -30,3 +30,6 @@ venv/
 Thumbs.db
 
 data/*.sqlite*
+data/agent-response-cache/
+data/private/
+work/

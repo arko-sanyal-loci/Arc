@@ -5,6 +5,7 @@ FastAPI + WebSocket backend:
   GET  /                     → serves index.html
   GET  /api/status           → engine status (heartbeat, GPU, API health)
   POST /api/chat             → single-turn completion (JSON)
+  POST /api/agent/chat       → authenticated loopback agent completion (JSON)
   WS   /ws/chat              → streaming chat (WebSocket)
   GET  /api/memory/search    → Loci memory search
   POST /api/memory/ingest    → ingest a document into Loci
@@ -27,12 +28,14 @@ import time
 import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Literal
 
 from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from starlette.middleware.gzip import GZipMiddleware
+from pydantic import BaseModel, ConfigDict, Field
 
 # Arc core
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -40,11 +43,22 @@ from core.heartbeat      import HeartbeatEngine, LANE_RTX, LANE_ARC, LANE_CPU
 from core.engine_sync    import EngineSync
 from core.gpu_offload    import GPUOffloadManager, query_vram, LANE_RTX as _LANE_RTX, LANE_ARC as _LANE_ARC
 from core.api_provision  import APIProvisioner, CompletionRequest, ChatMessage, Provider
+from core.agent_auth     import AgentAuthenticationError, authenticate_agent
+from core.cache_layer    import AgentCacheScope
 from core.tiered_memory  import TieredMemoryManager, plan_migrations
 from core.gpu_telemetry  import collect_gpu_telemetry
 from core.orientation    import collect_orientation
-from core.profiles       import get_profile, load_profiles
+from core.profiles       import get_profile, public_profiles
+from core.tool_dispatcher import ToolCall, dispatcher
 from core import offline_ledger
+from core.tier_stream    import TierStream
+from core.context_compression import LociMemorySource, build_context
+from app.version import __version__
+from core.http_compression import GzipRequestMiddleware
+from core.scratchpad import RequestScratchPad, request_scratchpad
+from core.tool_loop import complete_with_tools
+from core.private_media_guard import PrivateMediaGuardMiddleware
+from app.private_media_routes import router as private_media_router
 
 
 # ── Global state (initialised in lifespan) ────────────────────────────────────
@@ -53,6 +67,7 @@ heartbeat:    HeartbeatEngine | None      = None
 engine_sync:  EngineSync | None           = None
 gpu_manager:  GPUOffloadManager | None    = None
 tier_manager: TieredMemoryManager | None  = None
+tier_stream:  TierStream | None           = None
 provisioner:  APIProvisioner | None       = None
 _hb_task:     asyncio.Task | None         = None
 
@@ -61,7 +76,7 @@ _hb_task:     asyncio.Task | None         = None
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):  # noqa: ANN001
-    global heartbeat, engine_sync, gpu_manager, tier_manager, provisioner, _hb_task
+    global heartbeat, engine_sync, gpu_manager, tier_manager, tier_stream, provisioner, _hb_task
 
     # Heartbeat
     heartbeat = HeartbeatEngine()
@@ -77,25 +92,26 @@ async def lifespan(app: FastAPI):  # noqa: ANN001
     # GPU offload manager
     gpu_manager = GPUOffloadManager()
 
-    # Tiered memory manager — wired to run a migration plan on every sync tick
+    # Tiered memory: the ledger says where nodes belong; the stream moves
+    # them there a bandwidth-bounded slice per 140 ms tick (core/tier_stream.py).
     tier_manager = TieredMemoryManager()
+    tier_stream  = TierStream(manager=tier_manager)
+    _last_tick   = {"t": time.monotonic()}
 
-    async def _tier_sync(tick_id: int) -> None:
-        """Run SLP heat-driven tier migration plan on every heartbeat sync cycle."""
-        if tier_manager is not None:
-            migration = plan_migrations(tier_manager)
-            if migration.promotions or migration.demotions:
-                # Log summary; actual DMA transfer driven by gpu_offload.py
-                total = len(migration.promotions) + len(migration.demotions)
-                print(
-                    f"[tier_sync] tick={tick_id}"
-                    f"  promote={len(migration.promotions)}"
-                    f"  demote={len(migration.demotions)}"
-                    f"  skipped={len(migration.skipped)}"
-                    f"  total={total}"
-                )
+    async def _tier_tick(tick_id: int, now: float) -> None:
+        if tier_manager is None or tier_stream is None:
+            return
+        mono = time.monotonic()
+        dt, _last_tick["t"] = mono - _last_tick["t"], mono
+        tier_manager.decay_heat()          # idempotent per elapsed time
+        events = tier_stream.step(dt)
+        done = [e for e in events if e.completed]
+        if done:
+            print(f"[tier_stream] tick={tick_id} completed="
+                  + ", ".join(f"{e.item_id}:{e.src.value}->{e.dst.value}({e.reason})"
+                              for e in done[:8]))
 
-    heartbeat.on_sync(_tier_sync)
+    heartbeat.on_tick(_tier_tick)
 
     # API provisioner
     provisioner = APIProvisioner.from_config()
@@ -126,7 +142,7 @@ async def lifespan(app: FastAPI):  # noqa: ANN001
 app = FastAPI(
     title="Arc",
     description="Arc — Loci-powered local AI with dynamic GPU offloading",
-    version="0.1.0",
+    version=__version__,
     lifespan=lifespan,
 )
 
@@ -139,6 +155,15 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.add_middleware(GZipMiddleware, minimum_size=1000)
+app.add_middleware(GzipRequestMiddleware)
+app.add_middleware(PrivateMediaGuardMiddleware)
+app.include_router(private_media_router)
+
+# Opt-in protected mode stages login; shared API/WS operations remain denied.
+if os.environ.get("ARC_AUTH_MODE", "off") != "off":
+    from core.oidc_login import install_google_login
+    install_google_login(app)
 
 STATIC_DIR = Path(__file__).parent / "static"
 if STATIC_DIR.exists():
@@ -153,6 +178,17 @@ async def root():
     if index.exists():
         return HTMLResponse(index.read_text())
     return HTMLResponse("<h1>Arc</h1><p>Static files not found.</p>")
+
+
+@app.get("/private-media/record")
+async def private_recording_page(request: Request):
+    """Serve the visible, user-started capture UI only from loopback."""
+    if not request.client or request.client.host not in {"127.0.0.1", "::1", "localhost"}:
+        return JSONResponse({"error": "recording UI is local only"}, status_code=403)
+    return HTMLResponse((STATIC_DIR / "private_record.html").read_text(), headers={
+        "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
+        "Content-Security-Policy": "default-src 'none'; script-src 'self'; connect-src 'self'; form-action 'none'",
+    })
 
 
 @app.get("/api/status")
@@ -199,6 +235,7 @@ async def status():
             },
         },
         "memory_tiers": tier_snapshot.get("tiers", {}),
+        "tier_stream":  tier_stream.snapshot() if tier_stream else {},
     }
 
 
@@ -233,7 +270,7 @@ async def orientation():
 async def profiles():
     """Conversation-derived interaction profiles and linked project references."""
     return {"identity_note": "Profiles are reference labels, not authenticated identities or authorship claims.",
-            "profiles": load_profiles()}
+            "profiles": public_profiles()}
 
 
 @app.get("/api/ledger")
@@ -243,6 +280,7 @@ async def ledger(request: Request):
         return JSONResponse({"error": "ledger reads are limited to loopback"}, status_code=403)
     return {"cache": offline_ledger.cache_status(),
             "work": offline_ledger.recent_work(50),
+            "provenance": offline_ledger.verify_work_provenance(),
             "liabilities": offline_ledger.current_liabilities(100)}
 
 
@@ -292,6 +330,23 @@ async def liability_record(req: LiabilityRecordRequest, request: Request):
         return offline_ledger.record_liability(**(req.model_dump() if hasattr(req, "model_dump") else req.dict()))
     except ValueError as exc:
         return JSONResponse({"error": str(exc)}, status_code=400)
+# ── LOCI context (LDCE compression) ───────────────────────────────────────────
+
+def _with_loci_context(messages: list[dict]) -> list[dict]:
+    """Prepend the LDCE-compressed LOCI memory block as a system message.
+
+    Enabled when LOCI_DB_PATH points at a LOCI context2.db. Kernel items go in
+    full, hop items as symbols, offload items stay behind search.
+    """
+    src = LociMemorySource.from_env()
+    if src is None:
+        return messages
+    try:
+        ctx = build_context(src, manager=tier_manager)
+    except Exception as exc:  # memory must never break chat
+        print(f"[loci_context] skipped: {exc}")
+        return messages
+    return [{"role": "system", "content": ctx.text}] + messages
 
 
 # ── Chat (REST) ───────────────────────────────────────────────────────────────
@@ -303,6 +358,66 @@ class ChatRequest(BaseModel):
     max_tokens:  int = 1024
     temperature: float = 0.7
     profile_id: str | None = None
+
+
+class AgentMessage(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    role: Literal["system", "user", "assistant"]
+    content: str = Field(min_length=1, max_length=32_768)
+
+
+class AgentChatRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    agent_id: str
+    project_id: str
+    locus_id: str
+    task_id: str
+    messages: list[AgentMessage] = Field(min_length=1, max_length=64)
+    model: str | None = None
+    provider: str = "LOCAL"
+    max_tokens: int = Field(default=1024, ge=1, le=8192)
+
+
+@app.post("/api/agent/chat")
+async def agent_chat(req: AgentChatRequest, request: Request):
+    """Use a server-verified agent identity to opt into scoped response reuse."""
+    if not _local_writer(request):
+        return JSONResponse({"error": "agent chat is limited to loopback"}, status_code=403)
+    if not provisioner:
+        return JSONResponse({"error": "provisioner not ready"}, status_code=503)
+    provider_name = req.provider.upper()
+    if provider_name not in Provider.__members__:
+        return JSONResponse({"error": "unknown provider"}, status_code=400)
+    try:
+        authenticate_agent(authorization=request.headers.get("authorization"),
+                           agent_id=req.agent_id, project_id=req.project_id,
+                           locus_id=req.locus_id, provider=provider_name)
+        scope = AgentCacheScope(req.project_id, req.agent_id, req.locus_id, req.task_id)
+    except AgentAuthenticationError:
+        return JSONResponse({"error": "agent credentials or scope rejected"}, status_code=403)
+    except ValueError:
+        return JSONResponse({"error": "invalid agent cache scope"}, status_code=400)
+    completion = CompletionRequest(
+        messages=[ChatMessage(role=item.role, content=item.content) for item in req.messages],
+        model=req.model, provider=Provider[provider_name], max_tokens=req.max_tokens,
+        temperature=0, stream=False, tools=[], retrieved_items=[],
+        agent_cache_scope=scope,
+    )
+    response = await provisioner.complete(completion)
+    if response.error:
+        return JSONResponse({"error": response.error}, status_code=502)
+    return {"content": response.content, "provider": response.provider.name,
+            "model": response.model, "tokens_used": response.tokens_used,
+            "latency_ms": round(response.latency_ms, 1), "cache_hit": response.cache_hit}
+
+
+def _chat_messages_with_scratchpad(messages: list[dict], pad: RequestScratchPad) -> list[ChatMessage]:
+    """Copy client messages and prepend this request's ephemeral kernel, if any."""
+    result = [ChatMessage(role=m["role"], content=m["content"]) for m in _with_loci_context(messages)]
+    context = pad.to_context_block()
+    if context:
+        result.insert(0, ChatMessage(role="system", content=context))
+    return result
 
 
 @app.post("/api/chat")
@@ -317,16 +432,16 @@ async def chat(req: ChatRequest):
     if req.profile_id and profile is None:
         return JSONResponse({"error": "unknown interaction profile"}, status_code=400)
 
-    completion_req = CompletionRequest(
-        messages=[ChatMessage(role=m["role"], content=m["content"]) for m in req.messages],
-        model=req.model,
-        max_tokens=req.max_tokens,
-        temperature=req.temperature,
-        provider=provider,
-        metadata={"interaction_profile": profile},
-    )
-
-    resp = await provisioner.complete(completion_req)
+    with request_scratchpad() as pad:
+        completion_req = CompletionRequest(
+            messages=_chat_messages_with_scratchpad(req.messages, pad),
+            model=req.model,
+            max_tokens=req.max_tokens,
+            temperature=req.temperature,
+            provider=provider,
+            metadata={"interaction_profile": profile},
+        )
+        resp = await complete_with_tools(provisioner, completion_req, pad)
 
     if resp.error:
         return JSONResponse({"error": resp.error}, status_code=502)
@@ -417,30 +532,28 @@ async def ws_chat(ws: WebSocket):
                 await ws.send_json({"type": "error", "error": "unknown interaction profile"})
                 continue
 
-            req = CompletionRequest(
-                messages=[
-                    ChatMessage(role=m["role"], content=m["content"])
-                    for m in data.get("messages", [])
-                ],
-                model=data.get("model"),
-                max_tokens=data.get("max_tokens", 1024),
-                temperature=data.get("temperature", 0.7),
-                provider=provider,
-                stream=True,
-                metadata={"interaction_profile": profile},
-            )
-
             if not provisioner:
                 await ws.send_json({"error": "provisioner not ready"})
                 continue
 
-            started_at = time.perf_counter()
-            request_sha256 = hashlib.sha256("\n".join(
-                str(m.get("content", "")) for m in data.get("messages", [])
-            ).encode()).hexdigest()
-            await ws.send_json({"type": "start"})
-            async for chunk in provisioner.stream(req):
-                await ws.send_json({"type": "chunk", "content": chunk})
+            with request_scratchpad() as pad:
+                req = CompletionRequest(
+                    messages=_chat_messages_with_scratchpad(data.get("messages", []), pad),
+                    model=data.get("model"),
+                    max_tokens=data.get("max_tokens", 1024),
+                    temperature=data.get("temperature", 0.7),
+                    provider=provider,
+                    stream=True,
+                    metadata={"interaction_profile": profile},
+                )
+
+                started_at = time.perf_counter()
+                request_sha256 = hashlib.sha256("\n".join(
+                    str(m.get("content", "")) for m in data.get("messages", [])
+                ).encode()).hexdigest()
+                await ws.send_json({"type": "start"})
+                async for chunk in provisioner.stream(req):
+                    await ws.send_json({"type": "chunk", "content": chunk})
             offline_ledger.record_work(actor="Arc", event_type="inference", title="Streaming inference completed",
                 detail="Prompt/response content omitted; request fingerprint retained.", project="Arc inference",
                 metadata={"provider": provider.name, "model": req.model,
@@ -517,7 +630,7 @@ MCP_TOOLS = [
             "type": "object",
             "properties": {
                 "message":  {"type": "string"},
-                "provider": {"type": "string", "enum": ["LOCAL", "NEXOS", "XAI"]},
+                "provider": {"type": "string", "enum": ["LOCAL", "NEXOS", "XAI", "ANTHROPIC"]},
                 "profile_id": {"type": "string", "description": "Optional self-selected interaction profile"},
             },
             "required": ["message"],
@@ -536,11 +649,28 @@ MCP_TOOLS = [
         },
     },
     {
+        "name":        "arc_memory_expand",
+        "description": "Get the full text of a LOCI memory item shown as a symbol in context",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"id": {"type": "string"}},
+            "required": ["id"],
+        },
+    },
+    {
         "name":        "arc_status",
         "description": "Get Arc engine status (heartbeat, GPU, memory)",
         "inputSchema": {"type": "object", "properties": {}},
     },
 ]
+
+for _schema in dispatcher.schemas(tags=["browser"]):
+    _fn = _schema["function"]
+    MCP_TOOLS.append({
+        "name": _fn["name"],
+        "description": _fn["description"],
+        "inputSchema": _fn["parameters"],
+    })
 
 
 @app.post("/mcp")
@@ -555,9 +685,21 @@ async def mcp_endpoint(request: Request):
         tool  = body.get("params", {}).get("name", "")
         args  = body.get("params", {}).get("arguments", {})
 
+        if tool in {"arc_browser_search", "arc_browser_fetch"}:
+            result = dispatcher.dispatch(ToolCall(
+                id=str(body.get("id", uuid.uuid4())), name=tool, arguments=args,
+            ))
+            return {"content": [{"type": "text", "text": result}]}
+
         if tool == "arc_status":
             s = await status()
             return {"content": [{"type": "text", "text": json.dumps(s)}]}
+
+        if tool == "arc_memory_expand":
+            src = LociMemorySource.from_env()
+            item = src.expand(args.get("id", "")) if src else None
+            text = item.text if item else "not found (or LOCI_DB_PATH not set)"
+            return {"content": [{"type": "text", "text": text}]}
 
         if tool == "arc_memory_search":
             r = await memory_search(q=args.get("query", ""), limit=args.get("limit", 5))
