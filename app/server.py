@@ -40,12 +40,15 @@ from core.heartbeat      import HeartbeatEngine, LANE_RTX, LANE_ARC, LANE_CPU
 from core.engine_sync    import EngineSync
 from core.gpu_offload    import GPUOffloadManager, query_vram, LANE_RTX as _LANE_RTX, LANE_ARC as _LANE_ARC
 from core.api_provision  import APIProvisioner, CompletionRequest, ChatMessage, Provider
-from core.tiered_memory  import TieredMemoryManager, plan_migrations
+from core.tiered_memory  import TieredMemoryManager
 from core.gpu_telemetry  import collect_gpu_telemetry
 from core.orientation    import collect_orientation
 from core.profiles       import get_profile, load_profiles
 from core.tool_dispatcher import ToolCall, dispatcher
 from core import offline_ledger
+from core.tier_stream    import TierStream
+from core.context_compression import LociMemorySource, build_context
+from app.version import __version__
 
 
 # ── Global state (initialised in lifespan) ────────────────────────────────────
@@ -54,6 +57,7 @@ heartbeat:    HeartbeatEngine | None      = None
 engine_sync:  EngineSync | None           = None
 gpu_manager:  GPUOffloadManager | None    = None
 tier_manager: TieredMemoryManager | None  = None
+tier_stream:  TierStream | None           = None
 provisioner:  APIProvisioner | None       = None
 _hb_task:     asyncio.Task | None         = None
 
@@ -62,7 +66,7 @@ _hb_task:     asyncio.Task | None         = None
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):  # noqa: ANN001
-    global heartbeat, engine_sync, gpu_manager, tier_manager, provisioner, _hb_task
+    global heartbeat, engine_sync, gpu_manager, tier_manager, tier_stream, provisioner, _hb_task
 
     # Heartbeat
     heartbeat = HeartbeatEngine()
@@ -78,25 +82,26 @@ async def lifespan(app: FastAPI):  # noqa: ANN001
     # GPU offload manager
     gpu_manager = GPUOffloadManager()
 
-    # Tiered memory manager — wired to run a migration plan on every sync tick
+    # Tiered memory: the ledger says where nodes belong; the stream moves
+    # them there a bandwidth-bounded slice per 140 ms tick (core/tier_stream.py).
     tier_manager = TieredMemoryManager()
+    tier_stream  = TierStream(manager=tier_manager)
+    _last_tick   = {"t": time.monotonic()}
 
-    async def _tier_sync(tick_id: int) -> None:
-        """Run SLP heat-driven tier migration plan on every heartbeat sync cycle."""
-        if tier_manager is not None:
-            migration = plan_migrations(tier_manager)
-            if migration.promotions or migration.demotions:
-                # Log summary; actual DMA transfer driven by gpu_offload.py
-                total = len(migration.promotions) + len(migration.demotions)
-                print(
-                    f"[tier_sync] tick={tick_id}"
-                    f"  promote={len(migration.promotions)}"
-                    f"  demote={len(migration.demotions)}"
-                    f"  skipped={len(migration.skipped)}"
-                    f"  total={total}"
-                )
+    async def _tier_tick(tick_id: int, now: float) -> None:
+        if tier_manager is None or tier_stream is None:
+            return
+        mono = time.monotonic()
+        dt, _last_tick["t"] = mono - _last_tick["t"], mono
+        tier_manager.decay_heat()          # idempotent per elapsed time
+        events = tier_stream.step(dt)
+        done = [e for e in events if e.completed]
+        if done:
+            print(f"[tier_stream] tick={tick_id} completed="
+                  + ", ".join(f"{e.item_id}:{e.src.value}->{e.dst.value}({e.reason})"
+                              for e in done[:8]))
 
-    heartbeat.on_sync(_tier_sync)
+    heartbeat.on_tick(_tier_tick)
 
     # API provisioner
     provisioner = APIProvisioner.from_config()
@@ -127,7 +132,7 @@ async def lifespan(app: FastAPI):  # noqa: ANN001
 app = FastAPI(
     title="Arc",
     description="Arc — Loci-powered local AI with dynamic GPU offloading",
-    version="0.1.0",
+    version=__version__,
     lifespan=lifespan,
 )
 
@@ -200,6 +205,7 @@ async def status():
             },
         },
         "memory_tiers": tier_snapshot.get("tiers", {}),
+        "tier_stream":  tier_stream.snapshot() if tier_stream else {},
     }
 
 
@@ -293,6 +299,23 @@ async def liability_record(req: LiabilityRecordRequest, request: Request):
         return offline_ledger.record_liability(**(req.model_dump() if hasattr(req, "model_dump") else req.dict()))
     except ValueError as exc:
         return JSONResponse({"error": str(exc)}, status_code=400)
+# ── LOCI context (LDCE compression) ───────────────────────────────────────────
+
+def _with_loci_context(messages: list[dict]) -> list[dict]:
+    """Prepend the LDCE-compressed LOCI memory block as a system message.
+
+    Enabled when LOCI_DB_PATH points at a LOCI context2.db. Kernel items go in
+    full, hop items as symbols, offload items stay behind search.
+    """
+    src = LociMemorySource.from_env()
+    if src is None:
+        return messages
+    try:
+        ctx = build_context(src, manager=tier_manager)
+    except Exception as exc:  # memory must never break chat
+        print(f"[loci_context] skipped: {exc}")
+        return messages
+    return [{"role": "system", "content": ctx.text}] + messages
 
 
 # ── Chat (REST) ───────────────────────────────────────────────────────────────
@@ -319,7 +342,8 @@ async def chat(req: ChatRequest):
         return JSONResponse({"error": "unknown interaction profile"}, status_code=400)
 
     completion_req = CompletionRequest(
-        messages=[ChatMessage(role=m["role"], content=m["content"]) for m in req.messages],
+        messages=[ChatMessage(role=m["role"], content=m["content"])
+                  for m in _with_loci_context(req.messages)],
         model=req.model,
         max_tokens=req.max_tokens,
         temperature=req.temperature,
@@ -372,7 +396,7 @@ async def ws_chat(ws: WebSocket):
             req = CompletionRequest(
                 messages=[
                     ChatMessage(role=m["role"], content=m["content"])
-                    for m in data.get("messages", [])
+                    for m in _with_loci_context(data.get("messages", []))
                 ],
                 model=data.get("model"),
                 max_tokens=data.get("max_tokens", 1024),
@@ -488,6 +512,15 @@ MCP_TOOLS = [
         },
     },
     {
+        "name":        "arc_memory_expand",
+        "description": "Get the full text of a LOCI memory item shown as a symbol in context",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"id": {"type": "string"}},
+            "required": ["id"],
+        },
+    },
+    {
         "name":        "arc_status",
         "description": "Get Arc engine status (heartbeat, GPU, memory)",
         "inputSchema": {"type": "object", "properties": {}},
@@ -524,6 +557,12 @@ async def mcp_endpoint(request: Request):
         if tool == "arc_status":
             s = await status()
             return {"content": [{"type": "text", "text": json.dumps(s)}]}
+
+        if tool == "arc_memory_expand":
+            src = LociMemorySource.from_env()
+            item = src.expand(args.get("id", "")) if src else None
+            text = item.text if item else "not found (or LOCI_DB_PATH not set)"
+            return {"content": [{"type": "text", "text": text}]}
 
         if tool == "arc_memory_search":
             r = await memory_search(q=args.get("query", ""), limit=args.get("limit", 5))

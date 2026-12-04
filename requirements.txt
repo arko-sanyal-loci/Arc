@@ -34,6 +34,10 @@ posix-ipc>=1.1.1
 # ── Tokeniser (CARD budget gating) ────────────────────────────────────────
 tiktoken>=0.7.0
 
+# ── System / imaging (imported by core control-center and private media) ──
+psutil>=5.9.0
+Pillow>=10.0.0
+
 # ── Logging ───────────────────────────────────────────────────────────────
 structlog>=24.4.0
 
