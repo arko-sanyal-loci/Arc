@@ -1,0 +1,10 @@
+classification,metric,before,after,absolute_delta,relative_delta_percent,notes
+MEASURED,tests_total,5,21,16,320,new focused coverage
+MEASURED,tests_passed,4,20,16,400,
+MEASURED,tests_failed,1,1,0,0,same local-profile fixture failure
+MEASURED,focused_tests_passed,,16,,,before implementation unavailable
+MEASURED,dispatcher_successes_per_1000,1000,1000,0,0,
+MEASURED,dispatcher_mean_ms_per_1000,1.2348796001,4506.2011933998,4504.9663137997,364810.165580446,durable-state regression
+MEASURED,dispatcher_stdev_ms_per_1000,0.2126017353,1463.3105701573,1463.0979684220,,five runs
+UNAVAILABLE,category_adaptive_quality,,,,,not executed
+UNAVAILABLE,active_tokens_latency_cost,,,,,instrumentation absent
