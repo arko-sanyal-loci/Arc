@@ -48,6 +48,11 @@ from enum import Enum
 
 import httpx
 
+if __package__:
+    from .version import __version__
+else:
+    from version import __version__  # direct execution: python app/arc_chat.py
+
 # ── Logging ───────────────────────────────────────────────────────────────────
 logging.basicConfig(
     level=logging.INFO,
@@ -313,7 +318,7 @@ try:
     from fastapi.responses import StreamingResponse
     from pydantic import BaseModel
 
-    app = FastAPI(title="Arc Chat Hub", version="0.1.0")
+    app = FastAPI(title="Arc Chat Hub", version=__version__)
 
     class ChatRequest(BaseModel):
         message: str

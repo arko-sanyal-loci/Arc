@@ -20,14 +20,13 @@ The ceiling clamp means heat never reaches 1.0 (infinite evidence).
 Every higher layer (scar heat, competence curves, autonomy) uses the
 same curve applied to a different kind of evidence.
 
-Tier boundaries (aligned with LOCI-MEMORY-ENGINE heat_schema.py + Spark Nov 2026):
-  HOT   H ≥ 0.80  → VRAM active working set
+Tier boundaries (aligned with current LOCI-MEMORY-ENGINE/loci_engine/heat.py):
+  HOT   H ≥ 0.70  → VRAM active working set
   WARM  H ≥ 0.35  → DDR5 host RAM
   COLD  H <  0.35 → NVMe archival ledger
 
-VRAM_ADMISSION_THRESHOLD = 0.70 (θ_HOT from Spark sweep) is the
-*admission* threshold — a node must cross 0.70 before it enters VRAM.
-The *tier boundary* is 0.80. See tiered_memory.py for the distinction.
+The earlier 0.80 classification boundary is retired. The 0.70 admission
+threshold and HOT tier boundary are the same, matching LOCI decision 0001.
 """
 
 from __future__ import annotations
@@ -71,8 +70,8 @@ MEMORY_CLASSES: Dict[str, MemoryClass] = {
 
 ALPHA_FLOOR:              float = 0.0500   # Constant of Hope — heat never 0
 HEAT_CEILING:             float = 0.9999   # Open-interval ceiling — never 1.0
-VRAM_ADMISSION_THRESHOLD: float = 0.700    # θ_HOT: nodes must cross this to enter VRAM
-TIER_HOT_BOUNDARY:        float = 0.8000   # H ≥ this → HOT tier (VRAM working set)
+TIER_HOT_BOUNDARY:        float = 0.7000   # H ≥ this → HOT tier (VRAM working set)
+VRAM_ADMISSION_THRESHOLD: float = TIER_HOT_BOUNDARY  # retained alias
 TIER_MILD_BOUNDARY:       float = 0.3500   # H ≥ this → MILD tier (Host RAM)
                                             # H <  this → COLD tier (NVMe)
 
@@ -224,7 +223,7 @@ def tier(heat_value: float) -> str:
 
     Returns
     -------
-    "hot"  → VRAM active working set  (H ≥ 0.80)
+    "hot"  → VRAM active working set  (H ≥ 0.70)
     "mild" → Host RAM SymLinkPrev     (H ≥ 0.35)
     "cold" → NVMe archival ledger     (H <  0.35)
     """
@@ -236,12 +235,7 @@ def tier(heat_value: float) -> str:
 
 
 def vram_eligible(heat_value: float) -> bool:
-    """True if a node meets the VRAM admission threshold (θ_HOT = 0.700).
-
-    A node must cross θ_HOT before it is *admitted* to VRAM.
-    Once inside, the tier boundary at 0.80 controls *classification*.
-    This two-threshold design prevents thrashing on 0.79 ↔ 0.81 oscillation.
-    """
+    """True if a node meets the unified HOT/VRAM boundary (θ_HOT = 0.700)."""
     return heat_value >= VRAM_ADMISSION_THRESHOLD
 
 

@@ -15,6 +15,7 @@ aiofiles>=24.1.0
 pydantic>=2.8.0
 pydantic-settings>=2.4.0
 pyyaml>=6.0.2
+cryptography>=42.0  # opt-in encrypted agent response cache
 
 # ── Database ───────────────────────────────────────────────────────────────
 # SQLite is stdlib; aiosqlite for async access
@@ -34,6 +35,10 @@ posix-ipc>=1.1.1
 # ── Tokeniser (CARD budget gating) ────────────────────────────────────────
 tiktoken>=0.7.0
 
+# ── System / imaging (imported by core control-center and private media) ──
+psutil>=5.9.0
+Pillow>=10.0.0
+
 # ── Logging ───────────────────────────────────────────────────────────────
 structlog>=24.4.0
 
@@ -41,6 +46,7 @@ structlog>=24.4.0
 pytest>=8.3.0
 pytest-asyncio>=0.24.0
 httpx>=0.27.0        # FastAPI test client
+playwright>=1.49.0   # isolated Chromium research tools
 
 # ── Dev / optional ────────────────────────────────────────────────────────
 rich>=13.9.0         # pretty console output in start.sh

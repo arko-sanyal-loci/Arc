@@ -1,0 +1,5 @@
+# Separate, private VPS monitor. The Arc chat runtime uses requirements.txt.
+fastapi>=0.115.0
+uvicorn>=0.30.0
+httpx>=0.27.0
+psutil>=6.0.0

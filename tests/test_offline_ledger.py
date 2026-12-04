@@ -10,6 +10,9 @@ class OfflineLedgerTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, patch.object(offline_ledger, "DB_PATH", Path(tmp) / "offline.sqlite"):
             work = offline_ledger.record_work(actor="Arc", event_type="inference", title="Test", metadata={"model":"mock"})
             self.assertEqual(len(offline_ledger.recent_work()), 1)
+            chain = offline_ledger.verify_work_provenance()
+            self.assertTrue(chain["valid"])
+            self.assertEqual(chain["chained_events"], 1)
             self.assertTrue(offline_ledger.cache_status()["offline"])
             offline_ledger.record_liability(liability_ref="claim-1", creditor="A", debtor="B", description="Claim", state="proposed", source_note="synthetic test")
             offline_ledger.record_liability(liability_ref="claim-1", creditor="A", debtor="B", description="Claim", state="disputed", source_note="status update")
