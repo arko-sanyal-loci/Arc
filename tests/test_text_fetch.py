@@ -83,6 +83,8 @@ class BrowserTest(unittest.TestCase):
 
     def test_connection_uses_checked_ip_and_dns_name_for_tls(self):
         class Context:
+            verify_mode = 2
+            check_hostname = True
             def wrap_socket(self, raw, *, server_hostname):
                 self.name = server_hostname
                 return raw
