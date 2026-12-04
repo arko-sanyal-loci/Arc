@@ -3,7 +3,7 @@ import time
 import unittest
 from unittest.mock import patch
 
-from core import browser
+from core import text_fetch as browser
 
 
 class FakeResponse:

@@ -378,6 +378,7 @@ class CompletionResponse:
     tokens_used:  int
     latency_ms:   float
     error:        Optional[str]  = None
+    status:       Optional[int]  = None
     tool_calls:   list[dict]      = field(default_factory=list)
     cache_hit:    bool           = False
 
@@ -459,10 +460,22 @@ class APIProvisioner:
 
     # ── Completion ────────────────────────────────────────────────────────────
 
+    def _nexos_fallback_model(self, req: CompletionRequest) -> Optional[str]:
+        if req.provider in (Provider.LOCAL_INTEL, Provider.LOCAL_SGLANG) and self._keys.nexos:
+            return os.environ.get("ARC_NEXOS_FALLBACK_MODEL") or None
+        return None
+
     async def complete(self, req: CompletionRequest) -> CompletionResponse:
         provider = self._pick_provider(req.provider)
+        fallback = self._nexos_fallback_model(req)
+        result = await self._complete_once(req, provider, fallback)
+        if fallback and provider in (Provider.LOCAL_INTEL, Provider.LOCAL_SGLANG) and result.status == 503:
+            return await self._complete_once(req, Provider.NEXOS, fallback)
+        return result
+
+    async def _complete_once(self, req, provider, fallback) -> CompletionResponse:
         endpoint = PROVIDER_ENDPOINTS[provider]
-        model    = req.model or PROVIDER_MODELS[provider]
+        model    = (fallback if provider == Provider.NEXOS else None) or req.model or PROVIDER_MODELS[provider]
         key      = self._keys.for_provider(provider)
 
         if provider == Provider.ANTHROPIC and not key:
@@ -565,6 +578,7 @@ class APIProvisioner:
                         tokens_used=0,
                         latency_ms=latency,
                         error=f"HTTP {resp.status}: {detail}",
+                        status=resp.status,
                     )
                 if provider == Provider.ANTHROPIC:
                     content = "".join(
@@ -610,10 +624,23 @@ class APIProvisioner:
         self,
         req: CompletionRequest,
     ) -> AsyncGenerator[str, None]:
-        """Streaming completion — yields content chunks."""
+        """Retry a configured cloud fallback only before streaming any output."""
         provider = self._pick_provider(req.provider)
+        fallback = self._nexos_fallback_model(req)
+        emitted = False
+        try:
+            async for chunk in self._stream_once(req, provider, fallback):
+                emitted = True
+                yield chunk
+        except aiohttp.ClientResponseError as exc:
+            if emitted or exc.status != 503 or not fallback or provider not in (Provider.LOCAL_INTEL, Provider.LOCAL_SGLANG):
+                raise
+            async for chunk in self._stream_once(req, Provider.NEXOS, fallback):
+                yield chunk
+
+    async def _stream_once(self, req, provider, fallback) -> AsyncGenerator[str, None]:
         endpoint = PROVIDER_ENDPOINTS[provider]
-        model    = req.model or PROVIDER_MODELS[provider]
+        model    = (fallback if provider == Provider.NEXOS else None) or req.model or PROVIDER_MODELS[provider]
         key      = self._keys.for_provider(provider)
 
         if provider == Provider.ANTHROPIC and not key:
@@ -677,6 +704,7 @@ class APIProvisioner:
         ) as resp:
             if provider == Provider.ANTHROPIC and resp.status != 200:
                 raise RuntimeError(f"Anthropic HTTP {resp.status}")
+            resp.raise_for_status()
             async for line in resp.content:
                 line = line.decode("utf-8").strip()
                 if not line.startswith("data: "):

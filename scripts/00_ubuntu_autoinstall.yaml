@@ -157,7 +157,7 @@ autoinstall:
 
   # ── snaps ─────────────────────────────────────────────────────────────────
   snaps:
-    - name: code          # VS Code
+    - name: codium        # VSCodium
       classic: true
     - name: gh            # GitHub CLI
 
@@ -178,6 +178,7 @@ autoinstall:
   # ── user-data for first boot (cloud-init) ─────────────────────────────────
   user-data:
     runcmd:
+      - [su, -l, arko-san, -c, "codium --install-extension openai.chatgpt --force"]
       - [bash, -c, "echo 'First boot complete' > /home/arko-san/INSTALL_DONE.txt"]
 
   # ── updates ───────────────────────────────────────────────────────────────

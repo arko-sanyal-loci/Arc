@@ -14,12 +14,12 @@ class RequestScratchpadTest(unittest.IsolatedAsyncioTestCase):
                     id="write", name="scratch_write",
                     arguments={"key": "note", "value": value, "tier": "kernel"},
                 )))
-                self.assertEqual(result["status"], "ok")
+                self.assertEqual(result["output"]["status"], "ok")
                 await asyncio.sleep(0)
                 read = json.loads(dispatcher.dispatch(ToolCall(
                     id="read", name="scratch_read", arguments={"key": "note"},
                 )))
-                return pad, read["value"]
+                return pad, read["output"]["value"]
 
         (pad_a, read_a), (pad_b, read_b) = await asyncio.gather(
             request("alpha"), request("beta")
