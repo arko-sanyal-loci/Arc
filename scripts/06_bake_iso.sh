@@ -31,12 +31,16 @@ die()  { echo -e "${RED}[FAIL]${NC} $*" >&2; exit 1; }
 ISO_IN=""
 ISO_OUT=""
 SSH_PUB_KEY=""
+WIFI_CONFIG=""
+PASSWORD_HASH_FILE=""
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --iso) ISO_IN="$2"; shift 2 ;;
         --out) ISO_OUT="$2"; shift 2 ;;
         --key) SSH_PUB_KEY="$2"; shift 2 ;;
+        --wifi-config) WIFI_CONFIG="$2"; shift 2 ;;
+        --password-hash-file) PASSWORD_HASH_FILE="$2"; shift 2 ;;
         *) die "Unknown arg: $1" ;;
     esac
 done
@@ -46,6 +50,9 @@ ISO_IN="${ISO_IN:-/home/arko-san/arkos-loci-repos/Downloads/ubuntu-26.04.1-deskt
 ISO_OUT="${ISO_OUT:-/home/arko-san/arkos-loci-repos/Downloads/ubuntu-26.04-loci-autoinstall.iso}"
 
 [[ -f "$ISO_IN" ]]  || die "ISO not found: ${ISO_IN}"
+[[ -n "$PASSWORD_HASH_FILE" && -r "$PASSWORD_HASH_FILE" ]] || die "Supply --password-hash-file"
+PW_HASH=$(<"$PASSWORD_HASH_FILE")
+[[ "$PW_HASH" == '$6$'* || "$PW_HASH" == '$y$'* ]] || die "Expected SHA-512 crypt or yescrypt password hash"
 info "Source ISO : ${ISO_IN}"
 info "Output ISO : ${ISO_OUT}"
 
@@ -93,15 +100,12 @@ elif [[ -f /home/arko-san/.ssh/id_ed25519.pub ]]; then
     info "  Found /home/arko-san/.ssh/id_ed25519.pub — pre-seeding  ✓"
 else
     SSH_KEY_LINE="    authorized-keys: []  # add key then run 07_ssh_persistence.sh"
-    warn "  No SSH public key found — add manually after install"
+    die "SSH public key required when password SSH is disabled"
 fi
 
-# Generate password hash placeholder (user should replace)
-# Default password: "loci2026" — change immediately after first login
-PW_HASH='$6$rounds=4096$locisalt$h5e7e3Yjk9q5J3w9Q5e1Q5e1Q5e1Q5e1Q5e1Q5e1Q5e1Q5e1Q5e1Q5e1Q5e1Q5e1Q5e'
-# Use python3 to generate a real hash if available
-if command -v python3 &>/dev/null; then
-    PW_HASH=$(python3 -c "import crypt; print(crypt.crypt('loci2026', crypt.mksalt(crypt.METHOD_SHA512)))")
+WIFI_TARGET_COMMAND=""
+if [[ -n "$WIFI_CONFIG" ]]; then
+    WIFI_TARGET_COMMAND="    - cp /cdrom/nocloud/network-config /target/etc/netplan/90-loci-wifi.yaml"
 fi
 
 cat > "${NOCLOUD_DIR}/user-data" <<YAML
@@ -132,7 +136,7 @@ autoinstall:
   ssh:
     install-server: true
 ${SSH_KEY_LINE}
-    allow-pw: true   # set to false after adding SSH key
+    allow-pw: false
 
   packages:
     - git
@@ -160,14 +164,24 @@ ${SSH_KEY_LINE}
     - rsync
     - jq
 
+  snaps:
+    - name: codium
+      classic: true
+    - name: gh
+
+  user-data:
+    runcmd:
+      - [su, -l, arko-san, -c, "codium --install-extension openai.chatgpt --force"]
+
   late-commands:
     # /data layout
     - curtin in-target -- mkdir -p /data/models/arc /data/models/rtx /data/datasets /data/checkpoints /data/cache/huggingface /data/logs
     - curtin in-target -- chown -R arko-san:arko-san /data
+${WIFI_TARGET_COMMAND}
     # Workspace dirs
     - curtin in-target -- su -c 'mkdir -p ~/arkos-loci-repos' arko-san
     # SSH hardening (applied now; 07_ssh_persistence.sh adds more after reboot)
-    - curtin in-target -- bash -c "sed -i 's/#PasswordAuthentication yes/PasswordAuthentication yes/' /etc/ssh/sshd_config"
+    - curtin in-target -- bash -c "printf 'PasswordAuthentication no\\nPubkeyAuthentication yes\\n' > /etc/ssh/sshd_config.d/90-loci.conf"
     - curtin in-target -- bash -c "sed -i 's/#PubkeyAuthentication yes/PubkeyAuthentication yes/' /etc/ssh/sshd_config"
     - curtin in-target -- systemctl enable ssh
     # UFW: allow SSH from local network
@@ -187,6 +201,11 @@ YAML
 
 # cloud-init meta-data (required by nocloud)
 echo "instance-id: loci-workstation-$(date +%s)" > "${NOCLOUD_DIR}/meta-data"
+if [[ -n "$WIFI_CONFIG" ]]; then
+    [[ -r "$WIFI_CONFIG" ]] || die "Wi-Fi network config is unreadable"
+    cp "$WIFI_CONFIG" "${NOCLOUD_DIR}/network-config"
+    chmod 600 "${NOCLOUD_DIR}/network-config"
+fi
 info "  autoinstall user-data written  ✓"
 
 # ── Patch GRUB to auto-boot with autoinstall + ds=nocloud ─────────────────────
@@ -289,7 +308,7 @@ echo "  2. Power on — installer starts immediately (no keypresses)"
 echo "  3. Installation takes ~10–15 min"
 echo "  4. Machine reboots into Ubuntu 26.04"
 echo "  5. SSH in: ssh arko-san@loci-workstation.local"
-echo "     (password: loci2026 — change immediately)"
+echo "     (SSH key required; password SSH disabled)"
 echo ""
 echo "After first SSH login:"
 echo "  cd ~/arkos-loci-repos/arc"

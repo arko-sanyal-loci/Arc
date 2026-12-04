@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arc private recording</title>
+<h1>Arc private recording</h1>
+<p>Choose a profile and consent record, then start. Your browser will ask for microphone or camera permission. Recording continues while this page is open, including when its tab is in the background. The red browser/OS capture indicator should remain visible.</p>
+<p><label>Administrator token <input id="token" type="password" autocomplete="off"></label></p>
+<p><label>Profile <select id="profile"></select></label></p>
+<p><label>Consent reference <input id="consent" autocomplete="off" required></label></p>
+<p><label>Source <select id="source"><option value="audio">Microphone</option><option value="video">Camera and microphone</option></select></label></p>
+<p><button id="start">Start recording</button> <button id="stop" disabled>Stop recording</button></p>
+<p id="status" role="status">Stopped. No capture is running.</p>
+<p>Audio/video stays in the private Arc workspace. Chunks upload every 30 seconds. Stop and wait for the final upload before leaving this page. No recording starts automatically after a reload or reboot.</p>
+<script src="/static/private_record.js" defer></script>
+</html>

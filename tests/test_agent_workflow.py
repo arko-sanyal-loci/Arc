@@ -5,6 +5,8 @@ from unittest.mock import patch
 
 from core.agent_workflow import AgentWorkflow
 from core.api_provision import APIKeys, ChatMessage, CompletionResponse, Provider, APIProvisioner
+from core.tool_governance import ToolMetadata
+from core.tool_loop import SAFE_TOOLS
 from core.tool_dispatcher import ToolDispatcher
 
 
@@ -26,7 +28,9 @@ def make_dispatcher(hits):
     d = ToolDispatcher()
     for name in ("scratch_read", "scratch_write", "scratch_clear"):
         d.register(name, name, {"type": "object", "properties": {}},
-                   lambda a, n=name: hits.append(n) or '{"ok": true}')
+                   lambda a, n=name: hits.append(n) or '{"ok": true}',
+                   metadata=ToolMetadata(capability="test", side_effects="none", externality="none",
+                                         reversible=True, approval_class="read_only"))
     return d
 
 
@@ -131,7 +135,7 @@ class AgentEndpointTest(unittest.TestCase):
         r = self.client.post("/api/chat", json={"messages": [{"role": "user", "content": "hi"}]})
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.json()["content"], "hello")
-        self.assertEqual(self.prov.requests[0].tools, [])
+        self.assertEqual({t["function"]["name"] for t in self.prov.requests[0].tools}, SAFE_TOOLS)
 
 
 class EthicalCoreAndLadderTest(unittest.TestCase):

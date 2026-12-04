@@ -26,7 +26,7 @@ Based on three converging papers, adapted to the LOCI heat + SLP coordination sy
 LOCI Integration
 ----------------
   - Complexity routed via SLP heat score (not a separate classifier)
-    HOT  H ≥ 0.80 → COMPLEX path: Arc primary target + RTX drafter
+    HOT  H ≥ 0.70 → COMPLEX path: Arc primary target + RTX drafter
     MILD H ≥ 0.35 → PARALLEL path: both GPUs speculate in parallel
     COLD H <  0.35 → TRIVIAL path: RTX only, small model
     SOVEREIGN H → 1.0 (flag) → Arc only, local 70B, sovereignty lock
@@ -89,7 +89,7 @@ try:
     )
 except ImportError:
     # Standalone fallback constants (keep pipeline importable from anywhere)
-    TIER_HOT_BOUNDARY = 0.80
+    TIER_HOT_BOUNDARY = 0.70
     TIER_MILD_BOUNDARY = 0.35
     ALPHA = 0.05
     LANE_ARC = 1
@@ -105,7 +105,7 @@ class Complexity(Enum):
     """Task complexity class derived from SLP heat score."""
     TRIVIAL    = "trivial"    # H <  0.35  — RTX only, k=2 draft tokens
     MODERATE   = "moderate"   # H >= 0.35  — parallel dual-GPU, k=4
-    COMPLEX    = "complex"    # H >= 0.80  — Arc primary + RTX drafter, k=8
+    COMPLEX    = "complex"    # H >= 0.70  — Arc primary + RTX drafter, k=8
     SOVEREIGN  = "sovereign"  # sovereignty flag — Arc only, local 70B, k=1
 
 
@@ -149,7 +149,7 @@ def classify_complexity(heat: float, *, sovereignty: bool = False) -> Complexity
     """
     if sovereignty:
         return Complexity.SOVEREIGN
-    if heat >= TIER_HOT_BOUNDARY:          # 0.80
+    if heat >= TIER_HOT_BOUNDARY:          # 0.70
         return Complexity.COMPLEX
     if heat >= TIER_MILD_BOUNDARY:         # 0.35
         return Complexity.MODERATE
