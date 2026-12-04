@@ -13,6 +13,10 @@ stable issuer/sub is resolved through the existing session; the current principa
 must still match it. Request owners, emails, roles and paths are not accepted.
 Persistent consent administration and verified real Google client/callback setup
 are still deployment prerequisites; email similarity does not establish consent.
+An optional private file-backed implementation of this policy callback is described
+in [private-note-policy-staging-20261204.md](private-note-policy-staging-20261204.md).
+It persists operator-provisioned grants without creating another memory database;
+it does not collect or independently verify consent and is not enabled by default.
 
 Bodies name `workspace`, `scope` and `record_id`; writes also require bounded `text`
 and explicit `expected_parent` (null only for create). Canonical storage is the
