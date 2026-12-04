@@ -44,7 +44,9 @@ python -m pytest tests/test_oidc_login.py tests_scoped_memory -q
 ```
 
 The file pins the engine prerequisite in PR28 at
-`b9b330d518c8c88a50201e014049a4ba5565b4bf`, including checked current-record reads.
+`983e4ba011377cf6e2a9a688b8d93b4426a11586`, including checked current-record reads and opt-in coordination delivery tracking.
+This aligns source versions only: Arc does not install or enable the coordination
+bus, delivery callbacks, legacy services or a history/key migration.
 It freezes this test environment, not a production deployment or complete Arc lock.
 The dedicated CI job checks Python 3.11 and 3.12 separately from existing unittest
 coverage; tests are not silently skipped when LOCI is absent.
