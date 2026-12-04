@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -46,14 +49,40 @@ class OrientationTests(unittest.TestCase):
         self.assertIn("spatial_context", sent[0].content)
         self.assertNotIn("spatial_context", original[0].content)
 
-    def test_profiles_have_unique_ids_and_https_work_links(self) -> None:
-        profiles = load_profiles()
+    def test_clean_checkout_uses_generic_example(self) -> None:
+        # Never consult a developer's ignored personal profile store.
+        with tempfile.TemporaryDirectory() as directory:
+            missing = Path(directory) / "absent.json"
+            example = Path(__file__).resolve().parents[1] / "config/member_profiles.example.json"
+            expected = json.loads(example.read_text())["profiles"]
+            with patch("core.profiles.PROFILES_PATH", missing), patch("core.profiles.EXAMPLE_PATH", example):
+                profiles = load_profiles()
+        self.assertEqual(profiles, expected)
+        self.assertTrue(profiles)
         ids = [profile["id"] for profile in profiles]
         self.assertEqual(len(ids), len(set(ids)))
-        self.assertGreaterEqual(len(profiles), 10)
         for profile in profiles:
-            self.assertTrue(profile["works"])
+            self.assertIsInstance(profile["works"], list)
             self.assertTrue(all(work["url"].startswith("https://") for work in profile["works"]))
+
+    def test_local_profiles_take_precedence_without_reading_example(self) -> None:
+        expected = [{"id": "synthetic", "works": [{"url": "https://example.org/work"}]}]
+        with tempfile.TemporaryDirectory() as directory:
+            local = Path(directory) / "local.json"
+            local.write_text(json.dumps({"profiles": expected}))
+            # Invalid fallback proves it is not read when local data exists.
+            example = Path(directory) / "example.json"
+            example.write_text("not json")
+            with patch("core.profiles.PROFILES_PATH", local), patch("core.profiles.EXAMPLE_PATH", example):
+                self.assertEqual(load_profiles(), expected)
+
+    def test_malformed_profile_list_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            local = Path(directory) / "local.json"
+            local.write_text('{"profiles": {"id": "wrong-shape"}}')
+            with patch("core.profiles.PROFILES_PATH", local):
+                with self.assertRaisesRegex(ValueError, "profiles must be a list"):
+                    load_profiles()
 
 
 if __name__ == "__main__":
