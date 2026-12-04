@@ -48,7 +48,8 @@ python -m pytest tests/test_oidc_login.py tests_scoped_memory -q
 ```
 
 The file pins the engine prerequisite in PR28 at
-`983e4ba011377cf6e2a9a688b8d93b4426a11586`, including checked current-record reads and opt-in coordination delivery tracking.
+`706aa3093c87cf0248075871087015f7a41ab81d`, including checked current-record reads, opt-in coordination delivery tracking
+and the bounded corpus review exporter. The exporter is not called by these APIs.
 This aligns source versions only: Arc does not install or enable the coordination
 bus, delivery callbacks, legacy services or a history/key migration.
 It freezes this test environment, not a production deployment or complete Arc lock.
