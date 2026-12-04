@@ -48,7 +48,7 @@ from core.cache_layer    import AgentCacheScope
 from core.tiered_memory  import TieredMemoryManager, plan_migrations
 from core.gpu_telemetry  import collect_gpu_telemetry
 from core.orientation    import collect_orientation
-from core.profiles       import get_profile, load_profiles
+from core.profiles       import get_profile, public_profiles
 from core.tool_dispatcher import ToolCall, dispatcher
 from core import offline_ledger
 from core.tier_stream    import TierStream
@@ -57,6 +57,8 @@ from app.version import __version__
 from core.http_compression import GzipRequestMiddleware
 from core.scratchpad import RequestScratchPad, request_scratchpad
 from core.tool_loop import complete_with_tools
+from core.private_media_guard import PrivateMediaGuardMiddleware
+from app.private_media_routes import router as private_media_router
 
 
 # ── Global state (initialised in lifespan) ────────────────────────────────────
@@ -155,6 +157,8 @@ app.add_middleware(
 )
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.add_middleware(GzipRequestMiddleware)
+app.add_middleware(PrivateMediaGuardMiddleware)
+app.include_router(private_media_router)
 
 # Opt-in protected mode stages login; shared API/WS operations remain denied.
 if os.environ.get("ARC_AUTH_MODE", "off") != "off":
@@ -174,6 +178,17 @@ async def root():
     if index.exists():
         return HTMLResponse(index.read_text())
     return HTMLResponse("<h1>Arc</h1><p>Static files not found.</p>")
+
+
+@app.get("/private-media/record")
+async def private_recording_page(request: Request):
+    """Serve the visible, user-started capture UI only from loopback."""
+    if not request.client or request.client.host not in {"127.0.0.1", "::1", "localhost"}:
+        return JSONResponse({"error": "recording UI is local only"}, status_code=403)
+    return HTMLResponse((STATIC_DIR / "private_record.html").read_text(), headers={
+        "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
+        "Content-Security-Policy": "default-src 'none'; script-src 'self'; connect-src 'self'; form-action 'none'",
+    })
 
 
 @app.get("/api/status")
@@ -255,7 +270,7 @@ async def orientation():
 async def profiles():
     """Conversation-derived interaction profiles and linked project references."""
     return {"identity_note": "Profiles are reference labels, not authenticated identities or authorship claims.",
-            "profiles": load_profiles()}
+            "profiles": public_profiles()}
 
 
 @app.get("/api/ledger")
