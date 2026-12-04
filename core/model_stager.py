@@ -22,15 +22,13 @@ Every layer is a ``StreamItem`` in the shared ``TierStream``, so model weights
 and context compete for the same links and capacity under one set of rules.
 The stager steers them with ``forced_tier`` and ``priority`` instead of heat.
 
-Real byte movement
-------------------
-``PageCacheMover`` makes NVMe → DDR5 real today: it asks the kernel to read
-the GGUF byte range of each layer into the page cache (``posix_fadvise
-WILLNEED``), so when ``llama-server`` maps the file the load is bound by PCIe,
-not the SSD. DDR5 → VRAM is done by the inference runtime when it loads the
-model; this module tells you *when* that can start (``target_can_load``) and
-what to release first. Per-layer VRAM upload inside a running server is not
-something llama.cpp exposes, so that hop is a ledger move here.
+Predictions only
+----------------
+``PageCacheMover`` issues an advisory ``posix_fadvise(WILLNEED)`` for each GGUF
+range. The ledger proves neither page-cache residency nor GPU loading.
+``target_can_load`` is a scheduling hint and ``speculative_ready`` and
+``who_generates`` describe the plan. The opt-in runtime adapter separately
+verifies real readiness before calling its backend.
 """
 
 from __future__ import annotations
@@ -175,14 +173,15 @@ class ModelStager:
         return self.fraction(self.target) >= 1.0
 
     def target_can_load(self) -> bool:
-        """True once the target's whole file is in RAM (page cache), so the
-        runtime's load is PCIe-bound. Start the target server then."""
+        """Advisory hint from the simulated DDR5 ledger, not a readiness check."""
         return self.fraction(self.target, Tier.DDR5) >= 1.0
 
     def speculative_ready(self) -> bool:
+        """Predicted co-residency only. Never authorizes speculation."""
         return self.draft_resident() and self.target_resident()
 
     def who_generates(self) -> Optional[str]:
+        """Predicted generation role, not an active backend."""
         if self.speculative_ready():
             return f"{self.draft.name}->{self.target.name} (speculative)"
         if self.target_resident():
@@ -209,6 +208,7 @@ class ModelStager:
 
     def status(self) -> dict:
         return {
+            "residency_source": "prediction",
             "phase": self.phase.value,
             "draft": {"name": self.draft.name,
                       "vram": round(self.fraction(self.draft), 4),
@@ -226,8 +226,8 @@ class ModelStager:
 # ── Real NVMe → page cache prewarm ────────────────────────────────────────────
 
 class PageCacheMover:
-    """Mover that makes the NVMe → DDR5 hop real for GGUF weights: it asks
-    the kernel to read the layer's byte range into the page cache. Other hops
+    """Issue advisory NVMe → DDR5 prefetch hints for GGUF ranges.
+    A successful hint does not confirm cached pages. Other hops
     and non-weight items are ledger-only (context lives in SQLite, which has
     its own cache). Linux only; a no-op where posix_fadvise is missing."""
 

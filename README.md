@@ -27,6 +27,9 @@ It runs your model locally with persistent memory, dynamic GPU offloading, and a
 
 ## What Arc is
 
+See the [changelog](CHANGELOG.md) for version history and the
+[runtime adapter guide](docs/INFERENCE_RUNTIME_ADAPTER.md) for staged inference.
+
 Arc is the runtime layer that connects the Loci memory engine to a running language model.  
 It gives a local model the same persistent memory, context compression, and failover routing that cloud models take for granted.
 

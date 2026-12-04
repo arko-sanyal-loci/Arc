@@ -47,6 +47,7 @@ from core.profiles       import get_profile, load_profiles
 from core import offline_ledger
 from core.tier_stream    import TierStream
 from core.context_compression import LociMemorySource, build_context
+from app.version import __version__
 
 
 # ── Global state (initialised in lifespan) ────────────────────────────────────
@@ -130,7 +131,7 @@ async def lifespan(app: FastAPI):  # noqa: ANN001
 app = FastAPI(
     title="Arc",
     description="Arc — Loci-powered local AI with dynamic GPU offloading",
-    version="0.1.0",
+    version=__version__,
     lifespan=lifespan,
 )
 
