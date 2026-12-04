@@ -244,6 +244,7 @@ class CompletionResponse:
     tokens_used:  int
     latency_ms:   float
     error:        Optional[str]  = None
+    status:       Optional[int]  = None
 
 
 class APIProvisioner:
@@ -317,10 +318,22 @@ class APIProvisioner:
 
     # ── Completion ────────────────────────────────────────────────────────────
 
+    def _nexos_fallback_model(self, req: CompletionRequest) -> Optional[str]:
+        if req.provider in (Provider.LOCAL_INTEL, Provider.LOCAL_SGLANG) and self._keys.nexos:
+            return os.environ.get("ARC_NEXOS_FALLBACK_MODEL") or None
+        return None
+
     async def complete(self, req: CompletionRequest) -> CompletionResponse:
         provider = self._pick_provider(req.provider)
+        fallback = self._nexos_fallback_model(req)
+        result = await self._complete_once(req, provider, fallback)
+        if fallback and provider in (Provider.LOCAL_INTEL, Provider.LOCAL_SGLANG) and result.status == 503:
+            return await self._complete_once(req, Provider.NEXOS, fallback)
+        return result
+
+    async def _complete_once(self, req, provider, fallback) -> CompletionResponse:
         endpoint = PROVIDER_ENDPOINTS[provider]
-        model    = req.model or PROVIDER_MODELS[provider]
+        model    = (fallback if provider == Provider.NEXOS else None) or req.model or PROVIDER_MODELS[provider]
         key      = self._keys.for_provider(provider)
 
         headers = {"Content-Type": "application/json"}
@@ -329,8 +342,11 @@ class APIProvisioner:
         if provider == Provider.NEXOS and key:
             headers["X-Api-Key"] = key
 
-        # Build raw messages list
-        raw_msgs: list[dict] = [{"role": m.role, "content": m.content} for m in req.messages]
+        # Refresh local spatial/hardware orientation on every inference, including
+        # requests that reach this provisioner outside the dashboard UI.
+        from core.orientation import orient_messages
+        oriented = orient_messages(req.messages, req.metadata.get("interaction_profile"))
+        raw_msgs: list[dict] = [{"role": m.role, "content": m.content} for m in oriented]
         raw_tools = req.tools or []
 
         # Apply prompt caching breakpoints for Claude-family models
@@ -368,7 +384,6 @@ class APIProvisioner:
                 timeout=aiohttp.ClientTimeout(total=120),
             ) as resp:
                 latency = (time.monotonic() - t0) * 1000
-                data = await resp.json()
                 if resp.status != 200:
                     return CompletionResponse(
                         content="",
@@ -376,8 +391,10 @@ class APIProvisioner:
                         model=model,
                         tokens_used=0,
                         latency_ms=latency,
-                        error=f"HTTP {resp.status}: {data}",
+                        error=f"HTTP {resp.status}",
+                        status=resp.status,
                     )
+                data = await resp.json()
                 content     = data["choices"][0]["message"]["content"]
                 tokens_used = data.get("usage", {}).get("total_tokens", 0)
                 return CompletionResponse(
@@ -402,10 +419,23 @@ class APIProvisioner:
         self,
         req: CompletionRequest,
     ) -> AsyncGenerator[str, None]:
-        """Streaming completion — yields content chunks."""
+        """Retry a configured cloud fallback only before streaming any output."""
         provider = self._pick_provider(req.provider)
+        fallback = self._nexos_fallback_model(req)
+        emitted = False
+        try:
+            async for chunk in self._stream_once(req, provider, fallback):
+                emitted = True
+                yield chunk
+        except aiohttp.ClientResponseError as exc:
+            if emitted or exc.status != 503 or not fallback or provider not in (Provider.LOCAL_INTEL, Provider.LOCAL_SGLANG):
+                raise
+            async for chunk in self._stream_once(req, Provider.NEXOS, fallback):
+                yield chunk
+
+    async def _stream_once(self, req, provider, fallback) -> AsyncGenerator[str, None]:
         endpoint = PROVIDER_ENDPOINTS[provider]
-        model    = req.model or PROVIDER_MODELS[provider]
+        model    = (fallback if provider == Provider.NEXOS else None) or req.model or PROVIDER_MODELS[provider]
         key      = self._keys.for_provider(provider)
 
         headers = {"Content-Type": "application/json"}
@@ -414,7 +444,9 @@ class APIProvisioner:
         if provider == Provider.NEXOS and key:
             headers["X-Api-Key"] = key
 
-        raw_msgs2: list[dict] = [{"role": m.role, "content": m.content} for m in req.messages]
+        from core.orientation import orient_messages
+        oriented = orient_messages(req.messages, req.metadata.get("interaction_profile"))
+        raw_msgs2: list[dict] = [{"role": m.role, "content": m.content} for m in oriented]
         raw_tools2 = req.tools or []
 
         cache2 = PromptCacheLayer(
@@ -447,6 +479,7 @@ class APIProvisioner:
             json=payload,
             timeout=aiohttp.ClientTimeout(total=300),
         ) as resp:
+            resp.raise_for_status()
             async for line in resp.content:
                 line = line.decode("utf-8").strip()
                 if not line.startswith("data: "):
