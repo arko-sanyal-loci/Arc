@@ -431,7 +431,9 @@ class APIProvisioner:
 
     # ── Routing ───────────────────────────────────────────────────────────────
 
-    def _pick_provider(self, requested: Provider) -> Provider:
+    def _pick_provider(
+        self, requested: Provider, allowed: Optional[set] = None,
+    ) -> Provider:
         """
         Follow the priority chain, falling back on health.
 
@@ -452,6 +454,8 @@ class APIProvisioner:
             Provider.ANTHROPIC:    [Provider.ANTHROPIC],
         }
         for p in chains.get(requested, [requested]):
+            if allowed is not None and p not in allowed:
+                continue
             h = self._health.get(p)
             if h and h.reachable:
                 return p
@@ -466,7 +470,7 @@ class APIProvisioner:
         return None
 
     async def complete(self, req: CompletionRequest) -> CompletionResponse:
-        provider = self._pick_provider(req.provider)
+        provider = self._pick_provider(req.provider, req.metadata.get("allowed_providers"))
         fallback = self._nexos_fallback_model(req)
         result = await self._complete_once(req, provider, fallback)
         if fallback and provider in (Provider.LOCAL_INTEL, Provider.LOCAL_SGLANG) and result.status == 503:
@@ -625,7 +629,7 @@ class APIProvisioner:
         req: CompletionRequest,
     ) -> AsyncGenerator[str, None]:
         """Retry a configured cloud fallback only before streaming any output."""
-        provider = self._pick_provider(req.provider)
+        provider = self._pick_provider(req.provider, req.metadata.get("allowed_providers"))
         fallback = self._nexos_fallback_model(req)
         emitted = False
         try:
