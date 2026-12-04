@@ -9,7 +9,16 @@
 |---|---|---|
 | `app/server.py` | FastAPI server, WebSocket, MCP endpoint, lifespan wiring | `lifespan()`, `ChatRequest`, `IngestRequest`, `mcp_endpoint()` |
 | `core/heartbeat.py` | 140ms tick engine, /dev/shm ring, worker health tracking | `HeartbeatEngine`, `SHMRing`, `WorkerState`, `WorkerStatus` |
-| `core/tiered_memory.py` | 3-tier VRAM/DDR5/NVMe placement ledger | `TieredMemoryManager`, `plan_migrations()`, `heat_to_tier()`, `MigrationPlan`, `NodePlacement`, `TierCapacity`, `TierStats` |
+| `core/tiered_memory.py` | 3-tier VRAM/DDR5/NVMe placement ledger | `TieredMemoryManager`, `plan_migrations()`, `heat_to_tier()`, `target_tier()`, `commit_migration()`, `MigrationPlan`, `NodePlacement`, `TierCapacity`, `TierStats` |
+| `core/context_compression.py` | LOCI LDCE context compression: kernel / hop (symbol) / offload, LOCI DB source, VRAM pin bridge | `compute_tiers()`, `render()`, `sync_placements()`, `LociMemorySource`, `build_context()`, `LDCE_SOURCE` |
+| `core/tier_stream.py` | Continuous tier streaming: hop-by-hop pipelined moves, mild/cold demotion, buoyancy prefetch, pressure eviction, dirty write-back | `TierStream`, `StreamItem`, `TransferEvent`, `Mover`, `pipelined_load_seconds()` |
+| `core/model_stager.py` | Draft scaffolds while target streams in; overlap (speculative) or handoff (draft → RAM); GGUF page-cache prewarm | `ModelStager`, `ModelSpec`, `Phase`, `PageCacheMover` |
+| `core/inference_runtime.py` | Opt-in GPU lifecycle boundary with verified leases, capacity admission and rollback | `InferenceRuntimeAdapter`, `StagedInference`, `RuntimeBackend` |
+| [`docs/RUNTIME_COMPATIBILITY.md`](RUNTIME_COMPATIBILITY.md) | Runtime regression, mock endurance and API compatibility results | — |
+| `docs/HYBRID_INFERENCE_DESIGN.md` | Hybrid local-first + remote-oversight engine design and plan | — |
+| `scripts/arc_repair_and_update.sh` | Diagnose-first dpkg repair; drivers, CUDA, B70 runtimes, firmware (WSL-aware) | — |
+| `scripts/setup_terminal.sh` | Friendly terminal: Starship, fzf, zoxide, eza, `arc` status card | — |
+| `tests/test_tiered_memory.py`, `tests/test_context_compression.py`, `tests/test_tier_stream.py` | 38 tests incl. LDCE parity with LOCI and streaming/staging | — |
 | `core/engine_sync.py` | Loci ↔ SQLite ↔ /dev/shm sync on every Nth heartbeat tick | `EngineSync`, `EngineState`, `_ensure_tables()`, `_count_rows()` |
 | `core/gpu_offload.py` | VRAM query + RTX↔B70 offload policy + SHM staging | `GPUOffloadManager`, `SHMStager`, `decide_offload()`, `query_vram()`, `VRAMStats`, `OffloadDecision`, `OffloadDir` |
 | `core/api_provision.py` | Multi-provider gateway (LOCAL→NEXOS→XAI) | `APIProvisioner`, `APIKeys`, `Provider`, `ProviderHealth`, `ChatMessage`, `CompletionRequest`, `CompletionResponse`, `health_check_all()` |
@@ -20,6 +29,12 @@
 | `config/member_profiles.example.json` | Generic profile template | — |
 | `docs/INFERENCE_DIRECTOR_MAP.md` | Current inference paths, root-cause analysis, and parallel design map | — |
 | `docs/CREDITS_AND_PROVENANCE.md` | Credits and evidence limits | — |
+| `docs/GOOGLE_RESEARCH_GUIDE.md` | Focused, source-preserving Google research workflow | — |
+| `docs/CATEGORY_ADAPTIVE_LEARNING_EVALUATION.md` | Shadow-only controlled evaluation contract | — |
+| `docs/CATEGORY_ADAPTIVE_REASONING_ROADMAP.md` | Boundary and gated path from routing research to offline adapters | — |
+| `docs/BEFORE_AFTER_METRICS.md` | Measured candidate comparison and regression disclosure | — |
+| `docs/LIMITATIONS_AND_FOLLOWUPS.md` | Unverified surfaces, blockers, and gated follow-ups | — |
+| `CHANGELOG.md` | Release-facing change history | — |
 | `training/arc_dual_inference_ab/` | Synthetic A/B evaluation and run records; no model updates | — |
 | `loci/slp_encoding.py` | SLP register layout, heat encode/decode, L1 cache-line packing | `SLPRegister`, `ClassFlags`, `RoutingHint`, `heat_to_u16()`, `ALPHA`, `H_MAX` |
 | `loci/glassbox_ingest.py` | Gmail → Glassbox Compendium ingest pipeline | `NormalizedRecord`, `Package`, `dual_write()` |
@@ -32,8 +47,8 @@
 | `loci/overlap.py` | Node overlap / deduplication | — |
 | `loci/reconcile_tick.py` | Per-tick reconciliation pass | — |
 | `loci/playground.py` | Playground nodes (speculative/ephemeral memory) | — |
-| `arko-sanyal-loci/LOCI-Coordinate-BUS/coordination_bus/bus.py` | Cross-process coordination bus | — |
-| `arko-sanyal-loci/LOCI-Coordinate-BUS/coordination_bus/mcp_server.py` | MCP server for coordination bus | — |
+| `arko-sanyal-loci/LOCI-MEMORY-ENGINE/coordination_bus/bus.py` | Cross-process coordination bus (canonical) | — |
+| `arko-sanyal-loci/LOCI-MEMORY-ENGINE/coordination_bus/mcp_server.py` | MCP server for coordination bus | — |
 | `start.sh` | Startup orchestration: env, dirs, shm, DB, GPU check, uvicorn | — |
 | `data/review_pass_opus.md` | Code review record — 9 bugs fixed | — |
 
