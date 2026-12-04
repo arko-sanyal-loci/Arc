@@ -156,6 +156,11 @@ app.add_middleware(
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.add_middleware(GzipRequestMiddleware)
 
+# Opt-in protected mode stages login; shared API/WS operations remain denied.
+if os.environ.get("ARC_AUTH_MODE", "off") != "off":
+    from core.oidc_login import install_google_login
+    install_google_login(app)
+
 STATIC_DIR = Path(__file__).parent / "static"
 if STATIC_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")

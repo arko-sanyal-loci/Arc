@@ -51,3 +51,6 @@ playwright>=1.49.0   # isolated Chromium research tools
 # ── Dev / optional ────────────────────────────────────────────────────────
 rich>=13.9.0         # pretty console output in start.sh
 python-dotenv>=1.0.1 # .env file loading
+
+# Server-side Google OIDC protocol validation
+Authlib>=1.6.5,<2
