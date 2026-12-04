@@ -11,7 +11,7 @@ Calendar-aware retrieval means:
   - Buckets by era: near (≤7d), mid (≤45d), far (>45d)  — matches LOCI schema
   - Retrieves facts valid at a given wall-clock time (valid_from / valid_until)
   - Orders results by heat DESC so HOT items surface first regardless of era
-  - Integrates with TieredMemory: heat ≥ 0.80 → VRAM, ≥ 0.35 → DDR5, else NVMe
+  - Integrates with TieredMemory: heat ≥ 0.70 → VRAM, ≥ 0.35 → DDR5, else NVMe
 
 Heat decay uses the hyperbolic law from core/heat.py:
     E(t) = r·w / (1 + Δt/τ)   for each evidence event
@@ -40,10 +40,10 @@ from datetime import datetime, timezone, timedelta
 from typing import Any, Dict, List, Optional, Tuple
 
 # ---------------------------------------------------------------------------
-# Heat constants (mirror core/heat.py — imported lazily to avoid circular)
+# Heat constants shared with core/heat.py.
 # ---------------------------------------------------------------------------
-_HOT_BOUNDARY:  float = 0.800
-_MILD_BOUNDARY: float = 0.350
+from core.heat import TIER_HOT_BOUNDARY as _HOT_BOUNDARY
+from core.heat import TIER_MILD_BOUNDARY as _MILD_BOUNDARY
 
 # Era age thresholds (calendar days since last_observed_at)
 _ERA_NEAR_DAYS: float = 7.0

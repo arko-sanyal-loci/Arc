@@ -89,12 +89,28 @@ pip install -r requirements.txt
 
 # 3. Configure
 cp .env.example .env
-# edit .env — add ARC_XAI_KEY and/or ARC_NEXOS_KEY
+# edit .env — add keys for any cloud provider you intend to use
 
 # 4. Launch
 bash start.sh
 # → http://localhost:7860
 ```
+
+Direct Claude is optional. Put an Anthropic API key in a private file (`chmod 600`),
+set `ARC_ANTHROPIC_KEY_FILE` to its path in `.env`, and select **Anthropic Claude**
+in the chat UI (or send `"provider": "ANTHROPIC"` to `/api/chat`).
+`ARC_ANTHROPIC_KEY` is also supported for development. The default is
+`claude-sonnet-4-5-20250929`; override it with `ARC_ANTHROPIC_MODEL`. Local remains
+the default route, and Claude is never used as an automatic fallback. Direct
+Claude tool calls use Arc's bounded REST chat tool loop; WebSocket streaming
+returns text only and does not execute tool calls.
+
+Public page text fetch is optional. Set `ARC_BROWSER_FETCH_ENABLED=1` in the
+server environment to offer `arc_browser_fetch` to the chat model. It accepts
+public HTTPS URLs on port 443, checks DNS and each redirect, verifies TLS,
+and returns at most 12,000 characters from a 256 KiB HTML or plain-text page.
+It sends no cookies or credentials and does not execute JavaScript. Keep the
+flag unset on a private VPS unless outbound public-page access is intended.
 
 ---
 
@@ -281,6 +297,18 @@ MIT © [Billo Tech](https://billo.tech) · Built by [Arko Sanyal](https://github
 ## Offline command-center ledger
 
 Arc's local command center exposes an append-only SQLite activity and evidence ledger at `data/arc_offline_cache.sqlite` (override with `ARC_OFFLINE_CACHE_DB`). It needs no network connection. Inference events retain metadata and a SHA-256 fingerprint of the request text, not prompt or response bodies. Liability records are locally entered claims with a source note or evidence reference; they are not legal determinations and have no upstream Gmail/accounting synchronization. The dashboard refreshes every five seconds while open. Keep the app bound to loopback for local-only operation.
+
+Agents can use `POST /api/agent/chat` from loopback with a bearer token. Set `ARC_AGENT_CREDENTIALS_FILE` on the server to a private 0600 JSON file containing a map of agent IDs to a 32+ character random `token`, authorized `projects` and Locus IDs, and optional `providers` (defaults to `LOCAL`). For development, `ARC_AGENT_CREDENTIALS_JSON` is a fallback when no file is set:
+
+```json
+{"agent-a":{"token":"<32+ random characters>","projects":{"project-a":["locus-1"]},"providers":["LOCAL"]}}
+```
+
+The request supplies `agent_id`, `project_id`, `locus_id`, `task_id`, `messages`, and optional `model`, `provider`, and `max_tokens`. The server verifies the token against the claimed agent and its allowed project, Locus, and provider before constructing `AgentCacheScope`. Tools, streaming, and caller-selected temperature are unavailable on this route. Requests outside loopback are rejected. The general `/api/chat` and `/ws/chat` routes never set an agent cache identity.
+
+Trusted in-process agent callers may also set `CompletionRequest.agent_cache_scope` directly. Cache keys include the exact oriented provider payload, provider, account credential, and scope. Only successful tool-free, non-streaming requests with `temperature=0` are stored; prompts and credentials are held only long enough to compute a keyed fingerprint. Response bodies are bounded to 64 entries, 2 MB, and 60 seconds in process memory.
+
+For encrypted offline redundancy, set `ARC_AGENT_RESPONSE_CACHE_DIR` to a private local directory before starting Arc (for example, `data/agent-response-cache`). This optional mode requires `cryptography`. It creates a 0700 directory and a 0600 Fernet key file, then writes only encrypted, authenticated response entries by atomic replacement. Entries have the same bounds and expiry as RAM entries; the key enables exact cache reuse after a restart. Keep the key file private and backed up separately if recovery matters. No response is written to the offline ledger. The continuously refreshed orientation timestamp means ordinary repeated calls will usually miss; a trusted agent integration needs an explicit stable-context policy before response reuse can be effective. VPS sync still requires an authenticated private transport and is not implemented.
 
 Profiles and the SQLite cache are stored under ignored `data/` paths. `config/member_profiles.example.json` is a generic template; user-specific profile data is not part of the repository.
 

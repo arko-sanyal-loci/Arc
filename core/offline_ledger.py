@@ -7,6 +7,7 @@ not legal or accounting determinations.
 from __future__ import annotations
 
 import json
+import hashlib
 import os
 import sqlite3
 import time
@@ -50,6 +51,16 @@ def _connect() -> sqlite3.Connection:
             metadata_json TEXT NOT NULL DEFAULT '{}'
         );
         CREATE INDEX IF NOT EXISTS work_events_time_idx ON work_events(occurred_at DESC);
+        CREATE TABLE IF NOT EXISTS work_provenance (
+            chain_seq INTEGER PRIMARY KEY AUTOINCREMENT,
+            work_seq INTEGER NOT NULL UNIQUE,
+            prev_hash TEXT NOT NULL,
+            entry_hash TEXT NOT NULL
+        );
+        CREATE TRIGGER IF NOT EXISTS work_provenance_no_update BEFORE UPDATE ON work_provenance
+            BEGIN SELECT RAISE(ABORT, 'provenance chain is append-only'); END;
+        CREATE TRIGGER IF NOT EXISTS work_provenance_no_delete BEFORE DELETE ON work_provenance
+            BEGIN SELECT RAISE(ABORT, 'provenance chain is append-only'); END;
         CREATE TABLE IF NOT EXISTS liability_events (
             seq INTEGER PRIMARY KEY AUTOINCREMENT,
             event_id TEXT NOT NULL UNIQUE,
@@ -78,6 +89,11 @@ def _connect() -> sqlite3.Connection:
     return conn
 
 
+def _work_digest(row: sqlite3.Row, prev_hash: str) -> str:
+    payload = json.dumps(dict(row), sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256((prev_hash + "\n" + payload).encode("utf-8")).hexdigest()
+
+
 def record_work(*, actor: str, event_type: str, title: str, detail: str = "",
                 project: str = "Arc", evidence_uri: str = "",
                 metadata: dict[str, Any] | None = None, work_ref: str | None = None) -> dict[str, Any]:
@@ -93,7 +109,42 @@ def record_work(*, actor: str, event_type: str, title: str, detail: str = "",
             (str(uuid.uuid4()), ref, now, actor, event_type, title, detail, project,
              evidence_uri, evidence_hash, json.dumps(metadata, sort_keys=True)),
         )
+        row = conn.execute("SELECT * FROM work_events WHERE seq=?", (cursor.lastrowid,)).fetchone()
+        previous = conn.execute(
+            "SELECT entry_hash FROM work_provenance ORDER BY chain_seq DESC LIMIT 1"
+        ).fetchone()
+        prev_hash = previous[0] if previous else "0" * 64
+        conn.execute(
+            "INSERT INTO work_provenance(work_seq,prev_hash,entry_hash) VALUES(?,?,?)",
+            (cursor.lastrowid, prev_hash, _work_digest(row, prev_hash)),
+        )
         return {"seq": cursor.lastrowid, "work_ref": ref, "occurred_at": now}
+
+
+def verify_work_provenance() -> dict[str, Any]:
+    """Verify new work entries; older rows predate the chain and remain unverified."""
+    with _connect() as conn:
+        records = conn.execute("""
+            SELECT p.chain_seq,p.prev_hash,p.entry_hash,w.*
+            FROM work_provenance p LEFT JOIN work_events w ON w.seq=p.work_seq
+            ORDER BY p.chain_seq
+        """).fetchall()
+        total = conn.execute("SELECT COUNT(*) FROM work_events").fetchone()[0]
+    previous = "0" * 64
+    for record in records:
+        if record["seq"] is None:
+            return {"valid": False, "failed_chain_seq": record["chain_seq"],
+                    "reason": "work event missing"}
+        work = {key: record[key] for key in record.keys()
+                if key not in {"chain_seq", "prev_hash", "entry_hash"}}
+        canonical = json.dumps(work, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        expected = hashlib.sha256((previous + "\n" + canonical).encode("utf-8")).hexdigest()
+        if record["prev_hash"] != previous or record["entry_hash"] != expected:
+            return {"valid": False, "failed_chain_seq": record["chain_seq"],
+                    "reason": "chain mismatch"}
+        previous = record["entry_hash"]
+    return {"valid": True, "chained_events": len(records),
+            "legacy_unchained_events": total - len(records), "head_hash": previous}
 
 
 def record_liability(*, liability_ref: str, creditor: str, debtor: str,

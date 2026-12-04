@@ -17,9 +17,7 @@ definition carries:
 Registered built-ins
 --------------------
   scratch_write  / scratch_read / scratch_clear   — in-process scratchpad
-  arc_browser_fetch                               — web fetch (Phase 1 stub;
-                                                    filled by core/browser.py
-                                                    when that module is loaded)
+  arc_browser_fetch                               — opt-in public HTTPS text fetch
 
 Usage from app/server.py
 ------------------------
@@ -65,6 +63,7 @@ import inspect
 import json
 import logging
 import threading
+from decimal import Decimal, InvalidOperation
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
@@ -445,24 +444,32 @@ def _normalise_tool_call(tc: Any) -> ToolCall:
 # Built-in handler factories
 # ---------------------------------------------------------------------------
 
-def _make_browser_fetch_stub() -> Handler:
-    """
-    Placeholder browser fetch handler.
-
-    Replaced at runtime by core/browser.py:
-        from core.tool_dispatcher import dispatcher
-        dispatcher.register(
-            "arc_browser_fetch", ..., handler=real_handler, overwrite=True
-        )
-    """
-    def handler(args: Dict[str, Any]) -> str:  # noqa: ANN001
-        return json.dumps({
-            "error": (
-                "arc_browser_fetch is not yet wired.  "
-                "Load core/browser.py to activate this tool."
-            )
-        })
-    return handler
+def _calculate(args: Dict[str, Any]) -> str:
+    """Bounded four-function arithmetic; never evaluate model-supplied code."""
+    try:
+        if not isinstance(args, dict):
+            raise ValueError("arguments must be an object")
+        operation = args.get("operation")
+        if operation not in {"add", "subtract", "multiply", "divide"}:
+            raise ValueError("unsupported operation")
+        if any(isinstance(args.get(key), bool) for key in ("a", "b")):
+            raise ValueError("operands must be numbers")
+        a, b = (Decimal(str(args[key])) for key in ("a", "b"))
+        if not a.is_finite() or not b.is_finite() or abs(a) > 10**12 or abs(b) > 10**12:
+            raise ValueError("operands must be finite and at most 1e12 in magnitude")
+        if operation == "divide" and b == 0:
+            raise ValueError("division by zero")
+        value = {
+            "add": lambda: a + b,
+            "subtract": lambda: a - b,
+            "multiply": lambda: a * b,
+            "divide": lambda: a / b,
+        }[operation]()
+        if abs(value) > 10**18:
+            raise ValueError("result exceeds 1e18 in magnitude")
+        return json.dumps({"result": str(value)})
+    except (KeyError, InvalidOperation, ValueError, ArithmeticError) as exc:
+        return json.dumps({"error": str(exc)})
 
 
 # ---------------------------------------------------------------------------
@@ -477,14 +484,14 @@ def _bootstrap() -> None:
     """Register all built-in tools into the global dispatcher."""
 
     # --- Scratchpad tools (from core/scratchpad.py) ---
-    from core.scratchpad import scratch  # local import to avoid cycles
+    from core.scratchpad import current_scratchpad, scratch  # local import to avoid cycles
 
     for schema in scratch.tool_schemas():
         scratch_name = schema["function"]["name"]
         dispatcher.register_schema(
             schema  = schema,
-            handler = lambda args, _sc=scratch, _n=schema["function"]["name"]: (
-                _sc.handle_tool_call(_n, args)
+            handler = lambda args, _n=schema["function"]["name"]: (
+                current_scratchpad().handle_tool_call(_n, args)
             ),
             tags    = ["scratchpad"],
             metadata = ToolMetadata(
@@ -496,13 +503,33 @@ def _bootstrap() -> None:
             ),
         )
 
-    # --- Browser fetch stub (overwritten by core/browser.py at startup) ---
     dispatcher.register(
-        name        = "arc_browser_fetch",
+        name="arc_calculate",
+        description="Perform bounded arithmetic on two numbers.",
+        parameters={"type": "object", "properties": {
+            "operation": {"type": "string", "enum": ["add", "subtract", "multiply", "divide"]},
+            "a": {"type": "number"}, "b": {"type": "number"},
+        }, "required": ["operation", "a", "b"]},
+        handler=_calculate,
+        tags=["safe_builtin"],
+        metadata=ToolMetadata(capability="builtin_safe", side_effects="none", externality="none", reversible=True, approval_class="read_only"),
+    )
+    dispatcher.register(
+        name="arc_tool_health",
+        description="Check whether Arc's built-in tool dispatcher is available.",
+        parameters={"type": "object", "properties": {}, "required": []},
+        handler=lambda args: json.dumps({"status": "ok"}),
+        tags=["safe_builtin"],
+        metadata=ToolMetadata(capability="builtin_safe", side_effects="none", externality="none", reversible=True, approval_class="read_only"),
+    )
+
+    # --- Optional public HTTPS text fetch ---
+    from core.text_fetch import handle_fetch
+    dispatcher.register(
+        name        = "arc_text_fetch",
         description = (
-            "Fetch a web page and return its title, plain-text body, and "
-            "outbound links.  Result is automatically ingested into the "
-            "Loci knowledge store."
+            "Fetch a public HTTPS page and return its final source URL, title, "
+            "and bounded plain text. This reads page HTML only."
         ),
         parameters  = {
             "type":       "object",
@@ -511,17 +538,12 @@ def _bootstrap() -> None:
                     "type":        "string",
                     "description": "Fully-qualified HTTPS URL to fetch.",
                 },
-                "extract_links": {
-                    "type":        "boolean",
-                    "description": "Whether to include outbound <a href> links in the result.",
-                    "default":     False,
-                },
             },
             "required": ["url"],
         },
-        handler = _make_browser_fetch_stub(),
+        handler = handle_fetch,
         tags    = ["browser"],
-        metadata = ToolMetadata(capability="browser_read", externality="read"),
+        metadata = ToolMetadata(capability="text_fetch", side_effects="none", externality="read", reversible=True, approval_class="read_only"),
     )
 
     # --- Calendar memory tools (from core/calendar_memory.py) ---
