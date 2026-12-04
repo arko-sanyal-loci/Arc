@@ -1,0 +1,2 @@
+# Optional; the server, CLI, and MCP server need only Python 3.11+.
+PySide6>=6.8,<7
