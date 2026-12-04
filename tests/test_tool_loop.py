@@ -61,28 +61,28 @@ class ToolLoopTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_unadvertised_browser_call_is_never_dispatched(self):
         model = FakeProvisioner([
-            reply(calls=[call("browser", "arc_browser_fetch", {"url": "https://example.com"})]),
+            reply(calls=[call("browser", "arc_text_fetch", {"url": "https://example.com"})]),
             reply("I cannot fetch that page."),
         ])
         with request_scratchpad() as pad:
             result = await complete_with_tools(model, self.request(), pad)
         self.assertEqual(result.content, "I cannot fetch that page.")
-        self.assertNotIn("arc_browser_fetch", {s["function"]["name"] for s in model.requests[0].tools})
+        self.assertNotIn("arc_text_fetch", {s["function"]["name"] for s in model.requests[0].tools})
         self.assertEqual(json.loads(model.requests[1].messages[-1].content)["error"], "tool is not permitted")
 
     async def test_browser_is_advertised_only_when_explicitly_enabled(self):
         model = FakeProvisioner([
-            reply(calls=[call("browser", "arc_browser_fetch", {"url": "https://example.com"})]),
+            reply(calls=[call("browser", "arc_text_fetch", {"url": "https://example.com"})]),
             reply("Fetched."),
         ])
         with patch.dict(os.environ, {"ARC_BROWSER_FETCH_ENABLED": "1"}), patch(
-            "core.browser.fetch_page", return_value={
+            "core.text_fetch.fetch_page", return_value={
                 "source_url": "https://example.com/", "title": "Example", "text": "Hello"
             }
         ), request_scratchpad() as pad:
             result = await complete_with_tools(model, self.request(), pad)
         self.assertEqual(result.content, "Fetched.")
-        self.assertIn("arc_browser_fetch", {s["function"]["name"] for s in model.requests[0].tools})
+        self.assertIn("arc_text_fetch", {s["function"]["name"] for s in model.requests[0].tools})
         self.assertEqual(json.loads(model.requests[1].messages[-1].content)["text"], "Hello")
 
     async def test_malformed_and_oversized_arguments_return_errors_without_writing(self):

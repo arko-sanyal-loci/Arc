@@ -9,7 +9,7 @@ from dataclasses import replace
 from core.api_provision import ChatMessage, CompletionRequest, CompletionResponse
 from core.scratchpad import RequestScratchPad
 from core.tool_dispatcher import ToolCall, dispatcher
-from core.browser import browser_enabled
+from core.text_fetch import browser_enabled
 
 SAFE_TOOLS = frozenset({
     "scratch_write", "scratch_read", "scratch_clear",
@@ -49,13 +49,26 @@ def _arguments(name: str, raw: object) -> dict:
     return args
 
 
+def _unwrap_governed(result: str) -> str:
+    """Return the tool's own output, or its error, from a governed dispatch envelope."""
+    try:
+        envelope = json.loads(result)
+    except ValueError:
+        return result
+    if isinstance(envelope, dict) and "state" in envelope:
+        if "output" in envelope:
+            return json.dumps(envelope["output"])
+        return json.dumps({"error": envelope.get("error", "tool did not complete")})
+    return result
+
+
 async def complete_with_tools(provisioner, req: CompletionRequest, pad: RequestScratchPad) -> CompletionResponse:
     """Complete a chat with up to three tool rounds and an explicit allowlist.
 
     Tool state and transcript live only for this request. Unadvertised tools may
     appear in a model response, but are returned as errors and never dispatched.
     """
-    allowed = SAFE_TOOLS | ({"arc_browser_fetch"} if browser_enabled() else set())
+    allowed = SAFE_TOOLS | ({"arc_text_fetch"} if browser_enabled() else set())
     schemas = [schema for schema in dispatcher.schemas()
                if schema["function"]["name"] in allowed]
     messages = list(req.messages)
@@ -104,7 +117,8 @@ async def complete_with_tools(provisioner, req: CompletionRequest, pad: RequestS
                     tool_call = ToolCall(id=call["id"], name=name, arguments=args)
                     # Network I/O must not stall other chat requests.
                     result = (await asyncio.to_thread(dispatcher.dispatch, tool_call)
-                              if name == "arc_browser_fetch" else dispatcher.dispatch(tool_call))
+                              if name == "arc_text_fetch" else dispatcher.dispatch(tool_call))
+                    result = _unwrap_governed(result)
                 except (TypeError, ValueError) as exc:
                     result = json.dumps({"error": str(exc)})
             messages.append(ChatMessage(role="tool", content=result,
