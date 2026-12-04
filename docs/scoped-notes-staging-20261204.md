@@ -1,0 +1,60 @@
+# Opt-in canonical note staging — 4 December 2026
+
+Arc's Google login foundation on main still blocks shared chat/profile/MCP/WebSocket
+operations. This candidate adds only two explicitly installed POST APIs:
+`/api/scoped-notes/read` and `/api/scoped-notes/write`. It does not activate them in
+`app/server.py`, replace project-memory snapshots, ingest archives or launch a UI.
+
+A trusted installer may pass `notes_root` and `notes_policy` together to
+`install_google_login(...)` in protected Google mode. The callable policy must
+return authoritative current LOCI AccessPolicy/Grant objects per issuer, subject
+and workspace. Do not use the synthetic fixture authority for real users. Google
+stable issuer/sub is resolved through the existing session; the current principal
+must still match it. Request owners, emails, roles and paths are not accepted.
+Persistent consent administration and verified real Google client/callback setup
+are still deployment prerequisites; email similarity does not establish consent.
+
+Bodies name `workspace`, `scope` and `record_id`; writes also require bounded `text`
+and explicit `expected_parent` (null only for create). Canonical storage is the
+existing LOCI TenantStore via TenantAccess, not another profile database. Note IDs
+are restricted to a `note:` namespace. Reads use the get grant and checked current
+revision metadata, not history permission. Corrections append with parent CAS;
+reads return the exact current text with revision/parent/hash/time citation.
+Neither hashes nor metadata establish truth, authorship or verified outcomes.
+
+Both endpoints require exact HTTPS host/origin, session, current scope grant and
+bounded JSON; responses disable caching. Revocation blocks the next admitted read
+or write without deleting memories. An external policy change cannot atomically
+cancel already admitted work; no distributed cancellation guarantee is claimed.
+Unexpected write errors require reconciliation, not automatic replay.
+
+Current runtime remains single-process review only. Sessions are process-local and
+restart revokes them. Synchronous SQLite/admission calls can pause this async
+worker for its lock timeout (up to five seconds); this candidate does not establish
+production availability, policy-thread safety or a multiworker session service.
+The host/service OS user remains trusted. No embeddings, model, cache, queue,
+export, backup endpoint or cloud fallback is introduced.
+
+## Reproduction and evidence
+
+Install `requirements-scoped-notes.txt` in a disposable environment and run:
+
+```
+python -m pytest tests/test_oidc_login.py tests_scoped_memory -q
+```
+
+The file pins the engine prerequisite in PR28 at
+`b9b330d518c8c88a50201e014049a4ba5565b4bf`, including checked current-record reads.
+It freezes this test environment, not a production deployment or complete Arc lock.
+The dedicated CI job checks Python 3.11 and 3.12 separately from existing unittest
+coverage; tests are not silently skipped when LOCI is absent.
+
+Local Python 3.12: 18 passing tests (8 existing login cases, 10 scoped-note cases),
+with mock Google provider and real canonical synthetic storage. This verifies same
+record ID isolation for two accounts, work/personal/workspace separation, current
+revocation, correction CAS including concurrent creates, citation hashes, malformed
+requests, expiry/logout and bounded slow body handling. A quiescent fixture copy
+restores the right owner's record; copied foreign storage is rejected and restoring
+data does not restore a revoked grant. This is not a live or concurrent backup
+procedure. No real Google token signature exchange, real-user memory, live service,
+GPU call, public deployment or performance guarantee was tested.
