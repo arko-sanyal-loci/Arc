@@ -1,0 +1,18 @@
+{
+  "schema": "arc.before_after_metrics.v1",
+  "measured_at": "2026-11-29",
+  "environment": {"python": "3.12.14", "pytest": "9.2.0", "os": "Linux 6.18.57 x86_64"},
+  "before": {
+    "commit": "8236ced1d0c3ffde8b558cbafdebee9b4345d8a2",
+    "tests": {"total": 5, "passed": 4, "failed": 1, "skipped": 0},
+    "dispatcher_benchmark": {"operations": 1000, "successes": 1000, "runs_ms": [1.6124810008477652, 1.1548209995453362, 1.1484699998618453, 1.0972929994750302, 1.1613330007094191], "mean_ms": 1.2348796000878792, "stdev_ms": 0.21260173525645132}
+  },
+  "after": {
+    "commit": "88328bd95d23eed3e8290aa64fdb2f1688d96956",
+    "tests": {"total": 21, "passed": 20, "failed": 1, "skipped": 0},
+    "focused_tests": {"total": 16, "passed": 16, "failed": 0, "skipped": 0},
+    "dispatcher_benchmark": {"operations": 1000, "successes": 1000, "runs_ms": [6593.739619999724, 5474.238105999575, 3811.114469000131, 3302.5011029994857, 3349.4126690002304], "mean_ms": 4506.201193399829, "stdev_ms": 1463.3105701572642}
+  },
+  "delta": {"tests_total": 16, "tests_passed": 16, "tests_failed": 0, "dispatcher_mean_ms": 4504.966313799741, "dispatcher_mean_percent": 364810.16558044596},
+  "unavailable": ["category_adaptive_quality", "active_tokens", "tool_tokens", "cache_hits", "retries", "ttft", "cost", "energy"]
+}
