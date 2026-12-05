@@ -35,10 +35,23 @@ class RankedCandidate:
     decayed_heat_component: float
 
 
+def _finite(value: float, field: str) -> float:
+    if type(value) not in (int, float):
+        raise ValueError(f"{field} must be a finite number")
+    try:
+        number = float(value)
+    except OverflowError as exc:
+        raise ValueError(f"{field} must be a finite number") from exc
+    if not math.isfinite(number):
+        raise ValueError(f"{field} must be a finite number")
+    return number
+
+
 def _unit(value: float, field: str) -> float:
-    if not isinstance(value, (int, float)) or not math.isfinite(value) or not 0 <= value <= 1:
+    number = _finite(value, field)
+    if not 0 <= number <= 1:
         raise ValueError(f"{field} must be finite and in [0, 1]")
-    return float(value)
+    return number
 
 
 def rank_for_profile(
@@ -54,7 +67,9 @@ def rank_for_profile(
     """
     if not profile_id or not isinstance(profile_id, str):
         raise ValueError("an authenticated profile ID is required")
-    if not math.isfinite(now) or not 0 < tau_days <= 3650 or not 1 <= limit <= 100:
+    now = _finite(now, "ranking time")
+    tau_days = _finite(tau_days, "decay days")
+    if not 0 < tau_days <= 3650 or type(limit) is not int or not 1 <= limit <= 100:
         raise ValueError("invalid ranking time, decay, or limit")
     interests = {topic: _unit(weight, "interest weight")
                  for topic, weight in interest_weights.items()}
@@ -71,10 +86,10 @@ def rank_for_profile(
         seen.add(key)
         semantic = _unit(item.semantic_similarity, "semantic similarity")
         heat = _unit(item.heat_at_observation, "heat")
-        if (not math.isfinite(item.original_observed_at) or
-                item.original_observed_at > now + 300):
+        observed = _finite(item.original_observed_at, "original observation time")
+        if observed > now + 300:
             raise ValueError("original observation time is invalid or in the future")
-        age = max(0.0, now - item.original_observed_at)
+        age = _finite(max(0.0, now - observed), "observation age")
         decayed = max(ALPHA_FLOOR, decay(heat, age, tau_days))
         interest = max((interests.get(topic, 0.0) for topic in item.topics), default=0.0)
         score = 0.55 * semantic + 0.25 * interest + 0.20 * decayed
