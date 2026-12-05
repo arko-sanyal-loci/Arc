@@ -23,7 +23,7 @@ langchain-core==1.9.0
 langchain-protocol==0.0.22
 langchain-text-splitters==1.2.0
 langsmith==0.16.8
-loci-memory-engine @ git+https://github.com/arko-sanyal-loci/Loci-MemoryEngine.git@706aa3093c87cf0248075871087015f7a41ab81d
+loci-memory-engine @ git+https://github.com/arko-sanyal-loci/Loci-MemoryEngine.git@02fefaa14354b23997c547de8718c87592e01919
 ollama==0.6.5
 opentelemetry-api==1.45.3
 orjson==3.13.0
