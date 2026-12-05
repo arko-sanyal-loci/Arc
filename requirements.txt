@@ -12,7 +12,7 @@ aiohttp>=3.10.0
 aiofiles>=24.1.0
 
 # ── Data / config ──────────────────────────────────────────────────────────
-pydantic>=2.8.0
+pydantic>=2.14.4
 pydantic-settings>=2.4.0
 pyyaml>=6.0.2
 cryptography>=50.0,<52  # opt-in encrypted agent response cache; keep known fixes in range
