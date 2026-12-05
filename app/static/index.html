@@ -207,6 +207,8 @@
   .service-state.inactive { color:var(--yellow); }
   .service-actions button { cursor:pointer; border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:6px; padding:5px 8px; font-size:11px; }
   .service-actions button:hover { border-color:var(--accent); background:var(--accent-dim); }
+  .credit-lockup { display:flex; align-items:center; gap:12px; }
+  .credit-lockup img { width:170px; max-width:55%; height:auto; }
   #interaction-profile { max-width:180px; padding:6px 8px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; color:var(--text); }
   #command-center-toggle,#command-center-close { cursor:pointer; border:1px solid var(--border); background:var(--surface2); color:var(--text); border-radius:8px; padding:7px 10px; font-size:12px; }
   .telemetry-title { display:flex; justify-content:space-between; color:var(--text); font-size:13px; font-weight:600; margin-bottom:10px; }
@@ -335,6 +337,7 @@
 <aside id="command-center" hidden aria-live="polite" aria-label="Arc inference command center">
   <div class="cc-head"><div><strong>Ascent Service Console</strong><div class="cc-muted">Arc/LOCI local service inventory and recovery</div></div><button id="command-center-close" onclick="toggleCommandCenter(false)">Close</button></div>
   <section class="cc-card"><h3>Services on this workstation</h3><div class="cc-muted">Every service below is read from the current user's systemd manager. Recovery is available only for allowlisted Arc/LOCI units.</div><div id="service-note" class="cc-muted" style="margin-top:8px">Reading service inventory…</div><div id="service-list"></div></section>
+  <section class="cc-card"><div class="credit-lockup"><img src="/static/buildbotek-logo.svg" alt="Buildbotek"><div><strong>Ascent · Arc / LOCI</strong><div class="cc-muted">Architecture and design: Arko Sanyal · Billo Tech</div></div></div><div class="cc-muted" style="margin-top:10px">This console credits the recent service, UI, reconciliation, and verification work without treating separate experimental research artifacts as released code.</div></section>
   <section class="cc-card"><h3>Director path</h3><div class="cc-muted">Primary chat API → APIProvisioner → selected provider. Orientation is refreshed before every inference request. The main chat path does not currently execute two inference hemispheres concurrently.</div><div class="cc-muted" style="margin-top:8px">Standalone Arc Chat has an experimental RTX/Arc route; its BOTH mode currently streams RTX first and only tries Arc on failure or no output. It does not compare or fuse two successful answers.</div></section>
   <section class="cc-card"><h3>Spatial orientation · polled from this host</h3><div id="orientation-content" class="cc-muted">Waiting for local host snapshot…</div></section>
   <section class="cc-card"><h3>Member and interaction profiles</h3><div id="profile-note" class="cc-muted">Loading profiles…</div><div id="member-directory"></div></section>
