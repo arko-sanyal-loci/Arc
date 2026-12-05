@@ -1,0 +1,35 @@
+name: Permission and START safety
+on:
+  push:
+    paths:
+      - 'app/static/permission_cards.js'
+      - 'app/static/private_record*'
+      - 'scripts/arc_orientation.py'
+      - 'skills/arc-start/**'
+      - 'tests/test_permission_cards.cjs'
+      - 'tests/test_arc_orientation.py'
+      - '.github/workflows/ui-start-safety.yml'
+  pull_request:
+    paths:
+      - 'app/static/permission_cards.js'
+      - 'app/static/private_record*'
+      - 'scripts/arc_orientation.py'
+      - 'skills/arc-start/**'
+      - 'tests/test_permission_cards.cjs'
+      - 'tests/test_arc_orientation.py'
+      - '.github/workflows/ui-start-safety.yml'
+permissions:
+  contents: read
+jobs:
+  local-fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Read-only orientation fixtures
+        run: python -m unittest discover -s tests -p 'test_arc_orientation.py' -v
+      - name: Mock-only permission and recording checks
+        run: node --test tests/test_permission_cards.cjs

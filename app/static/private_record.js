@@ -10,6 +10,9 @@ let active = false;
 let stopping = false;
 let segmentTimer = null;
 let session = null;
+let attempt = 0;
+let finishing = false;
+let awaitingStop = false;
 const byId = id => document.getElementById(id);
 const status = message => { byId("status").textContent = message; };
 
@@ -45,7 +48,7 @@ async function uploadChunk(blob, capturedAt) {
   const result = await response.json();
   if (!rootAssetId) rootAssetId = result.asset.id;
   uploadCount += 1;
-  status("Recording. " + uploadCount + " private segment(s) saved.");
+  if (!stopping) status("Recording. " + uploadCount + " private segment(s) saved.");
 }
 
 function stopTracks() {
@@ -54,19 +57,31 @@ function stopTracks() {
 }
 
 function stopRecording() {
+  if (!active || stopping) return;
   stopping = true;
+  attempt += 1; // Late browser grants must never restart capture.
   if (segmentTimer) clearTimeout(segmentTimer);
   segmentTimer = null;
-  if (recorder && recorder.state !== "inactive") recorder.stop();
-  status("Stopping and saving final segment…");
+  const recording = recorder && recorder.state !== "inactive";
+  if (recording) {
+    awaitingStop = true;
+    recorder.stop();
+  }
+  stopTracks(); // Release devices immediately, before any upload completes.
+  window.ArcPermissions.cancel();
+  status("Capture stopped. Saving queued segments…");
+  if (!awaitingStop) finishRecording();
 }
 
 async function finishRecording() {
+  if (finishing) return;
+  finishing = true;
   try {
     await uploadQueue;
     status("Stopped. " + uploadCount + " private segment(s) saved.");
   } catch (error) { status(error.message + ". Some segments may be missing."); }
   stopTracks();
+  recorder = null;
   active = false;
   stopping = false;
   token = "";
@@ -85,18 +100,19 @@ function startSegment() {
     const capturedAt = Date.now() / 1000; // source clock claim, distinct from server ingest time
     if (!event.data.size) return;
     pendingUploads += 1;
+    uploadQueue = uploadQueue.then(() => uploadChunk(event.data, capturedAt))
+      .then(() => { pendingUploads -= 1; }, error => { pendingUploads -= 1; throw error; });
     if (pendingUploads > 3) {
       stopRecording();
       status("Uploads are behind; stopping capture. Wait for saved segments.");
     }
-    uploadQueue = uploadQueue.then(() => uploadChunk(event.data, capturedAt))
-      .then(() => { pendingUploads -= 1; }, error => { pendingUploads -= 1; throw error; });
     uploadQueue.catch(error => {
       if (!stopping) stopRecording();
       status(error.message + ". Capture stopped; inspect saved segments before retrying.");
     });
   };
   recorder.onstop = () => {
+    awaitingStop = false;
     if (segmentTimer) clearTimeout(segmentTimer);
     segmentTimer = null;
     if (stopping || !stream || !stream.active) {
@@ -104,15 +120,17 @@ function startSegment() {
     } else {
       try { startSegment(); }
       catch (error) {
-        stopping = true;
+        stopRecording();
         status("Could not start the next segment: " + error.name);
-        finishRecording();
       }
     }
   };
   recorder.start();
   segmentTimer = setTimeout(() => {
-    if (recorder && recorder.state !== "inactive") recorder.stop();
+    if (recorder && recorder.state !== "inactive") {
+      awaitingStop = true;
+      recorder.stop();
+    }
   }, 30000);
 }
 
@@ -134,8 +152,25 @@ async function startRecording() {
     token = "";
     return;
   }
+  finishing = false;
+  awaitingStop = false;
+  uploadCount = 0;
+  pendingUploads = 0;
+  uploadQueue = Promise.resolve();
+  const currentAttempt = ++attempt;
+  active = true;
+  stopping = false;
+  byId("start").disabled = true;
+  byId("stop").disabled = false;
+  status("Review the permission card. No capture has started.");
   try {
-    stream = await navigator.mediaDevices.getUserMedia({audio: true, video: kind === "video"});
+    const acquired = await window.ArcPermissions.capture(kind);
+    if (currentAttempt !== attempt || stopping) {
+      for (const track of acquired.getTracks()) track.stop();
+      return;
+    }
+    stream = acquired;
+    for (const track of stream.getTracks()) track.addEventListener("ended", stopRecording, {once: true});
     session = {profileId, consentRef, kind, mime};
     rootAssetId = null;
     uploadCount = 0;
@@ -149,19 +184,25 @@ async function startRecording() {
     status("Recording. Browser permission granted; saving complete 30-second segments.");
     startSegment();
   } catch (error) {
+    if (currentAttempt !== attempt) return;
+    window.ArcPermissions.cancel();
     stopTracks();
     token = "";
     session = null;
     active = false;
     byId("start").disabled = false;
     byId("stop").disabled = true;
-    status("Capture permission or recording failed: " + error.name);
+    status(error.name === "AbortError" ? "Cancelled. No capture started." : "Capture permission or recording failed: " + error.name);
   }
 }
 
 byId("start").addEventListener("click", startRecording);
 byId("stop").addEventListener("click", stopRecording);
 window.addEventListener("beforeunload", event => {
-  if (active) { event.preventDefault(); event.returnValue = ""; }
+  if (active) {
+    stopRecording();
+    event.preventDefault(); event.returnValue = "";
+  }
 });
+window.addEventListener("pagehide", stopRecording);
 loadProfiles();
