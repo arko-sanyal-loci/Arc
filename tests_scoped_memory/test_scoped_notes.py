@@ -72,7 +72,9 @@ def write(client,text,record_id='same',parent=None):
 
 def test_two_accounts_same_id_citations_corrections_and_no_admin_shortcut(stage):
     first=write(stage.a,'Synthetic account A note.');assert first.status_code==200
-    assert read(stage.b).status_code==404
+    before={str(p.relative_to(stage.root)) for p in stage.root.rglob('*')}
+    assert read(stage.b).status_code==409
+    assert before=={str(p.relative_to(stage.root)) for p in stage.root.rglob('*')}
     assert write(stage.b,'Synthetic account B note.').status_code==200
     a=read(stage.a);b=read(stage.b)
     assert a.json()['text']=='Synthetic account A note.' and b.json()['text']=='Synthetic account B note.'
@@ -108,7 +110,8 @@ def test_real_google_is_not_claimed_and_shared_legacy_routes_stay_blocked(stage)
     assert stage.a.post('/api/chat',headers=HEADERS,json={}).status_code==503
     assert stage.a.get('/api/profiles').status_code==503
     assert stage.a.post('/mcp',headers=HEADERS,json={}).status_code==503
-    assert read(stage.a).status_code==404
+    assert read(stage.a).status_code==409
+    assert not stage.root.exists()
     stage.authority.remap='account-b'
     assert read(stage.a).status_code==403
 
@@ -130,7 +133,22 @@ def test_workspace_and_work_personal_scope_are_independent(stage):
     assert stage.a.post('/api/scoped-notes/read',headers=HEADERS,
         json={'workspace':'other','scope':'personal','record_id':'same'}).status_code==403
     assert stage.a.post('/api/scoped-notes/read',headers=HEADERS,
-        json={'workspace':'lab','scope':'work','record_id':'same'}).status_code==404
+        json={'workspace':'lab','scope':'work','record_id':'same'}).status_code==409
+
+
+def test_read_never_initializes_storage_but_authorized_write_can(stage):
+    assert not stage.root.exists()
+    denied=read(stage.a)
+    assert denied.status_code==409 and 'text' not in denied.json()
+    assert not stage.root.exists()
+    assert write(stage.a,'Explicit synthetic write.','existing').status_code==200
+    assert read(stage.a,'absent').status_code==404
+    assert read(stage.a,'existing').json()['text']=='Explicit synthetic write.'
+
+
+def test_caller_cannot_disable_existing_only_reads(stage):
+    assert read(stage.a,existing_only=False).status_code==422
+    assert not stage.root.exists()
 
 
 def test_quiescent_synthetic_backup_restore_keeps_current_policy_and_owner_binding(stage,tmp_path):

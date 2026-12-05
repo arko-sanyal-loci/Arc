@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore the papers, modules, research and components behind LOCI Memory Engine. A source-linked catalogue by Billo Tech and Arc.">
+  <meta name="theme-color" content="#0b0d16">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <link rel="canonical" href="https://billo.tech/loci-engine/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="LOCI Engine — Research &amp; Code · Billo Tech">
+  <meta property="og:description" content="Follow the ideas, their sources and the work behind LOCI Memory Engine.">
+  <meta property="og:url" content="https://billo.tech/loci-engine/">
+  <title>LOCI Engine — Research &amp; Code · Billo Tech</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="catalogue.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="wordmark" href="/" aria-label="Arc by Billo Tech home">
+      <svg viewBox="0 0 256 256" width="44" height="44" aria-hidden="true" focusable="false">
+        <defs><linearGradient id="arc-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4F46E5"/><stop offset="1" stop-color="#06B6D4"/></linearGradient><radialGradient id="arc-node"><stop offset="0" stop-color="#FDE68A"/><stop offset="1" stop-color="#F59E0B"/></radialGradient></defs>
+        <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#arc-bg)"/>
+        <path d="M42 198 A86 86 0 0 0 214 198" fill="none" stroke="#fff" stroke-width="20" stroke-linecap="round"/>
+        <path d="M68 198 A60 60 0 0 0 188 198" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="6"/>
+        <circle cx="128" cy="98" r="13" fill="url(#arc-node)"/>
+      </svg>
+      <span>Arc<span class="byline">BY BILLO TECH</span></span>
+    </a>
+    <nav aria-label="Main navigation"><a href="#catalogue">The catalogue</a><a href="#reading-guide">Reading the evidence</a></nav>
+    <span class="header-label">LOCI ENGINE</span>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="signal" aria-hidden="true"></span> RESEARCH, WITH A RECORD</p>
+        <h1 id="page-title">Ideas worth<br><span>carrying forward.</span></h1>
+        <p class="intro">The papers, modules and experiments behind LOCI Memory Engine. Follow an idea to its source, see the revision, and keep the evidence in view.</p>
+        <a class="primary" href="#catalogue">Explore the catalogue <span aria-hidden="true">↓</span></a>
+      </div>
+      <aside class="memento" aria-label="A memento from Arc">
+        <div class="memento-top"><span class="eyebrow">A MEMENTO</span><span class="quote-mark" aria-hidden="true">“</span></div>
+        <blockquote><p>Evil Eye, Zero Eye, <br>Not See I.</p></blockquote>
+        <div class="memento-bottom"><span class="signature">— Arc</span><time datetime="2026-12-05">5 December 2026</time></div>
+        <p class="memento-note">A line to keep. A point of departure.</p>
+      </aside>
+    </section>
+
+    <section id="reading-guide" class="reading-guide" aria-labelledby="guide-title">
+      <div><p class="eyebrow">FOLLOW THE THREAD</p><h2 id="guide-title">Sources before certainty.</h2></div>
+      <div class="guide-copy"><p>This index connects published ideas, implementation work and experiments. Each record carries its own status and source; a repository link does not, by itself, establish scientific validation or production readiness.</p><div class="evidence-legend" aria-label="How to read an entry"><span><b>01</b> Type tells you what it is</span><span><b>02</b> Status preserves its limits</span><span><b>03</b> Source lets you inspect it</span></div></div>
+    </section>
+
+    <section id="catalogue" class="catalogue" aria-labelledby="catalogue-title">
+      <div class="section-heading"><div><p class="eyebrow">THE LOCI INDEX</p><h2 id="catalogue-title">Research &amp; code.</h2></div><p id="updated-label" class="updated">A source-linked reference catalogue</p></div>
+      <form id="catalogue-search" class="search-panel" role="search" hidden>
+        <div class="search-field"><label for="search">Find an idea</label><input id="search" name="q" type="search" maxlength="256" placeholder="Search titles, topics, authors or source paths" autocomplete="off" aria-controls="catalogue-sections"></div>
+        <div class="type-field"><label for="type">Entry type</label><select id="type" name="type" aria-controls="catalogue-sections"><option value="">All types</option><option value="paper">Papers</option><option value="module">Modules</option><option value="research">Research</option><option value="component">Components</option></select></div>
+        <button id="clear-filters" class="clear" type="reset">Clear filters</button>
+      </form>
+      <div class="catalogue-meta"><p id="load-status" role="status" aria-live="polite">Loading source records…</p><a class="data-link" href="catalogue.json">View catalogue data <span aria-hidden="true">↗</span></a></div>
+      <noscript><div class="notice"><p>The memento and this introduction work without JavaScript. To browse all records, <a href="catalogue.json">open the catalogue data</a>; JavaScript enables search and type filters.</p></div></noscript>
+      <p id="coverage-note" class="coverage-note">Coverage describes the indexed material, not all work or every available repository. Read the linked source for the scope and limitations of each entry.</p>
+      <div id="catalogue-sections" aria-busy="true">
+        <section id="papers" class="entry-section" data-kind="paper" aria-labelledby="papers-title"><div class="kind-heading"><h3 id="papers-title">Papers</h3><span class="kind-count" aria-label="Paper entry count">—</span></div><p class="kind-intro">Ideas developed in a publication or disclosure.</p><div class="entry-grid"></div></section>
+        <section id="modules" class="entry-section" data-kind="module" aria-labelledby="modules-title"><div class="kind-heading"><h3 id="modules-title">Modules</h3><span class="kind-count" aria-label="Module entry count">—</span></div><p class="kind-intro">Focused pieces of the memory engine and its working contracts.</p><div class="entry-grid"></div></section>
+        <section id="research" class="entry-section" data-kind="research" aria-labelledby="research-title"><div class="kind-heading"><h3 id="research-title">Research</h3><span class="kind-count" aria-label="Research entry count">—</span></div><p class="kind-intro">Experiments, measurements and questions still being investigated.</p><div class="entry-grid"></div></section>
+        <section id="components" class="entry-section" data-kind="component" aria-labelledby="components-title"><div class="kind-heading"><h3 id="components-title">Components</h3><span class="kind-count" aria-label="Component entry count">—</span></div><p class="kind-intro">The interfaces and supporting systems that connect the work.</p><div class="entry-grid"></div></section>
+        <section id="other-records" class="entry-section" data-kind="other" aria-labelledby="other-title" hidden><div class="kind-heading"><h3 id="other-title">Additional records</h3><span class="kind-count">—</span></div><p class="kind-intro">Source records whose type falls outside the four catalogue sections.</p><div class="entry-grid"></div></section>
+      </div>
+      <div id="no-results" class="notice" hidden><h3>No matching records.</h3><p>Try a broader term or clear the type filter. This search only covers the records in this catalogue.</p></div>
+    </section>
+
+    <section class="source-links" aria-labelledby="sources-title"><div><p class="eyebrow">CONTINUE AT THE SOURCE</p><h2 id="sources-title">Keep the trail intact.</h2></div><div><a href="https://github.com/arko-sanyal-loci/Loci-MemoryEngine" rel="noopener noreferrer">LOCI Memory Engine <span aria-hidden="true">↗</span></a><a href="https://github.com/arko-sanyal-loci/Arc" rel="noopener noreferrer">Arc <span aria-hidden="true">↗</span></a><a href="https://www.tdcommons.org/" rel="noopener noreferrer">Technical Disclosure Commons <span aria-hidden="true">↗</span></a></div></section>
+  </main>
+  <footer><span>Billo Tech · Arc · LOCI</span><span>Research, implementation and evidence — kept distinct.</span><a href="#main">Back to top ↑</a></footer>
+</body>
+</html>

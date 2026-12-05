@@ -141,7 +141,10 @@ def test_multiattribute_current_citations_exact_rendered_count_and_correction(st
 def test_two_accounts_workspace_and_work_personal_are_separate(stage):
     for attribute in BASE['attributes']:
         stage.seed(attribute, 'A personal ' + attribute)
-    empty_context(request(stage.b))
+    before={str(p.relative_to(stage.root)) for p in stage.root.rglob('*')}
+    response=request(stage.b)
+    assert response.status_code==409 and 'context_text' not in response.json()
+    assert before=={str(p.relative_to(stage.root)) for p in stage.root.rglob('*')}
     for attribute in BASE['attributes']:
         stage.seed(attribute, 'B personal ' + attribute, principal='account-b')
         stage.seed(attribute, 'A work ' + attribute, scope='work')
@@ -246,7 +249,7 @@ def test_initial_http_identity_is_pinned_through_policy_aba(stage):
     assert b'B foreign' not in response.content and 'context_text' not in response.json()
 
 
-@pytest.mark.parametrize('extra', ['owner', 'path', 'provider', 'tokenizer', 'max_tokens', 'record_id'])
+@pytest.mark.parametrize('extra', ['owner', 'path', 'provider', 'tokenizer', 'max_tokens', 'record_id', 'existing_only'])
 def test_http_cannot_supply_owner_paths_or_runtime_configuration(stage, extra):
     response = request(stage.a, **{extra: 'caller-selected'})
     assert response.status_code == 422 and 'context_text' not in response.json()
