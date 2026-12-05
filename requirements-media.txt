@@ -1,2 +1,2 @@
 # Optional local image packet encoding. No model weights are downloaded.
-Pillow>=10,<14
+Pillow>=13.0.0,<14
