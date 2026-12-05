@@ -22,6 +22,10 @@ jobs:
         env:
           ARC_OFFLINE_CACHE_DB: ${{ runner.temp }}/arc-unit-cache.sqlite
         run: python -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Private recording route CSP and isolated media authorization fixtures
+        env:
+          ARC_OFFLINE_CACHE_DB: ${{ runner.temp }}/arc-private-route-cache.sqlite
+        run: python -m pytest tests/test_private_media_routes.py -q
 
   scoped-notes:
     runs-on: ubuntu-latest

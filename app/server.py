@@ -187,7 +187,7 @@ async def private_recording_page(request: Request):
         return JSONResponse({"error": "recording UI is local only"}, status_code=403)
     return HTMLResponse((STATIC_DIR / "private_record.html").read_text(), headers={
         "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
-        "Content-Security-Policy": "default-src 'none'; script-src 'self'; connect-src 'self'; form-action 'none'",
+        "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'none'",
     })
 
 

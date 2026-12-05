@@ -2,7 +2,11 @@ name: Permission and START safety
 on:
   push:
     paths:
-      - 'app/static/permission_cards.js'
+      - 'app/static/permission_cards.*'
+      - 'app/static/privacy_permissions.*'
+      - 'app/static/index.html'
+      - 'app/server.py'
+      - 'tests/test_private_media_routes.py'
       - 'app/static/private_record*'
       - 'scripts/arc_orientation.py'
       - 'skills/arc-start/**'
@@ -11,7 +15,11 @@ on:
       - '.github/workflows/ui-start-safety.yml'
   pull_request:
     paths:
-      - 'app/static/permission_cards.js'
+      - 'app/static/permission_cards.*'
+      - 'app/static/privacy_permissions.*'
+      - 'app/static/index.html'
+      - 'app/server.py'
+      - 'tests/test_private_media_routes.py'
       - 'app/static/private_record*'
       - 'scripts/arc_orientation.py'
       - 'skills/arc-start/**'

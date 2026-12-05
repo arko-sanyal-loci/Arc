@@ -95,8 +95,27 @@ async def test_recording_page_is_local_and_requires_visible_start():
     async with httpx.AsyncClient(transport=local, base_url="http://local") as client:
         response = await client.get("/private-media/record")
         assert response.status_code == 200
-        assert "Start recording" in response.text and "Stop recording" in response.text
-        assert "default-src 'none'" in response.headers["content-security-policy"]
+        assert 'id="start"' in response.text and 'id="stop"' in response.text
+        policy = response.headers["content-security-policy"]
+        assert "default-src 'none'" in policy
+        assert "style-src 'self'" in policy
+        assert "script-src 'self'" in policy
+        assert "unsafe-inline" not in policy
+        assert "<style" not in response.text
+        for stylesheet in ("private_record.css", "permission_cards.css"):
+            assert f'href="/static/{stylesheet}"' in response.text
+            css = await client.get(f"/static/{stylesheet}")
+            assert css.status_code == 200
+            assert "text/css" in css.headers["content-type"]
+            assert "#C5F07A" in css.text  # Canonical focus/link color survives route CSP.
+        card_script = await client.get("/static/permission_cards.js")
+        assert card_script.status_code == 200
+        assert 'createElement("style")' not in card_script.text
+        assert '"microphone", "camera", "saving"' in card_script.text
+        privacy = await client.get("/static/privacy_permissions.html")
+        assert 'href="/static/privacy_permissions.css"' in privacy.text
+        assert "<style" not in privacy.text
+        assert (await client.get("/static/privacy_permissions.css")).status_code == 200
     remote = httpx.ASGITransport(app=app, client=("203.0.113.5", 12345))
     async with httpx.AsyncClient(transport=remote, base_url="http://remote") as client:
         assert (await client.get("/private-media/record")).status_code == 403

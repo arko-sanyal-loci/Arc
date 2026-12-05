@@ -105,9 +105,6 @@
     notification.addEventListener("close", () => notifications.delete(notification), {once: true});
     return notification;
   }
-  const style = document.createElement("style");
-  style.textContent = `.arc-permission-card{color-scheme:dark;box-sizing:border-box;background:#17221C;color:#F2F3E9;border:1px solid #425541;border-radius:14px;padding:24px;width:min(560px,calc(100vw - 32px));max-height:90vh;overflow:auto;font:15px/1.6 system-ui,sans-serif}.arc-permission-card::backdrop{background:rgba(0,0,0,.72)}.arc-permission-card h2{margin:0 0 12px;font-size:22px}.arc-permission-card p{margin:12px 0}.arc-permission-card label{display:block;margin:12px 0}.arc-permission-card input{margin-right:8px;accent-color:#C5F07A}.arc-permission-card a{color:#C5F07A}.arc-permission-card button{background:#101712;color:#F2F3E9;border:1px solid #688445;border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer}.arc-permission-card button:disabled{opacity:.5;cursor:default}.arc-permission-card :focus-visible{outline:3px solid #C5F07A;outline-offset:3px}.arc-permission-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end}`;
-  document.head.append(style);
   window.ArcPermissions = Object.freeze({capture, requestNotifications, notifyGeneric, cancel});
   window.addEventListener("pagehide", cancel);
   window.addEventListener("beforeunload", cancel);
