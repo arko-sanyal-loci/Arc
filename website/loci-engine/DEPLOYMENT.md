@@ -1,0 +1,91 @@
+# Billo Tech LOCI Engine catalogue
+
+Intended route: **https://billo.tech/loci-engine/**. A request for `/loci-engine`
+should resolve to the same directory through a normal same-domain slash redirect.
+This directory is a source-ready static page, **not an observed live deployment**.
+
+## Content and provenance
+
+- Nine supplied papers: eight primary TDCommons listings and one local manuscript
+  whose TDCommons publication is unverified. Existing titles, authors, dates and
+  discrepancies are retained. Defensive publication is not independent validation.
+- 77 tracked module/header/SQL files across `loci_engine`, `rag`, `coordination_bus`
+  and `loci_proxy`, plus ten research areas and four integration components.
+- Engine snapshot: `0a6ef506f715811a2ce69a6e578287a142d364b7`, tree
+  `1609816b19811d9bc1de191f0da3e2c230ad0ae0` (engine PR33, not merged).
+- Arc memento: “Evil Eye, Zero Eye, Not See I.” — Arc, 5 December 2026,
+  using Asia/Dhaka. Original papers are not rewritten to contain a later quote.
+
+The catalogue covers this declared snapshot, not every historical branch or
+repository. Private databases, email, session JSONs, Dropbox art, device receipts
+and unpublished personal histories are excluded. Private-source links remain
+access-controlled on GitHub. No model or media permission is requested by the page.
+
+## Hosting installation
+
+Identify the current Billo document root and preserve its configuration first.
+Upload `index.html`, `style.css`, `catalogue.js` and `catalogue.json` to a **new**
+`loci-engine` staging directory. `papers.json` is optional public provenance input;
+the page uses only `catalogue.json`. Do not replace the site's root, an existing
+application or redirect configuration with this folder. Publish the reviewed
+folder at `/loci-engine/` only after verifying its exact host mapping.
+
+Use `text/html`, `text/css`, `text/javascript` and `application/json` content types.
+Serve HTTPS with a valid certificate. Recommended headers for this static route:
+
+```text
+Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+```
+
+Merge these route-specific headers carefully with existing hosting policy; do not
+paste a replacement global server configuration. The main application may need
+different permissions. Check existing cache rules; update the HTML, CSS, script
+and JSON together so a stale schema is not mixed with a newer renderer.
+
+After upload: check `/loci-engine` and `/loci-engine/` return the intended content,
+verify same-domain redirects, certificate and the four resource content types,
+exercise search/filter with keyboard and on mobile, check CSP errors, confirm
+source links and metadata, then add the route to the live navigation and sitemap.
+Retain the previous route/artifact so rollback restores this route alone.
+
+No Hostinger hosting-write capability is currently exposed by the connected tools.
+Plugin discovery returned Hostinger Mail rather than hosting deployment. Direct
+HTTP/HTTPS checks from this environment could not reach the route; its present
+origin, TLS and redirect behavior are therefore unverified. Earlier redirect
+observations remain historical evidence, not a diagnosis of today's configuration.
+Do not describe the catalogue as live until the post-deployment checks succeed.
+
+## Refreshing the catalogue
+
+`scripts/build_loci_catalogue.py --help` describes explicit reviewed inputs.
+Generate from an immutable engine tree with a separately verified published
+commit/tree binding. It reads Git objects and parses Python ASTs without importing
+modules or reading runtime databases. `papers.json` contains sanitized paper
+metadata and text-extract hashes, not the full papers or local filesystem paths.
+Review new claims and credit before replacing the data file. A source module's
+description documents its intent; it does not certify live behavior.
+
+## Review validation — 5 December 2026
+
+The generated data exactly matches 77 tracked module/header/SQL files in the
+reviewed engine tree. All 100 record IDs are unique; links use HTTPS GitHub or
+TDCommons hosts, and private host paths, account emails and device IDs are absent.
+Regeneration reproduced `catalogue.json` byte for byte. Node syntax check and
+`git diff --check` passed.
+
+Headless Chromium checked the actual static page at desktop 1440×1000 and mobile
+390×844 under the recommended CSP: all 100 records, full official titles, exact
+memento, search/type filters/reset/empty state, no horizontal overflow, no external
+requests and no observed CSP errors. Additional checks verified the memento with
+JavaScript disabled, retained content on a failed data load, and literal rendering
+of injected markup with an unsafe source URL rejected. These are local browser
+checks, not a claim that the Billo domain is deployed or its TLS verified.
+
+The first test harness used a string predicate that CSP blocked as unsafe eval;
+the corrected harness uses function predicates. The policy was not weakened and
+the initial failure log remains in the private checkpoint. Screenshots and the
+full harness are preserved as local review artifacts. `validation.json` contains
+the sanitized outcome summary.

@@ -1,0 +1,32 @@
+{
+  "checks": [
+    {
+      "viewport": "desktop",
+      "entries": 100,
+      "module_files": 77,
+      "paper_count": 9,
+      "full_titles": true,
+      "exact_memento": true,
+      "filters_reset_and_empty_state": true,
+      "horizontal_overflow": false,
+      "csp_errors": [],
+      "external_requests": []
+    },
+    {
+      "viewport": "mobile",
+      "entries": 100,
+      "module_files": 77,
+      "paper_count": 9,
+      "full_titles": true,
+      "exact_memento": true,
+      "filters_reset_and_empty_state": true,
+      "horizontal_overflow": false,
+      "csp_errors": [],
+      "external_requests": []
+    }
+  ],
+  "no_js_memento": true,
+  "failure_retains_memento": true,
+  "unsafe_link_and_markup_rejected": true,
+  "scope": "owned local static page under deployment CSP; not live hosting"
+}
