@@ -22,7 +22,7 @@ cryptography>=50.0,<52  # opt-in encrypted agent response cache; keep known fixe
 aiosqlite>=0.20.0
 
 # ── Loci SLP encoding ─────────────────────────────────────────────────────
-numpy>=1.26.0        # pack_cache_line, heat math
+numpy>=2.5.5        # pack_cache_line, heat math
 
 # ── GPU query ─────────────────────────────────────────────────────────────
 # nvidia-smi queried via subprocess; pynvml as fallback for RTX
