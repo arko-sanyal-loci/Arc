@@ -50,10 +50,10 @@ class ProtectedGate:
         scope['session']=row['data'] if row else {}
         scope['arc_session_id']=conn.cookies.get(COOKIE)
         path=scope['path']
-        # Only explicitly installed canonical-note endpoints bypass the legacy
+        # Only explicitly installed canonical-memory endpoints bypass the legacy
         # data gate. All shared chat/profile/MCP/WS paths remain unavailable.
         if (scope['type']=='http' and self.scoped_notes is not None
-                and path in ('/api/scoped-notes/write','/api/scoped-notes/read')):
+                and path in self.scoped_notes.paths):
             if not row or not row['data'].get('principal'):
                 return await JSONResponse({'error':'Authentication required'},status_code=401,
                                           headers={'Cache-Control':'no-store'})(scope,receive,send)
@@ -83,13 +83,13 @@ class ProtectedGate:
 
 
 def install_google_login(app, env=None, *, client=None, sessions=None,
-                         notes_root=None, notes_policy=None):
+                         notes_root=None, notes_policy=None, fact_context=None):
     """Opt-in; absent/off preserves local behavior, invalid config aborts startup."""
     env=os.environ if env is None else env
     mode=env.get('ARC_AUTH_MODE','off')
     if mode=='off':
-        if notes_root is not None or notes_policy is not None:
-            raise ValueError('scoped notes require protected Google mode')
+        if notes_root is not None or notes_policy is not None or fact_context is not None:
+            raise ValueError('scoped memory requires protected Google mode')
         return None
     if mode!='google':raise ValueError('Unsupported ARC_AUTH_MODE')
     origin=env.get('ARC_PUBLIC_ORIGIN','');url=urlsplit(origin)
@@ -105,11 +105,12 @@ def install_google_login(app, env=None, *, client=None, sessions=None,
         client=oauth.register(name='google',client_id=env['GOOGLE_CLIENT_ID'],client_secret=env['GOOGLE_CLIENT_SECRET'],server_metadata_url=ISSUER+'/.well-known/openid-configuration',client_kwargs={'scope':'openid','code_challenge_method':'S256'})
     sessions=sessions or Sessions()
     scoped_notes=None
-    if notes_root is not None or notes_policy is not None:
+    if notes_root is not None or notes_policy is not None or fact_context is not None:
         if notes_root is None or not callable(notes_policy):
             raise ValueError('trusted notes root and current policy required together')
         from core.scoped_notes import ScopedNotesAPI
-        scoped_notes=ScopedNotesAPI(notes_root,sessions,policy=notes_policy,origin=origin,issuer=ISSUER)
+        scoped_notes=ScopedNotesAPI(notes_root,sessions,policy=notes_policy,origin=origin,issuer=ISSUER,
+                                    fact_context=fact_context)
     app.add_middleware(ProtectedGate,sessions=sessions,origin=origin,scoped_notes=scoped_notes)
 
     @app.get('/auth/login')
@@ -145,7 +146,8 @@ def install_google_login(app, env=None, *, client=None, sessions=None,
     @app.get('/auth/session')
     async def session(request: Request):
         return {'principal':request.session['principal'],'protected_operations_enabled':False,
-                'scoped_notes_configured':scoped_notes is not None}
+                'scoped_notes_configured':scoped_notes is not None,
+                'scoped_facts_configured':scoped_notes is not None and scoped_notes.fact_recall is not None}
 
     @app.post('/auth/logout')
     async def logout(request: Request):
