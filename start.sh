@@ -167,5 +167,4 @@ exec python3 -m uvicorn app.server:app \
   --host "$HOST" \
   --port "$PORT" \
   --log-level info \
-  --log-config /dev/null \
   2>&1 | tee -a "${LOG_DIR}/arc.log"

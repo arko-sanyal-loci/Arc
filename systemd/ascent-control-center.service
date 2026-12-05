@@ -1,0 +1,18 @@
+[Unit]
+Description=Ascent local Arc/LOCI service control center
+After=network.target loci-ollama-intel.service loci-ollama-nvidia.service
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Desktop/Github/arc
+Environment=ARC_BIND_HOST=127.0.0.1
+Environment=ARC_PORT=7860
+ExecStart=%h/Desktop/Github/arc/.ascent-venv/bin/python -m uvicorn app.server:app --host 127.0.0.1 --port 7860 --log-level info
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target

@@ -196,6 +196,14 @@
   .cc-muted { color:var(--text-dim); font-size:12px; line-height:1.5; }
   .cc-profile { border-top:1px solid var(--border); padding:10px 0; }
   .cc-profile a { display:inline-block; margin:6px 8px 0 0; color:#aaaaff; font-size:12px; }
+  .service-row { border-top:1px solid var(--border); padding:10px 0; }
+  .service-row:first-child { border-top:0; }
+  .service-state { font-family:var(--mono); font-size:11px; }
+  .service-state.active { color:var(--green); }
+  .service-state.failed { color:var(--red); }
+  .service-state.inactive { color:var(--yellow); }
+  .service-actions button { cursor:pointer; border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:6px; padding:5px 8px; font-size:11px; }
+  .service-actions button:hover { border-color:var(--accent); background:var(--accent-dim); }
   #interaction-profile { max-width:180px; padding:6px 8px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; color:var(--text); }
   #command-center-toggle,#command-center-close { cursor:pointer; border:1px solid var(--border); background:var(--surface2); color:var(--text); border-radius:8px; padding:7px 10px; font-size:12px; }
   .telemetry-title { display:flex; justify-content:space-between; color:var(--text); font-size:13px; font-weight:600; margin-bottom:10px; }
@@ -321,7 +329,8 @@
   <div id="telemetry-content">Waiting for host telemetry…</div>
 </aside>
 <aside id="command-center" hidden aria-live="polite" aria-label="Arc inference command center">
-  <div class="cc-head"><div><strong>Arc Command Center</strong><div class="cc-muted">Arc inference director · read-only live orientation</div></div><button id="command-center-close" onclick="toggleCommandCenter(false)">Close</button></div>
+  <div class="cc-head"><div><strong>Ascent Service Console</strong><div class="cc-muted">Arc/LOCI local service inventory and recovery</div></div><button id="command-center-close" onclick="toggleCommandCenter(false)">Close</button></div>
+  <section class="cc-card"><h3>Services on this workstation</h3><div class="cc-muted">Every service below is read from the current user's systemd manager. Recovery is available only for allowlisted Arc/LOCI units.</div><div id="service-note" class="cc-muted" style="margin-top:8px">Reading service inventory…</div><div id="service-list"></div></section>
   <section class="cc-card"><h3>Director path</h3><div class="cc-muted">Primary chat API → APIProvisioner → selected provider. Orientation is refreshed before every inference request. The main chat path does not currently execute two inference hemispheres concurrently.</div><div class="cc-muted" style="margin-top:8px">Standalone Arc Chat has an experimental RTX/Arc route; its BOTH mode currently streams RTX first and only tries Arc on failure or no output. It does not compare or fuse two successful answers.</div></section>
   <section class="cc-card"><h3>Spatial orientation · polled from this host</h3><div id="orientation-content" class="cc-muted">Waiting for local host snapshot…</div></section>
   <section class="cc-card"><h3>Member and interaction profiles</h3><div id="profile-note" class="cc-muted">Loading profiles…</div><div id="member-directory"></div></section>
@@ -631,7 +640,7 @@ function toggleTelemetry() {
 function toggleCommandCenter(force) {
   commandCenterVisible = typeof force === 'boolean' ? force : !commandCenterVisible;
   document.getElementById('command-center').hidden = !commandCenterVisible;
-  if (commandCenterVisible) { pollOrientation(); loadProfiles(); pollLedger(); }
+  if (commandCenterVisible) { pollOrientation(); loadProfiles(); pollLedger(); pollServices(); }
 }
 
 function escapeHtml(value) {
@@ -668,6 +677,33 @@ function pollLedger() {
     document.getElementById('liability-note').textContent = `${liabs.length} current records · locally refreshed every 5 seconds · no Gmail, accounting, or legal source is connected; this list only reflects entries recorded here.`;
     document.getElementById('liability-ledger').innerHTML = liabs.map(item => `<article class="cc-entry"><div class="cc-row"><strong>${escapeHtml(item.description)}</strong><span>${escapeHtml(item.state)}</span></div><div class="cc-muted">${escapeHtml(item.creditor)} → ${escapeHtml(item.debtor)}${item.amount_minor !== null ? ` · ${escapeHtml(item.currency)} ${(item.amount_minor/100).toFixed(2)} (minor units / 100)` : ''} · ${new Date(item.occurred_at*1000).toLocaleString()}</div><div>${escapeHtml(item.source_note)} ${item.evidence_uri ? (String(item.evidence_uri).startsWith('https://') ? `<a href="${escapeHtml(item.evidence_uri)}" target="_blank" rel="noopener noreferrer">Evidence ↗</a>` : escapeHtml(item.evidence_uri)) : ''}${item.evidence_sha256 ? ` · SHA-256 ${escapeHtml(item.evidence_sha256)}` : ''}</div></article>`).join('') || '<div class="cc-muted">No liability records yet. Nothing has been inferred or entered as an amount owed.</div>';
   }).catch(() => { document.getElementById('ledger-note').textContent = 'Offline cache endpoint unavailable.'; });
+}
+
+function pollServices() {
+  if (!commandCenterVisible) return;
+  fetch('/api/services').then(r => r.json()).then(data => {
+    const services = data.services || [];
+    document.getElementById('service-note').textContent = `${services.length} user services discovered · manager: ${data.manager || 'unknown'} · refreshed ${new Date().toLocaleTimeString()}`;
+    document.getElementById('service-list').innerHTML = services.map(service => {
+      const state = service.active_state || 'unknown';
+      const detail = `${escapeHtml(service.description)} · ${escapeHtml(service.sub_state)} · PID ${service.main_pid || '—'}`;
+      const button = service.can_recover ? `<span class="service-actions"><button onclick="recoverService('${escapeHtml(service.unit)}')">Restart</button></span>` : '<span class="cc-muted">read-only</span>';
+      return `<article class="service-row"><div class="cc-row"><strong>${escapeHtml(service.unit)}</strong><span class="service-state ${escapeHtml(state)}">${escapeHtml(state)}</span></div><div class="cc-muted">${detail}</div><div class="cc-muted">Reason: ${escapeHtml(service.reason)}</div><div class="cc-row" style="margin-top:6px"><span class="cc-muted">${escapeHtml(service.unit_file_state)} · started ${escapeHtml(service.started_at || 'not running')}</span>${button}</div></article>`;
+    }).join('') || '<div class="cc-muted">No user services were returned.</div>';
+  }).catch(() => { document.getElementById('service-note').textContent = 'Service inventory unavailable.'; });
+}
+
+async function recoverService(unit) {
+  if (!confirm(`Restart ${unit}?`)) return;
+  const note = document.getElementById('service-note');
+  note.textContent = `Restarting ${unit}…`;
+  try {
+    const response = await fetch(`/api/services/${encodeURIComponent(unit)}/recover`, {method:'POST'});
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Recovery failed');
+    note.textContent = `${unit} restarted · inventory refreshed ${new Date().toLocaleTimeString()}`;
+    pollServices();
+  } catch (error) { note.textContent = error.message; }
 }
 
 function pollOrientation() {
@@ -713,6 +749,7 @@ setInterval(pollTelemetry, 5000);
 loadProfiles();
 setInterval(pollOrientation, 5000);
 setInterval(pollLedger, 5000);
+setInterval(pollServices, 5000);
 document.getElementById('work-form').addEventListener('submit', async event => {
   event.preventDefault(); const formElement = event.currentTarget; const body = Object.fromEntries(new FormData(formElement).entries());
   try { const response = await fetch('/api/work', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)}); const result = await response.json(); if (!response.ok) throw new Error(result.error || 'Could not save work record'); formElement.reset(); pollLedger(); }

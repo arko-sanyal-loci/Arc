@@ -59,6 +59,7 @@ from core.scratchpad import RequestScratchPad, request_scratchpad
 from core.tool_loop import complete_with_tools
 from core.private_media_guard import PrivateMediaGuardMiddleware
 from app.private_media_routes import router as private_media_router
+from core.service_control import inventory as service_inventory, recover as recover_service
 
 
 # ── Global state (initialised in lifespan) ────────────────────────────────────
@@ -252,6 +253,27 @@ async def health():
         }
         for p, ph in h.items()
     }
+
+
+@app.get("/api/services")
+async def services(request: Request):
+    """Read the current user's systemd services for the Ascent console."""
+    if not _local_writer(request):
+        return JSONResponse({"error": "service inventory is limited to loopback"}, status_code=403)
+    return service_inventory()
+
+
+@app.post("/api/services/{unit}/recover")
+async def recover(request: Request, unit: str):
+    """Restart one of the explicitly allowlisted local LOCI/Arc services."""
+    if not _local_writer(request):
+        return JSONResponse({"error": "service recovery is limited to loopback"}, status_code=403)
+    try:
+        return recover_service(unit)
+    except ValueError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=403)
+    except RuntimeError as exc:
+        return JSONResponse({"error": str(exc)}, status_code=502)
 
 
 @app.get("/api/gpu-telemetry")
