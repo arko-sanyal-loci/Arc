@@ -48,14 +48,20 @@ python -m pytest tests/test_oidc_login.py tests_scoped_memory -q
 ```
 
 The file pins the engine prerequisite in PR28 at
-`02fefaa14354b23997c547de8718c87592e01919`, including checked current-record reads,
+`8ff38cf05e44d8c0057a8284c13ea901eba92923`, including checked current-record reads,
 opt-in coordination delivery tracking, the bounded corpus review exporter and
 attempt-bound scoped reflection candidates. This candidate also reconciles the
 main-side broker/proxy package and embedding/authentication repairs. None of the
 exporter, reflection, broker or proxy APIs is called or activated by these notes
 routes. The combined engine source passes961 tests/69 subtests (eight cloud Ollama
 skips), eight isolated proxy tests and the existing72 Arc OIDC/scoped-note checks.
-The workstation independently passed26 reflection tests on local Python3.14 CPU;
+The broker additionally denies ambient recall, makes no constructor warmup,
+requires explicit per-device estimates and quarantines unknown completion rather
+than releasing/retrying it. Speculative dispatch is disabled pending scoped fencing.
+These are legacy public-diagnostic safeguards, not a private dispatcher. Current
+engine validation is979tests/92subtests with8cloudOllama skips; broker coverage is
+18cases/23subtests. The workstation independently passed26 reflection and18broker
+tests on local Python3.14 CPU;
 these are synthetic authorization tests, not GPU or production validation.
 This aligns source versions only: Arc does not install or enable the coordination
 bus, delivery callbacks, legacy services or a history/key migration.
