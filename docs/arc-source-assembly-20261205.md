@@ -47,3 +47,19 @@ GPU load, learned-model quality, token savings or a public MCP endpoint. The Opt
 adapter stays optional; its older hardware receipt remains a separate result.
 Real identity/purpose grants, migration/restore, scoped durable dispatcher, current
 quality gates, hosting access and authorized release rollout remain necessary.
+
+## Initial push-CI failure and deterministic test repair
+
+At assembled headdcadb7c1, PRCI47526161847 passed but pushCI47526159390 failed
+unitPython3.12, job145693059264. The encrypted-cache tamper fixture used a10ms
+real-wall-clock TTL. Its file was absent immediately after put/prune, before
+tampering; no cache-write warning was logged. Advancing a synthetic clock20ms
+during sync deterministically reproduces legitimate post-write expiry/pruning.
+This identifies a timing-dependent fixture assumption; CI did not measure fsync
+duration, so a specific observed filesystem delay is not claimed.
+
+The test now holds wall time until its explicit expiry step and advances to a
+finite time beyond the deadline. Tamper rejection and expiry cleanup assertions
+remain; runtime cache code/TTL/security behavior are untouched. All142 unit tests
+pass locally after the test-only repair. Initial failure evidence is retained;
+new-head CI must pass before publication verification.
