@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Arc</title>
+<link rel="stylesheet" href="/static/permission_cards.css">
+<script src="/static/permission_cards.js" defer></script>
 <style>
   :root {
     --bg:         #0f0f10;
@@ -227,14 +229,14 @@
         <span id="hb-tick" style="font-family:var(--mono)">—</span>
       </div>
       <div class="status-row">
-        <span>RTX</span>
+        <span>NVIDIA VRAM</span>
         <span style="display:flex;align-items:center;width:60%">
           <div class="vram-bar"><div class="vram-fill" id="rtx-bar" style="width:0%"></div></div>
           <span id="rtx-pct" style="margin-left:6px;font-family:var(--mono);min-width:32px">—</span>
         </span>
       </div>
       <div class="status-row">
-        <span>Arc B70</span>
+        <span>Intel VRAM</span>
         <span style="display:flex;align-items:center;width:60%">
           <div class="vram-bar"><div class="vram-fill" id="arc-bar" style="width:0%"></div></div>
           <span id="arc-pct" style="margin-left:6px;font-family:var(--mono);min-width:32px">—</span>
@@ -322,6 +324,7 @@
 </aside>
 <aside id="command-center" hidden aria-live="polite" aria-label="Arc inference command center">
   <div class="cc-head"><div><strong>Arc Command Center</strong><div class="cc-muted">Arc inference director · read-only live orientation</div></div><button id="command-center-close" onclick="toggleCommandCenter(false)">Close</button></div>
+  <section class="cc-card"><h3>Device privacy</h3><p class="cc-muted">Camera and microphone are off until you review a recording permission card. Notifications have no active publisher. Browser permission is separate from server consent and provider access.</p><a href="/private-media/record">Private recording</a> · <a href="/static/privacy_permissions.html">Privacy practices (beta draft)</a></section>
   <section class="cc-card"><h3>Director path</h3><div class="cc-muted">Primary chat API → APIProvisioner → selected provider. Orientation is refreshed before every inference request. The main chat path does not currently execute two inference hemispheres concurrently.</div><div class="cc-muted" style="margin-top:8px">Standalone Arc Chat has an experimental RTX/Arc route; its BOTH mode currently streams RTX first and only tries Arc on failure or no output. It does not compare or fuse two successful answers.</div></section>
   <section class="cc-card"><h3>Spatial orientation · polled from this host</h3><div id="orientation-content" class="cc-muted">Waiting for local host snapshot…</div></section>
   <section class="cc-card"><h3>Member and interaction profiles</h3><div id="profile-note" class="cc-muted">Loading profiles…</div><div id="member-directory"></div></section>
@@ -587,6 +590,16 @@ function saveToHistory() {
 }
 
 // ── Status polling ─────────────────────────────────────────────────────────
+function renderGPUMemory(gpu) {
+  for (const name of ['rtx', 'arc']) {
+    const metric = gpu?.[name];
+    const pct = metric?.util_pct;
+    const known = metric?.available === true && Number.isFinite(pct) && pct >= 0 && pct <= 100;
+    document.getElementById(name + '-bar').style.width = known ? pct + '%' : '0%';
+    document.getElementById(name + '-pct').textContent = known ? pct + '%' : 'Unknown';
+  }
+}
+
 function pollStatus() {
   fetch('/api/status')
     .then(r => r.json())
@@ -597,15 +610,9 @@ function pollStatus() {
       const hbDot = document.getElementById('hb-dot');
       hbDot.className = `dot ${data.heartbeat?.tick_id ? 'green' : 'red'}`;
 
-      // GPU
-      const rtxPct = data.gpu?.rtx?.util_pct ?? 0;
-      const arcPct = data.gpu?.arc?.util_pct ?? 0;
-      document.getElementById('rtx-bar').style.width = rtxPct + '%';
-      document.getElementById('arc-bar').style.width = arcPct + '%';
-      document.getElementById('rtx-pct').textContent = rtxPct + '%';
-      document.getElementById('arc-pct').textContent = arcPct + '%';
+      renderGPUMemory(data.gpu);
     })
-    .catch(() => {});
+    .catch(() => renderGPUMemory(null));
 
   fetch('/api/health')
     .then(r => r.json())

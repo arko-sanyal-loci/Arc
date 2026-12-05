@@ -187,7 +187,7 @@ async def private_recording_page(request: Request):
         return JSONResponse({"error": "recording UI is local only"}, status_code=403)
     return HTMLResponse((STATIC_DIR / "private_record.html").read_text(), headers={
         "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
-        "Content-Security-Policy": "default-src 'none'; script-src 'self'; connect-src 'self'; form-action 'none'",
+        "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'none'",
     })
 
 
@@ -221,18 +221,8 @@ async def status():
             "drift_detected":  getattr(state, "drift_detected", False),
         },
         "gpu": {
-            "rtx": {
-                "total_mb": rtx.total_mb,
-                "used_mb":  rtx.used_mb,
-                "free_mb":  rtx.free_mb,
-                "util_pct": round(rtx.utilisation * 100, 1),
-            },
-            "arc": {
-                "total_mb": arc.total_mb,
-                "used_mb":  arc.used_mb,
-                "free_mb":  arc.free_mb,
-                "util_pct": round(arc.utilisation * 100, 1),
-            },
+            "rtx": rtx.public_metrics(),
+            "arc": arc.public_metrics(),
         },
         "memory_tiers": tier_snapshot.get("tiers", {}),
         "tier_stream":  tier_stream.snapshot() if tier_stream else {},

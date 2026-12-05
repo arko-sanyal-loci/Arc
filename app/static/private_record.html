@@ -1,16 +1,26 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Arc private recording</title>
+<link rel="stylesheet" href="/static/private_record.css">
+<link rel="stylesheet" href="/static/permission_cards.css">
+<script src="/static/permission_cards.js" defer></script>
+<script src="/static/private_record.js" defer></script>
+</head>
+<body>
 <h1>Arc private recording</h1>
-<p>Choose a profile and consent record, then start. Your browser will ask for microphone or camera permission. Recording continues while this page is open, including when its tab is in the background. The red browser/OS capture indicator should remain visible.</p>
+<p>Capture is off. Choose a profile and an active server consent reference. Start opens a permission card with separate device choices and an upload/save choice before the browser/OS permission step. This feature records and saves; all choices must be selected to start. Only record people who have agreed.</p>
 <p><label>Administrator token <input id="token" type="password" autocomplete="off"></label></p>
 <p><label>Profile <select id="profile"></select></label></p>
 <p><label>Consent reference <input id="consent" autocomplete="off" required></label></p>
-<p><label>Source <select id="source"><option value="audio">Microphone</option><option value="video">Camera and microphone</option></select></label></p>
-<p><button id="start">Start recording</button> <button id="stop" disabled>Stop recording</button></p>
-<p id="status" role="status">Stopped. No capture is running.</p>
-<p>Audio/video stays in the private Arc workspace. Chunks upload every 30 seconds. Stop and wait for the final upload before leaving this page. No recording starts automatically after a reload or reboot.</p>
-<script src="/static/private_record.js" defer></script>
+<p><label>Source <select id="source"><option value="audio">Microphone only</option><option value="video">Camera and microphone</option></select></label></p>
+<p>The browser selects its default devices or offers its own device chooser. Arc does not open devices to discover their names. Check browser site settings to choose devices before starting.</p>
+<p><button id="start">Review and start recording</button> <button id="stop" disabled>Stop / cancel access</button></p>
+<p id="status" role="status" aria-live="polite">Stopped. No capture is running.</p>
+<p>Recording uploads complete 30-second segments and a final segment to this Arc server's encrypted private workspace. It can continue while this tab is in the background; check your browser/OS capture indicator. Stop releases devices immediately, then saves queued segments. Wait for the saved status before leaving. Reloading never restarts capture.</p>
+<p>The administrator token and consent reference are separate server checks. They do not prove a person's identity or authorize recording other people. Stopping capture does not delete saved media or revoke server consent.</p>
+<p><a href="/static/privacy_permissions.html">Privacy and permission practices (beta draft)</a></p>
+</body>
 </html>

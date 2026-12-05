@@ -22,3 +22,23 @@ jobs:
         env:
           ARC_OFFLINE_CACHE_DB: ${{ runner.temp }}/arc-unit-cache.sqlite
         run: python -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Private recording route CSP and isolated media authorization fixtures
+        env:
+          ARC_OFFLINE_CACHE_DB: ${{ runner.temp }}/arc-private-route-cache.sqlite
+        run: python -m pytest tests/test_private_media_routes.py -q
+
+  scoped-notes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        python-version: ['3.11', '3.12']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install pinned scoped-note staging dependencies
+        run: python -m pip install -r requirements-scoped-notes.txt
+      - name: Run synthetic OIDC and canonical-store HTTP checks
+        run: python -m pytest tests/test_oidc_login.py tests_scoped_memory -q

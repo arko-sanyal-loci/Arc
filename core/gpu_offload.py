@@ -1,21 +1,16 @@
 """
-core/gpu_offload.py — Dynamic VRAM offload between Arc B70 (Y=1) and RTX 5060 Ti (Y=0)
+Read-only memory observations and a legacy layer-ledger simulation.
 
-Hardware pool:
-  Y=1  Arc B70       32 GB GDDR6   608 GB/s   367 AI TOPS  (deep lane — large model weights)
-  Y=0  RTX 5060 Ti   16 GB GDDR7   448 GB/s   759 AI TOPS  (fast lane — inference bursts)
-
-Cross-GPU channel: /dev/shm ring at ~7 GB/s sustained
-Policy:
-  - Idle layers: spill from RTX → Arc (/dev/shm staging)
-  - Hot path:    pull from Arc → RTX when RTX head-room < LOW_WATER_MB
-  - Sovereignty (heat ≥ 1.0): force Local 70B on Arc; never offload those weights to cloud
+NVIDIA counters are measured in MiB; *_mb names remain for compatibility.
+Unavailable counters stay None. There is no verified Intel free-memory adapter
+here, no pooled VRAM, physical layer transfer, private dispatcher or 70B admission.
+The separate deployment planner requires fresh device/profile evidence.
 """
 
 from __future__ import annotations
 
 import json
-import os
+import math
 import subprocess
 import time
 from dataclasses import dataclass, field
@@ -26,8 +21,8 @@ from typing import Optional
 
 # ── Constants ──────────────────────────────────────────────────────────────────
 
-LANE_ARC = 1   # Y=1  Arc B70
-LANE_RTX = 0   # Y=0  RTX 5060 Ti
+LANE_ARC = 1   # legacy Intel lane label
+LANE_RTX = 0   # legacy NVIDIA lane label
 
 ARC_TOTAL_MB    = 32_768   # 32 GB
 RTX_TOTAL_MB    = 16_384   # 16 GB
@@ -54,14 +49,31 @@ class OffloadDir(Enum):
 @dataclass
 class VRAMStats:
     lane:       int
-    total_mb:   int
-    used_mb:    int
-    free_mb:    int
+    total_mb:   Optional[int]
+    used_mb:    Optional[int]
+    free_mb:    Optional[int]
     timestamp:  float = field(default_factory=time.time)
+    measurement_source: Optional[str] = None
 
     @property
-    def utilisation(self) -> float:
-        return self.used_mb / max(1, self.total_mb)
+    def available(self) -> bool:
+        values = (self.total_mb, self.used_mb, self.free_mb)
+        return (all(type(v) is int and 0 <= v <= 1048576 for v in values)
+                and self.total_mb > 0 and self.used_mb + self.free_mb <= self.total_mb)
+
+    @property
+    def utilisation(self) -> Optional[float]:
+        return self.used_mb / self.total_mb if self.available else None
+
+    def public_metrics(self) -> dict:
+        return {'available': self.available, 'unit': 'MiB',
+                'measurement_source': self.measurement_source if self.available else None,
+                'total_mb': self.total_mb if self.available else None,
+                'used_mb': self.used_mb if self.available else None,
+                'free_mb': self.free_mb if self.available else None,
+                'util': round(self.utilisation, 3) if self.available else None,
+                'util_pct': round(self.utilisation * 100, 1) if self.available else None,
+                'util_kind': 'memory_occupancy', 'admission_authority': False}
 
 
 @dataclass
@@ -75,52 +87,47 @@ class OffloadDecision:
 
 # ── VRAM query ─────────────────────────────────────────────────────────────────
 
-def _nvidia_smi_free_mb(gpu_index: int = 0) -> Optional[int]:
-    """Query free VRAM on an NVIDIA GPU via nvidia-smi."""
+def _nvidia_smi_stats(gpu_index: int = 0) -> Optional[tuple[int, int, int]]:
+    """One read-only sample; reserved driver memory may leave a sum gap."""
     try:
         out = subprocess.check_output(
             ["nvidia-smi",
              f"--id={gpu_index}",
-             "--query-gpu=memory.free",
+             "--query-gpu=memory.total,memory.used,memory.free",
              "--format=csv,noheader,nounits"],
             stderr=subprocess.DEVNULL,
             timeout=3,
         ).decode().strip()
-        return int(out)
-    except (subprocess.CalledProcessError, FileNotFoundError, ValueError, subprocess.TimeoutExpired):
+        if len(out) > 4096 or len(out.splitlines()) != 1:
+            return None
+        values = tuple(int(value.strip()) for value in out.split(','))
+        if len(values) != 3 or not VRAMStats(LANE_RTX, *values).available:
+            return None
+        return values
+    except (subprocess.CalledProcessError, OSError, ValueError, subprocess.TimeoutExpired):
         return None
 
 
 def _intel_gpu_free_mb() -> Optional[int]:
-    """
-    Query free VRAM on Intel Arc via intel_gpu_top / sysfs.
-    Falls back to a heuristic if the tool is unavailable.
-    """
-    # Try sysfs (xe driver, Linux 6.8+)
-    sysfs_paths = list(Path("/sys/class/drm").glob("card*/device/xe/*/gt/gt0/mem_busy"))
-    if sysfs_paths:
-        try:
-            val = int(sysfs_paths[0].read_text().strip())
-            # val is 0-100 utilisation; derive free from total
-            used_mb = int(ARC_TOTAL_MB * val / 100)
-            return ARC_TOTAL_MB - used_mb
-        except (OSError, ValueError):
-            pass
+    """Unknown until a driver/device-specific memory counter is verified.
 
-    # Fallback: assume 24 GB free if driver not available yet
-    return ARC_TOTAL_MB - 8_000  # conservative placeholder
+    GPU activity percentage cannot determine memory occupancy. Never substitute
+    design capacity, Ollama residency, a default or another card's counter.
+    """
+    return None
 
 
 def query_vram(lane: int) -> VRAMStats:
-    """Return current VRAM stats for the given lane."""
+    """Return observed memory or explicit unknown, never assumed capacity."""
+    if type(lane) is not int:
+        raise ValueError('integer GPU lane required')
     if lane == LANE_RTX:
-        free = _nvidia_smi_free_mb(gpu_index=0) or (RTX_TOTAL_MB - 4_000)
-        used = RTX_TOTAL_MB - free
-        return VRAMStats(lane=LANE_RTX, total_mb=RTX_TOTAL_MB, used_mb=used, free_mb=free)
-    else:  # LANE_ARC
-        free = _intel_gpu_free_mb() or (ARC_TOTAL_MB - 8_000)
-        used = ARC_TOTAL_MB - free
-        return VRAMStats(lane=LANE_ARC, total_mb=ARC_TOTAL_MB, used_mb=used, free_mb=free)
+        values = _nvidia_smi_stats(gpu_index=0)
+        return (VRAMStats(lane, *values, measurement_source='nvidia-smi') if values
+                else VRAMStats(lane, None, None, None))
+    if lane == LANE_ARC:
+        return VRAMStats(lane, None, None, None)
+    raise ValueError('unknown GPU lane')
 
 
 # ── Offload policy ─────────────────────────────────────────────────────────────
@@ -141,6 +148,10 @@ def decide_offload(
       3. If sovereignty_locked → never move weights off Arc
       4. No pending layers → NONE
     """
+    if (not rtx.available or not arc.available or rtx.lane != LANE_RTX or arc.lane != LANE_ARC
+            or any(type(v.timestamp) not in (int, float) or not math.isfinite(v.timestamp)
+                   or not 0 <= time.time()-v.timestamp <= 5 for v in (rtx, arc))):
+        return OffloadDecision(OffloadDir.NONE, [], 0., 'GPU memory unavailable or stale; no movement')
     if not pending_layers:
         return OffloadDecision(
             direction=OffloadDir.NONE,
@@ -221,9 +232,8 @@ class SHMStager:
 
 class GPUOffloadManager:
     """
-    Coordinates dynamic offload between Arc B70 ↔ RTX 5060 Ti.
-
-    Call tick() on each heartbeat sync cycle to apply the policy.
+    Simulates layer bookkeeping; _apply does not transfer weights or run models.
+    Unknown telemetry blocks movement. This is not runtime resource admission.
     """
 
     def __init__(self, shm_path: str = SHM_OFFLOAD_PATH) -> None:
@@ -240,7 +250,7 @@ class GPUOffloadManager:
         self._arc_layers = []
 
     def set_sovereignty_lock(self, locked: bool) -> None:
-        """When True, weights stay on Arc (Local 70B sovereignty path)."""
+        """Prevent movement in the simulated layer ledger."""
         self._sovereignty_locked = locked
 
     # ── Main tick ─────────────────────────────────────────────────────────────
@@ -250,8 +260,8 @@ class GPUOffloadManager:
         rtx_stats = query_vram(LANE_RTX)
         arc_stats  = query_vram(LANE_ARC)
 
-        # Layers that could move
-        pending = self._arc_layers if rtx_stats.free_mb < RTX_LOW_WATER_MB \
+        # Unknown observations cannot enter arithmetic or move the layer ledger.
+        pending = self._arc_layers if rtx_stats.available and rtx_stats.free_mb < RTX_LOW_WATER_MB \
                   else self._rtx_layers
 
         decision = decide_offload(
@@ -298,18 +308,10 @@ class GPUOffloadManager:
     ) -> None:
         state = {
             "timestamp":           time.time(),
-            "rtx": {
-                "total_mb": rtx.total_mb,
-                "used_mb":  rtx.used_mb,
-                "free_mb":  rtx.free_mb,
-                "util":     round(rtx.utilisation, 3),
-            },
-            "arc": {
-                "total_mb": arc.total_mb,
-                "used_mb":  arc.used_mb,
-                "free_mb":  arc.free_mb,
-                "util":     round(arc.utilisation, 3),
-            },
+            "rtx": rtx.public_metrics(),
+            "arc": arc.public_metrics(),
+            "layer_counts_kind": "simulation_only",
+            "physical_transfer_implemented": False,
             "layers_on_rtx":       len(self._rtx_layers),
             "layers_on_arc":       len(self._arc_layers),
             "sovereignty_locked":  self._sovereignty_locked,

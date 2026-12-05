@@ -292,15 +292,15 @@ Loci Memory Engine   ←── Arc Runtime  ←── Chat UI  │
   Google Drive           Tiered Memory
 ```
 
-[LOCI-MEMORY-ENGINE](https://github.com/arko-sanyal-loci/LOCI-MEMORY-ENGINE) ·
-[LOCI-Coordinate-BUS](https://github.com/arko-sanyal-loci/LOCI-Coordinate-BUS) ·
-[LOCI-Card](https://github.com/arko-sanyal-loci/LOCI-Card)
+[LOCI Memory Engine](https://github.com/arko-sanyal-loci/Loci-MemoryEngine) (engine and coordination bus) ·
+[LOCI / CARD papers](https://github.com/arko-sanyal-loci/Loci-CARD-Papers) ·
+[Workstation guide](docs/WORKSTATION_USER_GUIDE.md)
 
 ---
 
 ## License
 
-MIT © [Billo Tech](https://billo.tech) · Built by [Arko Sanyal](https://github.com/arko-sanyal-loci)
+[MIT](LICENSE) © 2026 Arko Sanyal (Billo Tech)
 
 ## Offline command-center ledger
 
