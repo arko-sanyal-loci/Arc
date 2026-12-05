@@ -10,7 +10,7 @@ This directory is a source-ready static page, **not an observed live deployment*
   whose TDCommons publication is unverified. Existing titles, authors, dates and
   discrepancies are retained. Defensive publication is not independent validation.
 - 77 tracked module/header/SQL files across `loci_engine`, `rag`, `coordination_bus`
-  and `loci_proxy`, plus ten research areas and four integration components.
+  and `loci_proxy`, plus ten research areas and five integration components.
 - Engine snapshot: `0a6ef506f715811a2ce69a6e578287a142d364b7`, tree
   `1609816b19811d9bc1de191f0da3e2c230ad0ae0` (engine PR33, not merged).
 - Arc memento: “Evil Eye, Zero Eye, Not See I.” — Arc, 5 December 2026,
@@ -71,13 +71,13 @@ description documents its intent; it does not certify live behavior.
 ## Review validation — 5 December 2026
 
 The generated data exactly matches 77 tracked module/header/SQL files in the
-reviewed engine tree. All 100 record IDs are unique; links use HTTPS GitHub or
+reviewed engine tree. All 101 record IDs are unique; links use HTTPS GitHub or
 TDCommons hosts, and private host paths, account emails and device IDs are absent.
 Regeneration reproduced `catalogue.json` byte for byte. Node syntax check and
 `git diff --check` passed.
 
 Headless Chromium checked the actual static page at desktop 1440×1000 and mobile
-390×844 under the recommended CSP: all 100 records, full official titles, exact
+390×844 under the recommended CSP: all 101 records, full official titles, exact
 memento, search/type filters/reset/empty state, no horizontal overflow, no external
 requests and no observed CSP errors. Additional checks verified the memento with
 JavaScript disabled, retained content on a failed data load, and literal rendering
@@ -89,3 +89,9 @@ the corrected harness uses function predicates. The policy was not weakened and
 the initial failure log remains in the private checkpoint. Screenshots and the
 full harness are preserved as local review artifacts. `validation.json` contains
 the sanitized outcome summary.
+
+The component register now includes Arc PR37’s optional OptiX A/V stage, reviewed
+at head 376dc855274ffb0f3569f0fb653ef3d919f6381d. Its prototype status and measured
+render limit are explicit. This refresh adds one component to the previous
+100-record snapshot; it does not change the engine/paper source inventory or
+publish the site.

@@ -12,7 +12,7 @@
     "verified_tdcommons_publications": 8,
     "module_and_schema_files": 77,
     "research_areas": 10,
-    "components": 4,
+    "components": 5,
     "engine_tree": "1609816b19811d9bc1de191f0da3e2c230ad0ae0",
     "engine_commit": "0a6ef506f715811a2ce69a6e578287a142d364b7",
     "scope": "Nine supplied papers; tracked Python/header/SQL sources in four engine packages; tracked research areas; selected integration components. Not every historical branch, repository or private asset."
@@ -1031,6 +1031,14 @@
       "summary": "Vectorized maps, adaptive regions and local rendering demonstration; heterogeneous execution remains under qualification.",
       "url": "https://github.com/arko-sanyal-loci/BilloTech-ShaderEngine/pull/4",
       "status": "Private source · review"
+    },
+    {
+      "id": "component-optix-av",
+      "kind": "component",
+      "title": "OptiX audiovisual stage",
+      "summary": "Optional post-render PNG/PCM stream adapter with current scope checks. Measured synthetic clip rendered at about 4.41 frames/s; real-time capture and audio effects remain disabled.",
+      "url": "https://github.com/arko-sanyal-loci/Arc/pull/37",
+      "status": "Prototype review · disabled by default"
     },
     {
       "id": "component-tools",

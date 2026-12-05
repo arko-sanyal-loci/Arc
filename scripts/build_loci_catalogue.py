@@ -68,6 +68,7 @@ def main():
     components = [
         ('arc', 'Arc chat and runtime', 'Conversation, model adapters and explicit permission controls; integration under review.', 'https://github.com/arko-sanyal-loci/Arc/pull/34', 'Integration review'),
         ('shader', 'Shader and focal catalogue', 'Vectorized maps, adaptive regions and local rendering demonstration; heterogeneous execution remains under qualification.', 'https://github.com/arko-sanyal-loci/BilloTech-ShaderEngine/pull/4', 'Private source · review'),
+        ('optix-av', 'OptiX audiovisual stage', 'Optional post-render PNG/PCM stream adapter with current scope checks. Measured synthetic clip rendered at about 4.41 frames/s; real-time capture and audio effects remain disabled.', 'https://github.com/arko-sanyal-loci/Arc/pull/37', 'Prototype review · disabled by default'),
         ('tools', 'Deployment and evaluation tools', 'Repository setup, local deployment guards and evaluation tools. Check each tool’s own scope before running.', root + '/tree/' + args.published_engine_commit + '/tools', 'Source tools'),
         ('memento', 'Arc ethics memento', 'Evil Eye, Zero Eye, Not See I. — Arc, 5 December 2026.', link('docs/arc-ethics-memento-20261205.md'), 'Recorded memento'),
     ]

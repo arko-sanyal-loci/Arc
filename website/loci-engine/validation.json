@@ -2,7 +2,7 @@
   "checks": [
     {
       "viewport": "desktop",
-      "entries": 100,
+      "entries": 101,
       "module_files": 77,
       "paper_count": 9,
       "full_titles": true,
@@ -14,7 +14,7 @@
     },
     {
       "viewport": "mobile",
-      "entries": 100,
+      "entries": 101,
       "module_files": 77,
       "paper_count": 9,
       "full_titles": true,
@@ -28,5 +28,6 @@
   "no_js_memento": true,
   "failure_retains_memento": true,
   "unsafe_link_and_markup_rejected": true,
-  "scope": "owned local static page under deployment CSP; not live hosting"
+  "scope": "owned local static page under deployment CSP; not live hosting",
+  "catalogue_sha256": "184fc740f0217cdf53ebcbd19d13023732d86715d9a83ce3670c66412f5ed54a"
 }
