@@ -1,5 +1,36 @@
 # Arc source assembly and existing-store reads — 5 December 2026
 
+## Current Engine-main dependency refresh
+
+Following Engine PR42, `requirements-scoped-notes.txt` pins canonical main commit
+`49e5e38d598ad13215ac226b9ffadcf88d8184d6`, exact tree
+`125c0de3e648d981fcc1ac4b773c96765f3d548f`. The dependency is immutable rather
+than floating with `main`. The scoped staging environment remains synthetic;
+no installed runtime, database, identity grant or service is upgraded here.
+
+The catalogue was rebuilt from that verified tree without importing modules.
+It now contains119 records:85 source/schema files,20 research areas,9 papers
+and5 integration components. All108 prior entry IDs and the exact nine paper
+records are retained. Eleven new records expose social context, stream extraction,
+stream relevance, extractive output and their research/quality receipts. Research
+presence is not quality admission: failed Nomic compression results remain linked.
+
+Validation with explicit current-engine source selection:115 synthetic OIDC/scoped
+cases,142 runtime unit cases,3 private-media route cases and7 Node permission-card
+checks passed. Existing pytest-asyncio fixture-scope deprecation is retained.
+Headless Chromium checked desktop1440x1000/mobile390x844 under deployment CSP:
+119 cards,85 modules,9 papers, full titles, filtering/reset/empty state, memento,
+no horizontal overflow, no external requests or CSP errors. No-JS/fetch-failure
+memento and unsafe markup/link rejection pass. These checks never acquire devices,
+read private histories or publish a live site.
+
+Catalogue SHA-256: `8f5f256c384aae1f9e67916bbbaeb8db28976842829442d5c8cf6a4c0bffe0f9`.
+
+## Historical assembly evidence
+
+The remaining sections describe the earlier staged pins and their original
+receipts; the immutable current dependency above supersedes their pin values.
+
 This review assembles Arc PR36 catalogue source (24ace282/treeb9a2e97f) and PR37
 OptiX source (376dc855/tree153d9da9), both originally based on scoped notes/START/
 permission-card PR34. The earlier combined-tree compatibility check is preserved.

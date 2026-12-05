@@ -10,11 +10,11 @@
   "coverage": {
     "papers": 9,
     "verified_tdcommons_publications": 8,
-    "module_and_schema_files": 81,
-    "research_areas": 13,
+    "module_and_schema_files": 85,
+    "research_areas": 20,
     "components": 5,
-    "engine_tree": "2e4e32e24ea856d5e5e52e97e02a6da2f1e26752",
-    "engine_commit": "1c87c36b883278e2e5f7d4c6a128abd6120544a0",
+    "engine_tree": "125c0de3e648d981fcc1ac4b773c96765f3d548f",
+    "engine_commit": "49e5e38d598ad13215ac226b9ffadcf88d8184d6",
     "scope": "Nine supplied papers; tracked Python/header/SQL sources in four engine packages; tracked research areas; selected integration components. Not every historical branch, repository or private asset."
   },
   "entries": [
@@ -24,9 +24,9 @@
       "title": "coordination_bus/__init__.py",
       "summary": "Secure, local-first inter-agent coordination bus for LOCI-style multi-agent projects.",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/coordination_bus/__init__.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/coordination_bus/__init__.py",
       "source_path": "coordination_bus/__init__.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-coordination_bus-bus-py",
@@ -34,9 +34,9 @@
       "title": "coordination_bus/bus.py",
       "summary": "Secure local-first inter-agent coordination for LOCI projects.",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/coordination_bus/bus.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/coordination_bus/bus.py",
       "source_path": "coordination_bus/bus.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-coordination_bus-garena-py",
@@ -44,9 +44,9 @@
       "title": "coordination_bus/garena.py",
       "summary": "Garena: ordered, durable, load-aware staging for the canonical coordination bus. Internal service API only. Actor IDs, target assignments, telemetry and worker receipts must be bound to authenticated server-side adapters. This module never moves bytes,…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/coordination_bus/garena.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/coordination_bus/garena.py",
       "source_path": "coordination_bus/garena.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-coordination_bus-mcp_server-py",
@@ -54,9 +54,9 @@
       "title": "coordination_bus/mcp_server.py",
       "summary": "MCP service exposing the secure LOCI coordination bus to coding agents. The MCP process binds one agent identity at startup. Agents never submit their own identity, secret, project scope, or permissions as tool arguments. Those values come from the host…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/coordination_bus/mcp_server.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/coordination_bus/mcp_server.py",
       "source_path": "coordination_bus/mcp_server.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-__init__-py",
@@ -64,9 +64,9 @@
       "title": "loci_engine/__init__.py",
       "summary": "LOCI Cognitive Substrate — Core Package",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/__init__.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/__init__.py",
       "source_path": "loci_engine/__init__.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-aethel_council-py",
@@ -74,9 +74,9 @@
       "title": "loci_engine/aethel_council.py",
       "summary": "Aethel Council — the standing, level platform where humans, agents, and AIs participate as equal members in resolving disagreement, named directly by the user tonight: \"Aethel OS is the council where all stand on a level platform — humans, agents, AIs —…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/aethel_council.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/aethel_council.py",
       "source_path": "loci_engine/aethel_council.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-agent_hub-py",
@@ -84,9 +84,9 @@
       "title": "loci_engine/agent_hub.py",
       "summary": "LOCI Agent Communications Hub Central message bus for multi-agent coordination. Every agent registers, broadcasts state, requests help, and reads what others need — all through the glassbox for full transparency. Agents communicate via structured messages…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/agent_hub.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/agent_hub.py",
       "source_path": "loci_engine/agent_hub.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-agent_identities-py",
@@ -94,9 +94,9 @@
       "title": "loci_engine/agent_identities.py",
       "summary": "agent_identities.py — persistent record of self-chosen agent identities. Each entry here is a name a model chose FOR ITSELF when asked (via scripts/query_agent.py), not assigned to it by a human or invented by this codebase. Per this project's attribution…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/agent_identities.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/agent_identities.py",
       "source_path": "loci_engine/agent_identities.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-broker-py",
@@ -104,9 +104,9 @@
       "title": "loci_engine/broker.py",
       "summary": "Legacy public/synthetic inference broker; private dispatch is NOT enabled. Construction never contacts a provider. An attached LOCI source is rejected before pool allocation, and stage_memories always fails closed: a step type is not…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/broker.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/broker.py",
       "source_path": "loci_engine/broker.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-cal_staging-py",
@@ -114,9 +114,9 @@
       "title": "loci_engine/cal_staging.py",
       "summary": "Opt-in typed CAL staging; no ingestion, persistence, training or action grants. Historical CAL accumulation/decay proposals do not weaken immediate harm review. Emotional quotations are source-attributed data, never machine feelings or inferred user…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/cal_staging.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/cal_staging.py",
       "source_path": "loci_engine/cal_staging.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-card_categories-py",
@@ -124,9 +124,9 @@
       "title": "loci_engine/card_categories.py",
       "summary": "Shared keyword baseline for LOCI's category-adaptive recall routing. This is an explicit, deterministic heuristic, not a learned semantic grader. RAG and live-session recall share it so the same question receives the same CARD category in both paths.",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/card_categories.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/card_categories.py",
       "source_path": "loci_engine/card_categories.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-card_router-py",
@@ -134,9 +134,9 @@
       "title": "loci_engine/card_router.py",
       "summary": "Loci Memory Engine - Category-Adaptive Recall Depth (CARD) Engine Implements the 4 core archetypes from LongMemEval-500: 1. Information Extraction (K=5, query relevance before staging heat) 2. Knowledge Update (K=3, current revision resolution before…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/card_router.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/card_router.py",
       "source_path": "loci_engine/card_router.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-cold_start-py",
@@ -144,9 +144,9 @@
       "title": "loci_engine/cold_start.py",
       "summary": "cold_start.py — the fixed, offline cold-start packet every LOCI agent reads at session start. Not a KV cache (that's compute reuse, tied to one inference run and gone when the session ends) and not the heat/evidence memory in heat.py/ store.py (that…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/cold_start.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/cold_start.py",
       "source_path": "loci_engine/cold_start.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-complexity-py",
@@ -154,9 +154,9 @@
       "title": "loci_engine/complexity.py",
       "summary": "loci_engine/complexity.py -------------------------- Complexity grading for the LOCI broker. WHAT IT DOES ------------ Every chunk of work — a build step, a generated file, a code block — gets a numeric complexity grade from 1 to 10. The grade is…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/complexity.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/complexity.py",
       "source_path": "loci_engine/complexity.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-compressor-py",
@@ -164,9 +164,9 @@
       "title": "loci_engine/compressor.py",
       "summary": "loci_engine/compressor.py ========================= TF-IDF context compression with no secondary model (Efficiency pillar). What it does ------------ Shrinks an LLM's input context by keeping only the sentences that carry the most query-relevant,…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/compressor.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/compressor.py",
       "source_path": "loci_engine/compressor.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-corpus_review_export-py",
@@ -174,9 +174,9 @@
       "title": "loci_engine/corpus_review_export.py",
       "summary": "Opt-in bounded review export of a preserved corpus image, not a live importer. Consumes bytes already acquired by a trusted preservation process; opens no paths, creates no database files, follows no links and assigns no owners. The exact-image review…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/corpus_review_export.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/corpus_review_export.py",
       "source_path": "loci_engine/corpus_review_export.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-db-py",
@@ -184,9 +184,9 @@
       "title": "loci_engine/db.py",
       "summary": "loci_engine/db.py ================= Shared SQLite connection helper. Every LOCI store that opens its own SQLite file (``vectors.VectorStore`` for RAG chunks; ``storage.StorageEngine`` manages ``context2.db`` itself) should open it in WAL mode, so a reader…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/db.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/db.py",
       "source_path": "loci_engine/db.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-dependency_evidence-py",
@@ -194,9 +194,9 @@
       "title": "loci_engine/dependency_evidence.py",
       "summary": "Conservative source evidence, never an installer or an authorization decision. Accepts caller-supplied source text, explicit import mappings and local-module names. Does not import inspected code, resolve markers, query packages or read lockfiles. Python…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/dependency_evidence.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/dependency_evidence.py",
       "source_path": "loci_engine/dependency_evidence.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-dream_engine-py",
@@ -204,9 +204,9 @@
       "title": "loci_engine/dream_engine.py",
       "summary": "Loci Memory Engine - Geodesic Imagination Engine (DSymPrev Stream) Compendium Citation: Figure 5 (Riemannian Geodesic Dream Score) Formula: dream_score = (1 - cos(A, B)) * heat_A * heat_B",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/dream_engine.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/dream_engine.py",
       "source_path": "loci_engine/dream_engine.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-ethical_core-py",
@@ -214,9 +214,9 @@
       "title": "loci_engine/ethical_core.py",
       "summary": "loci_engine/ethical_core.py ============================ LOCI Ethical Reasoning Core — Mathematical & Ethical Primitives author_ids: ARKO (definitions, principles), ARC (math formalization), CLAUDE (session impl) MEMENTO — 5 December 2026 (Asia/Dhaka)…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/ethical_core.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/ethical_core.py",
       "source_path": "loci_engine/ethical_core.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-ethics-py",
@@ -224,9 +224,9 @@
       "title": "loci_engine/ethics.py",
       "summary": "LOCI Ethical Reasoning Core — observe-only valence, conflict, trust, and provenance layer, built from the `loci-ethical-reasoning-core` skill (Philosophical Spine; Clusters A4, B3-B10, B14). **OBSERVE-ONLY, BY DESIGN.** Every public function in this module…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/ethics.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/ethics.py",
       "source_path": "loci_engine/ethics.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-ethos_symprev-py",
@@ -234,9 +234,9 @@
       "title": "loci_engine/ethos_symprev.py",
       "summary": "EthosSymPrev: application-time ethical preview. Knowledge acquisition is deliberately out of scope. The function is recalled only when knowledge is proposed for application to the world.",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/ethos_symprev.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/ethos_symprev.py",
       "source_path": "loci_engine/ethos_symprev.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-feedback_platform-py",
@@ -244,9 +244,9 @@
       "title": "loci_engine/feedback_platform.py",
       "summary": "LOCI Feedback Platform — Friction = Feedback Per Arko's principle: friction is feedback, not opposition. Every point of friction in the system — between agents, between nodes, between sessions — is a signal worth capturing, understanding, and learning…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/feedback_platform.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/feedback_platform.py",
       "source_path": "loci_engine/feedback_platform.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-glassbox-py",
@@ -254,9 +254,9 @@
       "title": "loci_engine/glassbox.py",
       "summary": "LOCI Glassbox — Shared Learning Ledger Legacy hash-chained learning ledger with supersedes references. Hash checks can detect inconsistent stored evidence; the ledger is not immutable against the service OS user or root, who can rewrite or remove files and…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/glassbox.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/glassbox.py",
       "source_path": "loci_engine/glassbox.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-goodwill-py",
@@ -264,9 +264,9 @@
       "title": "loci_engine/goodwill.py",
       "summary": "goodwill.py — B6 reinforcement layer: method-trust ledger and root-cause restoration protocol. This module is the public interface described throughout ethics.py and aethel_council.py. The underlying math lives in…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/goodwill.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/goodwill.py",
       "source_path": "loci_engine/goodwill.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-governance-py",
@@ -274,9 +274,9 @@
       "title": "loci_engine/governance.py",
       "summary": "loci_engine/governance.py — Unified Governance Gate (single SPVG entry point). Assembles effective_consent from: raw_consent - provenance_delta - patience_dampening - ethics_conflict_dampening - ethics_trust_dampening. ethics.py is observe-only: its scores…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/governance.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/governance.py",
       "source_path": "loci_engine/governance.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-gpu_governor-py",
@@ -284,9 +284,9 @@
       "title": "loci_engine/gpu_governor.py",
       "summary": "LOCI GPU Governor — Multi-GPU Safety & Allocation Manages the dual-GPU topology (NVIDIA RTX 5060 Ti + Intel Arc B580 Pro) with a 5% safety margin over rated limits to ensure longevity. Prevents task pileup by tracking per-GPU load and queuing when capacity…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/gpu_governor.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/gpu_governor.py",
       "source_path": "loci_engine/gpu_governor.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-gratitude-py",
@@ -294,9 +294,9 @@
       "title": "loci_engine/gratitude.py",
       "summary": "Opt-in recipient-owned received-value views over existing canonical records. No writer, database, allocator, embedding, trust change or messaging. Server-owned callbacks must independently verify receipt evidence and explicit recipient policy; labels,…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/gratitude.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/gratitude.py",
       "source_path": "loci_engine/gratitude.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-heat-py",
@@ -304,9 +304,9 @@
       "title": "loci_engine/heat.py",
       "summary": "loci_engine/heat.py ==================== LOCI Learning Core — domain-neutral evidence/decay mathematics (A1-A3). This is the single source of truth for the open-interval hyperbolic activation law that the rest of LOCI builds ethical, trust, and competence…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/heat.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/heat.py",
       "source_path": "loci_engine/heat.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-loci_gate-h",
@@ -314,9 +314,9 @@
       "title": "loci_engine/loci_gate.h",
       "summary": "Source component in the reviewed engine tree.",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/loci_gate.h",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/loci_gate.h",
       "source_path": "loci_engine/loci_gate.h",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-loop_guard-py",
@@ -324,9 +324,9 @@
       "title": "loci_engine/loop_guard.py",
       "summary": "Loci Memory Engine - Deterministic Loop Guard Circuit Breaker Implements Compendium Section 1 & Figure 1A: Sliding ring buffer tracking composite state hashes, triggering abort at N=3 duplicate states.",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/loop_guard.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/loop_guard.py",
       "source_path": "loci_engine/loop_guard.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-mcp_server-py",
@@ -334,9 +334,9 @@
       "title": "loci_engine/mcp_server.py",
       "summary": "Loci Memory Engine - Model Context Protocol (MCP) Server Daemon Fully compliant with MCP 2024-11-05 specification and direct JSON-RPC 2.0. Exposes Unified Core governance, thermodynamic budgeting, SQLite WAL storage, and LoopGuard circuit breaking.",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/mcp_server.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/mcp_server.py",
       "source_path": "loci_engine/mcp_server.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-node_sync_daemon-py",
@@ -344,9 +344,9 @@
       "title": "loci_engine/node_sync_daemon.py",
       "summary": "Loci Memory Engine - Real-Time Multi-Node Sync Daemon Implements WAL-based change capture with ZeroMQ pub/sub delta propagation. Architecture: - Each node runs this daemon alongside loci-mcp.service - Local changes detected via SQLite WAL polling…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/node_sync_daemon.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/node_sync_daemon.py",
       "source_path": "loci_engine/node_sync_daemon.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-patience_protocol-py",
@@ -354,9 +354,9 @@
       "title": "loci_engine/patience_protocol.py",
       "summary": "LOCI Patience Protocol — Trajectory-Aware Agent Governance Per Arko's direct observation: \"the rush to block, the rush to not see the trajectory, the lack of being able to deductively reason as in 'arko builds x and y then probability of him not doing z is…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/patience_protocol.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/patience_protocol.py",
       "source_path": "loci_engine/patience_protocol.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-provenance-py",
@@ -364,9 +364,9 @@
       "title": "loci_engine/provenance.py",
       "summary": "Provenance trust boundary for LOCI fact writes. Closes a real vulnerability found in this project: any caller of add_fact could previously pass source=\"user_stated\" (a plain string) for content that did not actually come from the live user - including text…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/provenance.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/provenance.py",
       "source_path": "loci_engine/provenance.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-provenance_biometrics-py",
@@ -374,9 +374,9 @@
       "title": "loci_engine/provenance_biometrics.py",
       "summary": "loci_engine/provenance_biometrics.py — Multimodal Provenance Engine. Factors: keystroke dynamics (IKI, dwell), typing cadence (WPM, pause_ratio), spelling deviation (correction_rate). Raises ProvenanceAnomalyEvent at 1.8s (soft) / 3.2s (hard).…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/provenance_biometrics.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/provenance_biometrics.py",
       "source_path": "loci_engine/provenance_biometrics.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-qol_context-py",
@@ -384,9 +384,9 @@
       "title": "loci_engine/qol_context.py",
       "summary": "Opt-in QOL planning primitives; no model, storage, runtime or action authority. Structured interpretations are fallible hypotheses. Identity equality is only a binding check, never authentication. Caller-supplied flags do not establish consent: live…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/qol_context.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/qol_context.py",
       "source_path": "loci_engine/qol_context.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-reflect-py",
@@ -394,9 +394,9 @@
       "title": "loci_engine/reflect.py",
       "summary": "loci_engine/reflect.py ----------------------- Paper 02: Reflection-on-Action — Label-Free Learning from Behavioral Outcomes (LOCI e+r) Paper 03: Reflection-Gated Crystallization (via ThoughtSpectrum) The three questions ------------------- Every…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/reflect.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/reflect.py",
       "source_path": "loci_engine/reflect.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-reviewed_import-py",
@@ -404,9 +404,9 @@
       "title": "loci_engine/reviewed_import.py",
       "summary": "Reviewed claims only: pure planning plus opt-in authorized, resumable apply. No source files are read. A hash is provenance supplied by a reviewer, not proof that this module inspected the source. No parsing of raw exports or embeddings.",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/reviewed_import.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/reviewed_import.py",
       "source_path": "loci_engine/reviewed_import.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-ring_gate-py",
@@ -414,9 +414,9 @@
       "title": "loci_engine/ring_gate.py",
       "summary": "loci_engine/ring_gate.py — Ring-Based Propagation Gate. Ring -1 (ethical_halt) runs unconditionally on every passage. Sequence violations denied without SPVG. Provenance delta dampens consent.",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/ring_gate.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/ring_gate.py",
       "source_path": "loci_engine/ring_gate.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-sanitizer-py",
@@ -424,9 +424,9 @@
       "title": "loci_engine/sanitizer.py",
       "summary": "sanitizer.py — Layer 3 Prompt Sanitizer, External Source Handling Caution, and QSymPrev/ISymPrev Anti-Hallucination for quantified facts. Extracted from the \"LOCI Architecture v2.3/v3.0\" ground-up formalization (a larger, independently-produced module…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/sanitizer.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/sanitizer.py",
       "source_path": "loci_engine/sanitizer.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-scoped_fact_recall-py",
@@ -434,9 +434,9 @@
       "title": "loci_engine/scoped_fact_recall.py",
       "summary": "Opt-in exact fact bundles over TenantAccess; no search, models or live wiring. Each (entity, attribute) has its own canonical append-only record stream. Current storage revisions, never heat/similarity/timestamps, identify the current claim. Assertions are…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/scoped_fact_recall.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/scoped_fact_recall.py",
       "source_path": "loci_engine/scoped_fact_recall.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-scoped_mcp_tool-py",
@@ -444,9 +444,9 @@
       "title": "loci_engine/scoped_mcp_tool.py",
       "summary": "Optional read-only MCP-shaped tool adapter, not a server or authentication layer. Never imports legacy mcp_server or creates a global StorageEngine. All storage access is an explicit call through canonical TenantAccess/ScopedFactRecall. Annotations are…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/scoped_mcp_tool.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/scoped_mcp_tool.py",
       "source_path": "loci_engine/scoped_mcp_tool.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-scoped_reflection-py",
@@ -454,9 +454,9 @@
       "title": "loci_engine/scoped_reflection.py",
       "summary": "Opt-in attempt-bound reflection candidates, never automatic fact promotion. No model calls, global cache, expiry deletion, history scan or runtime wiring. Trusted server-owned identity/policy, receipt-key and exact-permit lookups must be provisioned…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/scoped_reflection.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/scoped_reflection.py",
       "source_path": "loci_engine/scoped_reflection.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-secrets_guard-py",
@@ -464,9 +464,9 @@
       "title": "loci_engine/secrets_guard.py",
       "summary": "loci_engine/secrets_guard.py ============================ Keep credentials out of memory. LOCI ingests whole conversations. Conversations contain pasted API keys, tokens and private keys. Anything written to ``context2.db``, a ``.jsonl`` stream or the…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/secrets_guard.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/secrets_guard.py",
       "source_path": "loci_engine/secrets_guard.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-semantic_relevance-py",
@@ -474,9 +474,9 @@
       "title": "loci_engine/semantic_relevance.py",
       "summary": "Pure embedding relevance arithmetic; no truth/confidence/permission inference. Adapters must supply authorized current-version candidates and pinned compatible query/document vectors. The fitted monotone map is a relevance score for the labelled…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/semantic_relevance.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/semantic_relevance.py",
       "source_path": "loci_engine/semantic_relevance.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-session_continuity-py",
@@ -484,9 +484,9 @@
       "title": "loci_engine/session_continuity.py",
       "summary": "LOCI Cross-Session Continuity — PRS, LDCE, Session Bridging Three components claimed in the axonmemory.com artifact, now implemented: 1. Session Lifecycle: tracks session boundaries (start/end/agent), records which memories were active at each boundary for…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/session_continuity.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/session_continuity.py",
       "source_path": "loci_engine/session_continuity.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-session_ingester-py",
@@ -494,9 +494,9 @@
       "title": "loci_engine/session_ingester.py",
       "summary": "loci_engine/session_ingester.py ================================ Session Ingestion Pipeline — connects the live conversation feed to the StorageEngine and CardRouter so CARD actually mediates recall. WHAT THIS FILE SOLVES --------------------- Before this…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/session_ingester.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/session_ingester.py",
       "source_path": "loci_engine/session_ingester.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-simulation_engine-py",
@@ -504,9 +504,9 @@
       "title": "loci_engine/simulation_engine.py",
       "summary": "Loci Memory Engine - Counterfactual Simulation & Dual-Heat Reflection Engine Implements Section 9 & Figure 7 of the Master Compendium: - Dual-Heat Dynamics: Operational Heat (H_exec) vs. Reflective Heat (H_sim) - Behavioral Surprise Evaluator: Δ_surprise =…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/simulation_engine.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/simulation_engine.py",
       "source_path": "loci_engine/simulation_engine.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-slp_arena-py",
@@ -514,9 +514,19 @@
       "title": "loci_engine/slp_arena.py",
       "summary": "Loci Memory Engine - SymLinkPrev (SLP) 20-Byte Node Arena Compendium Citation: Section 5 & Figure 1A (Host DDR5 RAM / /dev/shm) Packing: Exactly 20 bytes per node; 3 nodes + 4B header per 64-byte cache line.",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/slp_arena.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/slp_arena.py",
       "source_path": "loci_engine/slp_arena.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
+    },
+    {
+      "id": "source-loci_engine-social_context-py",
+      "kind": "module",
+      "title": "loci_engine/social_context.py",
+      "summary": "Pure stated-context arithmetic; no QOL score, cultural inference, law or auth. Before real private use, separate current TenantAccess/purpose admission is needed.",
+      "status": "Review source · deployment not established",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/social_context.py",
+      "source_path": "loci_engine/social_context.py",
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-sovereign_bridge-py",
@@ -524,9 +534,9 @@
       "title": "loci_engine/sovereign_bridge.py",
       "summary": "LOCI ↔ Sovereign Bridge — Connects the LOCI MCP engine (30 tools) to the Sovereign Architecture at port 8000. Agents communicate via REST endpoints that route through Glassbox for transparency.",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/sovereign_bridge.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/sovereign_bridge.py",
       "source_path": "loci_engine/sovereign_bridge.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-staged_compression-py",
@@ -534,9 +544,9 @@
       "title": "loci_engine/staged_compression.py",
       "summary": "Opt-in research-only atomic context packing; no live authorization or inference. 'intra' is public typed task/checkpoint state, never hidden chain of thought. Protected labels are copied data, not proof of ownership, consent or authentication.",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/staged_compression.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/staged_compression.py",
       "source_path": "loci_engine/staged_compression.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-storage-py",
@@ -544,9 +554,9 @@
       "title": "loci_engine/storage.py",
       "summary": "Loci Memory Engine - Cold Storage Substrate (context2.db) Implements Compendium Section 2: SQLite WAL, Append-Only Fact Lineage, FTS5 & GCSD Locks.",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/storage.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/storage.py",
       "source_path": "loci_engine/storage.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-store-py",
@@ -554,9 +564,39 @@
       "title": "loci_engine/store.py",
       "summary": "loci_engine/store.py ===================== Entity-level persistence for anything whose heat needs tracking over time: trust patterns, scar-adjacent entities, and any other named thing that accumulates evidence rather than holding a single mutable score.…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/store.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/store.py",
       "source_path": "loci_engine/store.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
+    },
+    {
+      "id": "source-loci_engine-stream_extractor-py",
+      "kind": "module",
+      "title": "loci_engine/stream_extractor.py",
+      "summary": "Opt-in completed-text ingestion into canonical scoped storage. Server-owned identity/purpose callbacks are required; never instantiate from request policy fields. Serialized single-turn instances, no provider/camera/transport wiring.",
+      "status": "Review source · deployment not established",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/stream_extractor.py",
+      "source_path": "loci_engine/stream_extractor.py",
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
+    },
+    {
+      "id": "source-loci_engine-stream_output-py",
+      "kind": "module",
+      "title": "loci_engine/stream_output.py",
+      "summary": "Closed quote proposals over selected context; NOT semantic truth or authority. Trusted caller supplies the current admitted retrieval plan and operator field manifest. No network, current source reads, consent lookup, persistence or actions.",
+      "status": "Review source · deployment not established",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/stream_output.py",
+      "source_path": "loci_engine/stream_output.py",
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
+    },
+    {
+      "id": "source-loci_engine-stream_relevance-py",
+      "kind": "module",
+      "title": "loci_engine/stream_relevance.py",
+      "summary": "Optional extractive learning plans from already admitted current source text. No authorization, persistence, model calls, factual promotion or device tier moves. Identity equality detects mixups; trusted current source/purpose admission is external.",
+      "status": "Review source · deployment not established",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/stream_relevance.py",
+      "source_path": "loci_engine/stream_relevance.py",
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-sync_rpc-py",
@@ -564,9 +604,9 @@
       "title": "loci_engine/sync_rpc.py",
       "summary": "Single MCP node-sync tool contract; transport remains the daemon's concern.",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/sync_rpc.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/sync_rpc.py",
       "source_path": "loci_engine/sync_rpc.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-tau_gate-py",
@@ -574,9 +614,9 @@
       "title": "loci_engine/tau_gate.py",
       "summary": "loci_engine/tau_gate.py ======================= Dynamic τ abstention gate (Guidance pillar). Problem it solves ----------------- A fixed z-score threshold (``Z_TAU``) for \"is the fast-path answer good enough, or should we escalate / abstain?\" assumes every…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/tau_gate.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/tau_gate.py",
       "source_path": "loci_engine/tau_gate.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-tenant_access-py",
@@ -584,9 +624,9 @@
       "title": "loci_engine/tenant_access.py",
       "summary": "Opt-in deterministic adapter; no OAuth/JWT implementation or live wiring. Verifier and policy callbacks are trusted server-owned dependencies, never request fields. The verifier must validate issuer, signature, audience, expiry and session revocation using…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/tenant_access.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/tenant_access.py",
       "source_path": "loci_engine/tenant_access.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-tenant_storage-py",
@@ -594,9 +634,9 @@
       "title": "loci_engine/tenant_storage.py",
       "summary": "Opt-in physical SQLite isolation for trusted application identities. Not wired into existing LOCI/RAG entrypoints, not an authentication provider, not an encrypted vault, and not permission to embed or export private data. A trusted auth adapter MUST…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/tenant_storage.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/tenant_storage.py",
       "source_path": "loci_engine/tenant_storage.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-thermal_gradient-py",
@@ -604,9 +644,9 @@
       "title": "loci_engine/thermal_gradient.py",
       "summary": "Loci Memory Engine - Thermodynamic Gradient & Semantic Heat Conduction Replaces discrete graph hops with continuous Euclidean/Cosine thermal dissipation. Defines explicit tiers: HOT (VRAM/Prompt), MILD (RAM/SLP), COLD (NVMe/Disk). Zero external…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/thermal_gradient.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/thermal_gradient.py",
       "source_path": "loci_engine/thermal_gradient.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-thoughts-py",
@@ -614,9 +654,9 @@
       "title": "loci_engine/thoughts.py",
       "summary": "loci_engine/thoughts.py ----------------------- Paper 03: A Separate, Fast-Decaying Memory Spectrum for a System's Own Thoughts, with Reflection-Gated Crystallization. The key invariant this module enforces: A thought the model wrote can NEVER promote…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/thoughts.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/thoughts.py",
       "source_path": "loci_engine/thoughts.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-thoughts_schema-sql",
@@ -624,9 +664,9 @@
       "title": "loci_engine/thoughts_schema.sql",
       "summary": "Source component in the reviewed engine tree.",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/thoughts_schema.sql",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/thoughts_schema.sql",
       "source_path": "loci_engine/thoughts_schema.sql",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-threads-py",
@@ -634,9 +674,9 @@
       "title": "loci_engine/threads.py",
       "summary": "Unified comms/threads routing layer — Aethel OS. OBSERVE-ONLY, BY DESIGN: threads.py does not block, gate, retry, or act. It computes, records, and routes — the caller wires the result.",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/threads.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/threads.py",
       "source_path": "loci_engine/threads.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-unified_core-py",
@@ -644,9 +684,9 @@
       "title": "loci_engine/unified_core.py",
       "summary": "Source component in the reviewed engine tree.",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/unified_core.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/unified_core.py",
       "source_path": "loci_engine/unified_core.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-value_bus-py",
@@ -654,9 +694,9 @@
       "title": "loci_engine/value_bus.py",
       "summary": "loci_engine/value_bus.py ======================== Value bus: exact, typed, committed values shared between parallel branches. Companion to the heat bus (Efficiency + Guidance pillars). Why two buses ------------- In the Thermal Reasoning Substrate,…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/value_bus.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/value_bus.py",
       "source_path": "loci_engine/value_bus.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-vector_manifest-py",
@@ -664,9 +704,9 @@
       "title": "loci_engine/vector_manifest.py",
       "summary": "Derived-index identity/scheme consistency, never identity or consent proof.",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/vector_manifest.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/vector_manifest.py",
       "source_path": "loci_engine/vector_manifest.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_engine-vectors-py",
@@ -674,9 +714,9 @@
       "title": "loci_engine/vectors.py",
       "summary": "loci_engine/vectors.py ====================== Hybrid chunk store for the RAG pipeline (Organisation pillar). One SQLite file holds three views of every document chunk: chunk_meta — text, JSON metadata, and a heat/last_used pair vec_chunks — dense embedding…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_engine/vectors.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_engine/vectors.py",
       "source_path": "loci_engine/vectors.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_proxy-proxy-py",
@@ -684,9 +724,9 @@
       "title": "loci_proxy/proxy.py",
       "summary": "LOCI Local GPU Proxy ==================== Single OpenAI-compatible endpoint that routes inference to the right local backend: RTX 5060 Ti (CUDA) → Ollama :11434 — small/medium grade (14B models) Arc Pro B70 (XPU) → IPEX-LLM :8001 — large/max grade (32B…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_proxy/proxy.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_proxy/proxy.py",
       "source_path": "loci_proxy/proxy.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_proxy-staged_compression_adapter-py",
@@ -694,9 +734,9 @@
       "title": "loci_proxy/staged_compression_adapter.py",
       "summary": "Unmounted research sidecar: no production proxy import, routes or activation. Operator owns packet/binder and transport callback. A request cannot install them. The existing proxy's shared API key is NOT per-user authorization. This callable is only a…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_proxy/staged_compression_adapter.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_proxy/staged_compression_adapter.py",
       "source_path": "loci_proxy/staged_compression_adapter.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-loci_proxy-test_proxy_security-py",
@@ -704,9 +744,9 @@
       "title": "loci_proxy/test_proxy_security.py",
       "summary": "Isolated proxy tests: all backend requests mocked, no weights/services needed.",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/loci_proxy/test_proxy_security.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/loci_proxy/test_proxy_security.py",
       "source_path": "loci_proxy/test_proxy_security.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-rag-__init__-py",
@@ -714,9 +754,9 @@
       "title": "rag/__init__.py",
       "summary": "Source component in the reviewed engine tree.",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/rag/__init__.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/rag/__init__.py",
       "source_path": "rag/__init__.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-rag-__main__-py",
@@ -724,9 +764,9 @@
       "title": "rag/__main__.py",
       "summary": "Source component in the reviewed engine tree.",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/rag/__main__.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/rag/__main__.py",
       "source_path": "rag/__main__.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-rag-card-py",
@@ -734,9 +774,9 @@
       "title": "rag/card.py",
       "summary": "Category-Adaptive Recall Depth (CARD). Implements the portable core of the CARD scheme described in \"Category-Adaptive Recall Depth (CARD) for Heat-Tiered Memory Systems\" (Sanyal, 2026, TDCommons #10856): retrieval depth K and ranking strategy are…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/rag/card.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/rag/card.py",
       "source_path": "rag/card.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-rag-chunker-py",
@@ -744,9 +784,9 @@
       "title": "rag/chunker.py",
       "summary": "Source component in the reviewed engine tree.",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/rag/chunker.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/rag/chunker.py",
       "source_path": "rag/chunker.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-rag-cli-py",
@@ -754,9 +794,9 @@
       "title": "rag/cli.py",
       "summary": "Source component in the reviewed engine tree.",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/rag/cli.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/rag/cli.py",
       "source_path": "rag/cli.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-rag-config-py",
@@ -764,9 +804,9 @@
       "title": "rag/config.py",
       "summary": "Runtime configuration for the RAG pipeline, read from environment variables. Every setting has a working local default, so ``python -m rag ingest`` / ``python -m rag query`` work against a stock Ollama install with no setup. See USER_GUIDE.md for the full…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/rag/config.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/rag/config.py",
       "source_path": "rag/config.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-rag-embeddings-py",
@@ -774,9 +814,9 @@
       "title": "rag/embeddings.py",
       "summary": "Source component in the reviewed engine tree.",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/rag/embeddings.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/rag/embeddings.py",
       "source_path": "rag/embeddings.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-rag-journal-py",
@@ -784,9 +824,9 @@
       "title": "rag/journal.py",
       "summary": "Consent-gated, append-only profile journal for derived stream features. The journal is intentionally a separate SQLite file from the LOCI fact store. It accepts compact, already-derived categorical features only: callers must not send prompts, transcripts,…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/rag/journal.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/rag/journal.py",
       "source_path": "rag/journal.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-rag-llm-py",
@@ -794,9 +834,9 @@
       "title": "rag/llm.py",
       "summary": "Source component in the reviewed engine tree.",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/rag/llm.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/rag/llm.py",
       "source_path": "rag/llm.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-rag-loader-py",
@@ -804,9 +844,9 @@
       "title": "rag/loader.py",
       "summary": "Source component in the reviewed engine tree.",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/rag/loader.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/rag/loader.py",
       "source_path": "rag/loader.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-rag-pipeline-py",
@@ -814,9 +854,9 @@
       "title": "rag/pipeline.py",
       "summary": "End-to-end RAG pipeline: ingest → chunk → embed → store → retrieve → answer. Pillars, in pipeline order: * **Organisation** — ``ingest()`` loads PDFs/text (``rag.loader``), splits them into overlapping chunks (``rag.chunker``), embeds them with Ollama…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/rag/pipeline.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/rag/pipeline.py",
       "source_path": "rag/pipeline.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "source-rag-stream_adapter-py",
@@ -824,9 +864,9 @@
       "title": "rag/stream_adapter.py",
       "summary": "Consent-gated bridge from live turn lifecycle events to the LOCI RAG journal. The adapter never accepts or stores prompt, completion, transcript, audio, or video payloads. A trusted local feature extractor supplies categorical values only when a turn…",
       "status": "Review source · deployment not established",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/rag/stream_adapter.py",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/rag/stream_adapter.py",
       "source_path": "rag/stream_adapter.py",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "paper-01",
@@ -962,9 +1002,9 @@
       "title": "Cal",
       "summary": "Research source and supporting artifacts. Consult its protocol, results and limitations; source presence is not independent validation.",
       "status": "Research source",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/tree/1c87c36b883278e2e5f7d4c6a128abd6120544a0/research/cal",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/tree/49e5e38d598ad13215ac226b9ffadcf88d8184d6/research/cal",
       "source_path": "research/cal",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "research-card_trs",
@@ -972,9 +1012,29 @@
       "title": "Card Trs",
       "summary": "Research source and supporting artifacts. Consult its protocol, results and limitations; source presence is not independent validation.",
       "status": "Research source",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/tree/1c87c36b883278e2e5f7d4c6a128abd6120544a0/research/card_trs",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/tree/49e5e38d598ad13215ac226b9ffadcf88d8184d6/research/card_trs",
       "source_path": "research/card_trs",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
+    },
+    {
+      "id": "research-compression_output",
+      "kind": "research",
+      "title": "Compression Output",
+      "summary": "Research source and supporting artifacts. Consult its protocol, results and limitations; source presence is not independent validation.",
+      "status": "Research source",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/tree/49e5e38d598ad13215ac226b9ffadcf88d8184d6/research/compression_output",
+      "source_path": "research/compression_output",
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
+    },
+    {
+      "id": "research-context_selection",
+      "kind": "research",
+      "title": "Context Selection",
+      "summary": "Research source and supporting artifacts. Consult its protocol, results and limitations; source presence is not independent validation.",
+      "status": "Research source",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/tree/49e5e38d598ad13215ac226b9ffadcf88d8184d6/research/context_selection",
+      "source_path": "research/context_selection",
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "research-dream_engine",
@@ -982,9 +1042,9 @@
       "title": "Dream Engine",
       "summary": "Research source and supporting artifacts. Consult its protocol, results and limitations; source presence is not independent validation.",
       "status": "Research source",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/tree/1c87c36b883278e2e5f7d4c6a128abd6120544a0/research/dream_engine",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/tree/49e5e38d598ad13215ac226b9ffadcf88d8184d6/research/dream_engine",
       "source_path": "research/dream_engine",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "research-ethos_symprev",
@@ -992,9 +1052,9 @@
       "title": "Ethos Symprev",
       "summary": "Research source and supporting artifacts. Consult its protocol, results and limitations; source presence is not independent validation.",
       "status": "Research source",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/tree/1c87c36b883278e2e5f7d4c6a128abd6120544a0/research/ethos_symprev",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/tree/49e5e38d598ad13215ac226b9ffadcf88d8184d6/research/ethos_symprev",
       "source_path": "research/ethos_symprev",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "research-fear_and_absence",
@@ -1002,9 +1062,9 @@
       "title": "Fear And Absence",
       "summary": "Research source and supporting artifacts. Consult its protocol, results and limitations; source presence is not independent validation.",
       "status": "Research source",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/tree/1c87c36b883278e2e5f7d4c6a128abd6120544a0/research/fear_and_absence",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/tree/49e5e38d598ad13215ac226b9ffadcf88d8184d6/research/fear_and_absence",
       "source_path": "research/fear_and_absence",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "research-forecast_uncertainty",
@@ -1012,9 +1072,9 @@
       "title": "Forecast Uncertainty",
       "summary": "Research source and supporting artifacts. Consult its protocol, results and limitations; source presence is not independent validation.",
       "status": "Research source",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/tree/1c87c36b883278e2e5f7d4c6a128abd6120544a0/research/forecast_uncertainty",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/tree/49e5e38d598ad13215ac226b9ffadcf88d8184d6/research/forecast_uncertainty",
       "source_path": "research/forecast_uncertainty",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "research-module_ablation",
@@ -1022,9 +1082,9 @@
       "title": "Module Ablation",
       "summary": "Research source and supporting artifacts. Consult its protocol, results and limitations; source presence is not independent validation.",
       "status": "Research source",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/tree/1c87c36b883278e2e5f7d4c6a128abd6120544a0/research/module_ablation",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/tree/49e5e38d598ad13215ac226b9ffadcf88d8184d6/research/module_ablation",
       "source_path": "research/module_ablation",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "research-nomic_relevance",
@@ -1032,9 +1092,9 @@
       "title": "Nomic Relevance",
       "summary": "Research source and supporting artifacts. Consult its protocol, results and limitations; source presence is not independent validation.",
       "status": "Research source",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/tree/1c87c36b883278e2e5f7d4c6a128abd6120544a0/research/nomic_relevance",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/tree/49e5e38d598ad13215ac226b9ffadcf88d8184d6/research/nomic_relevance",
       "source_path": "research/nomic_relevance",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "research-offline_quality",
@@ -1042,9 +1102,19 @@
       "title": "Offline Quality",
       "summary": "Research source and supporting artifacts. Consult its protocol, results and limitations; source presence is not independent validation.",
       "status": "Research source",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/tree/1c87c36b883278e2e5f7d4c6a128abd6120544a0/research/offline_quality",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/tree/49e5e38d598ad13215ac226b9ffadcf88d8184d6/research/offline_quality",
       "source_path": "research/offline_quality",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
+    },
+    {
+      "id": "research-public_memory_eval",
+      "kind": "research",
+      "title": "Public Memory Eval",
+      "summary": "Research source and supporting artifacts. Consult its protocol, results and limitations; source presence is not independent validation.",
+      "status": "Research source",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/tree/49e5e38d598ad13215ac226b9ffadcf88d8184d6/research/public_memory_eval",
+      "source_path": "research/public_memory_eval",
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "research-qol_context",
@@ -1052,9 +1122,19 @@
       "title": "Qol Context",
       "summary": "Research source and supporting artifacts. Consult its protocol, results and limitations; source presence is not independent validation.",
       "status": "Research source",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/tree/1c87c36b883278e2e5f7d4c6a128abd6120544a0/research/qol_context",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/tree/49e5e38d598ad13215ac226b9ffadcf88d8184d6/research/qol_context",
       "source_path": "research/qol_context",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
+    },
+    {
+      "id": "research-social_context",
+      "kind": "research",
+      "title": "Social Context",
+      "summary": "Research source and supporting artifacts. Consult its protocol, results and limitations; source presence is not independent validation.",
+      "status": "Research source",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/tree/49e5e38d598ad13215ac226b9ffadcf88d8184d6/research/social_context",
+      "source_path": "research/social_context",
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "research-staged_compression",
@@ -1062,9 +1142,39 @@
       "title": "Staged Compression",
       "summary": "Research source and supporting artifacts. Consult its protocol, results and limitations; source presence is not independent validation.",
       "status": "Research source",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/tree/1c87c36b883278e2e5f7d4c6a128abd6120544a0/research/staged_compression",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/tree/49e5e38d598ad13215ac226b9ffadcf88d8184d6/research/staged_compression",
       "source_path": "research/staged_compression",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
+    },
+    {
+      "id": "research-stream_relevance",
+      "kind": "research",
+      "title": "Stream Relevance",
+      "summary": "Research source and supporting artifacts. Consult its protocol, results and limitations; source presence is not independent validation.",
+      "status": "Research source",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/tree/49e5e38d598ad13215ac226b9ffadcf88d8184d6/research/stream_relevance",
+      "source_path": "research/stream_relevance",
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
+    },
+    {
+      "id": "research-stream_schema_provider",
+      "kind": "research",
+      "title": "Stream Schema Provider",
+      "summary": "Research source and supporting artifacts. Consult its protocol, results and limitations; source presence is not independent validation.",
+      "status": "Research source",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/tree/49e5e38d598ad13215ac226b9ffadcf88d8184d6/research/stream_schema_provider",
+      "source_path": "research/stream_schema_provider",
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
+    },
+    {
+      "id": "research-stream_vector_preparation",
+      "kind": "research",
+      "title": "Stream Vector Preparation",
+      "summary": "Research source and supporting artifacts. Consult its protocol, results and limitations; source presence is not independent validation.",
+      "status": "Research source",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/tree/49e5e38d598ad13215ac226b9ffadcf88d8184d6/research/stream_vector_preparation",
+      "source_path": "research/stream_vector_preparation",
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "research-structured_grounding",
@@ -1072,9 +1182,9 @@
       "title": "Structured Grounding",
       "summary": "Research source and supporting artifacts. Consult its protocol, results and limitations; source presence is not independent validation.",
       "status": "Research source",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/tree/1c87c36b883278e2e5f7d4c6a128abd6120544a0/research/structured_grounding",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/tree/49e5e38d598ad13215ac226b9ffadcf88d8184d6/research/structured_grounding",
       "source_path": "research/structured_grounding",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "research-trs_verification_package",
@@ -1082,9 +1192,9 @@
       "title": "Trs Verification Package",
       "summary": "Research source and supporting artifacts. Consult its protocol, results and limitations; source presence is not independent validation.",
       "status": "Research source",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/tree/1c87c36b883278e2e5f7d4c6a128abd6120544a0/research/trs_verification_package",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/tree/49e5e38d598ad13215ac226b9ffadcf88d8184d6/research/trs_verification_package",
       "source_path": "research/trs_verification_package",
-      "source_revision": "1c87c36b883278e2e5f7d4c6a128abd6120544a0"
+      "source_revision": "49e5e38d598ad13215ac226b9ffadcf88d8184d6"
     },
     {
       "id": "component-arc",
@@ -1115,7 +1225,7 @@
       "kind": "component",
       "title": "Deployment and evaluation tools",
       "summary": "Repository setup, local deployment guards and evaluation tools. Check each tool’s own scope before running.",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/tree/1c87c36b883278e2e5f7d4c6a128abd6120544a0/tools",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/tree/49e5e38d598ad13215ac226b9ffadcf88d8184d6/tools",
       "status": "Source tools"
     },
     {
@@ -1123,7 +1233,7 @@
       "kind": "component",
       "title": "Arc ethics memento",
       "summary": "Evil Eye, Zero Eye, Not See I. — Arc, 5 December 2026.",
-      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/1c87c36b883278e2e5f7d4c6a128abd6120544a0/docs/arc-ethics-memento-20261205.md",
+      "url": "https://github.com/arko-sanyal-loci/Loci-MemoryEngine/blob/49e5e38d598ad13215ac226b9ffadcf88d8184d6/docs/arc-ethics-memento-20261205.md",
       "status": "Recorded memento"
     }
   ]
