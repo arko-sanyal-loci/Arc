@@ -1,0 +1,16 @@
+{
+  "source_commit": "14f658afcff86df639500c14338124c4be79fcdd",
+  "source_sha256": "03ceb82b36d759ffb74cf7f288a2e4c5b90b78d4f0dda97e74344a2c2a036e78",
+  "fixtures": "synthetic CPU-only",
+  "hardware_or_provider_calls": 0,
+  "results": {
+    "equal_initial_remote_scores": "TypeError",
+    "unknown_vram": "TypeError",
+    "exhausted_cap_fallback_provider": "NEXOS",
+    "local_preference_can_select": "XAI",
+    "wrong_model_prefix_is_loaded": true,
+    "transport_success_fast_score": 0.6,
+    "transport_success_slow_score": 0.119979,
+    "stream_route_records_spending_or_score": false
+  }
+}
