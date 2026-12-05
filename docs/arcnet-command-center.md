@@ -137,3 +137,11 @@ CSP and no horizontal overflow passed. The final timeout covers response-body
 consumption as well as connection headers. No external request or browser page
 error occurred. This is not a real Google/Hostinger login, fleet enrollment,
 production privacy certification, GPU benchmark or verified deployment.
+
+Follow-up reference-consumer validation: eight additional owned-state tests add
+protected revision/hash checkpoints, persistent-setting guards, restart and
+second-connection rollback refusal, and interrupted-commit behavior. The combined
+ArcNet suite now passes **59 tests plus 20 subtests**. See the consumer acceptance
+section in `arcnet-offline-policy.md`. No web/control-plane routes changed, so the
+preceding desktop/mobile receipt remains applicable. Consumer provisioning and
+fleet installation are still separate outstanding work; dispatch stays held.

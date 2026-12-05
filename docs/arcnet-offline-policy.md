@@ -97,3 +97,40 @@ The builder reads its exact pinned tree object and SHA-256-pinned blobs; Git laz
 fetch/network protocols are disabled, so an incomplete local clone fails instead
 of fetching. The existing license/notice is carried verbatim, with no license
 change. Source-only research additions do not alter the six pinned Engine modules.
+
+## Consumer acceptance checkpoint
+
+`core.arcnet_policy_consumer` adds an optional reference-consumer bridge. The
+operator explicitly provisions an **empty, dedicated, protected metadata database**
+using `provision_consumer(connection, trust)`. This is revision/key/digest metadata,
+not another personal-memory database. No bootstrap happens during normal reads;
+missing, incompatible or damaged state is refused without repair. Connections
+must be idle SQLite autocommit connections backed by a file, with persistent
+journaling and FULL or stronger synchronization. The bridge checks these settings
+and never silently reconfigures a caller's connection.
+
+`PolicyConsumerState(connection, trust).accept_reference(encoded)` serializes
+acceptance with `BEGIN IMMEDIATE`, rereads the current protected revision, verifies
+the signed bundle using the higher of operator and stored revision floors, checks
+same-revision digest consistency, and commits the new revision/digest **before**
+returning immutable verified reference bytes. A second connection/restart sees the
+same committed floor. Signature/commit failure returns no references; rollback
+keeps the preceding floor. Caller-owned transactions are not committed or rolled
+back by the bridge. Use a dedicated connection per consumer instance.
+
+The host must store and protect the database and its journal/backups outside the
+untrusted bundle cache, retain original encoded bundles separately, and reopen the
+same database after restart. Cache loss is not permission to reprovision a floor.
+SQLite durability depends on the filesystem/storage honoring its synchronization;
+this API cannot prevent an administrator restoring an old database or attacker
+replacing a trusted database. Protect anti-rollback state through the host's trust
+boundary and backup procedures. Changing keys requires a separate reviewed
+operator recovery/rotation procedure, not taking a key from an incoming bundle.
+
+Eight owned temporary-state tests cover restart/second-connection rollback refusal,
+explicit bootstrap bounds, tampering/key mismatch/operator-floor changes,
+interrupted commit, corrupt/missing state, caller transactions and nondurable
+settings. No private memories, external services or actual consumer state are used.
+This bridge remains a reference API: no fleet cache installation, host startup
+integration, freshness/revocation service, consent grant or executable policy
+admission is implied. The ArcNet default dispatch hold remains unchanged.
