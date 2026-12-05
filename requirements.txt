@@ -2,7 +2,9 @@
 # Python >= 3.11 required
 
 # ── Web server ─────────────────────────────────────────────────────────────
-fastapi>=0.115.0
+# FastAPI telemetry calls require this tested OpenTelemetry API pair.
+fastapi==0.165.1
+opentelemetry-api==1.45.3
 uvicorn[standard]>=0.30.0
 websockets>=12.0
 python-multipart>=0.0.9
