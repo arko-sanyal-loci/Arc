@@ -19,7 +19,7 @@ cryptography>=50.0,<52  # opt-in encrypted agent response cache; keep known fixe
 
 # ── Database ───────────────────────────────────────────────────────────────
 # SQLite is stdlib; aiosqlite for async access
-aiosqlite>=0.20.0
+aiosqlite>=0.22.1
 
 # ── Loci SLP encoding ─────────────────────────────────────────────────────
 numpy>=1.26.0        # pack_cache_line, heat math
