@@ -27,6 +27,10 @@ class FakeResponse:
     async def json(self):
         return self.data
 
+    def raise_for_status(self):
+        if self.status >= 400:
+            raise RuntimeError(f"HTTP {self.status}")
+
     def __aiter__(self):
         return self._lines().__aiter__()
 
