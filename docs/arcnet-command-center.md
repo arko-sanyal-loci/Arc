@@ -145,3 +145,10 @@ ArcNet suite now passes **59 tests plus 20 subtests**. See the consumer acceptan
 section in `arcnet-offline-policy.md`. No web/control-plane routes changed, so the
 preceding desktop/mobile receipt remains applicable. Consumer provisioning and
 fleet installation are still separate outstanding work; dispatch stays held.
+
+Telemetry follow-up: the shared parser now maps non-finite numeric readings to
+unknown/null before strict JSON serialization and excludes connector directories
+from GPU inventory. Targeted checks pass 11 tests plus 25 subtests; the final
+broader Arc unittest run passes 205 tests, including all new policy/factory guards.
+See `arcnet-telemetry-review.md` for reproduction, worker implications and limits.
+No real GPU/model/provider operation or web route change occurred in these tests.
