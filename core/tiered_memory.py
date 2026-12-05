@@ -61,6 +61,11 @@ TIER_THRESHOLDS: Dict[Tier, Tuple[float, float]] = {
     Tier.VRAM: (0.70,  1.0001), # H in [0.70, 1.0]
 }
 
+# Classification enters VRAM at 0.70, but promotion from DDR5 waits for a
+# hotter 0.80 signal. This hysteresis prevents repeated DDR5↔VRAM moves when
+# heat fluctuates around the working-set boundary.
+VRAM_PROMOTION_THRESHOLD = 0.80
+
 def heat_to_tier(heat: float) -> Tier:
     """Map an SLP heat value to the appropriate storage tier.
 
@@ -78,13 +83,15 @@ def heat_to_tier(heat: float) -> Tier:
 def target_tier(current: Tier, heat: float) -> Tier:
     """Where a node *should* live, given where it lives now (with hysteresis).
 
-    Promotion into VRAM uses the canonical tier boundary (0.80). A node that
-    already resides in VRAM stays there until its heat falls below the
-    admission threshold (0.70), so a node oscillating around 0.80 does not
-    thrash between VRAM and DDR5.
+    Promotion into VRAM uses a hotter 0.80 threshold. A node that already
+    resides in VRAM stays there until its heat falls below the admission
+    threshold (0.70), so a node oscillating around 0.80 does not thrash
+    between VRAM and DDR5.
     """
     if current is Tier.VRAM and heat >= VRAM_ADMISSION_THRESHOLD:
         return Tier.VRAM
+    if current is Tier.DDR5 and heat < VRAM_PROMOTION_THRESHOLD:
+        return Tier.DDR5 if heat >= TIER_MILD_BOUNDARY else Tier.NVME
     return heat_to_tier(heat)
 
 TIER_ORDER = [Tier.NVME, Tier.DDR5, Tier.VRAM]  # low → high
