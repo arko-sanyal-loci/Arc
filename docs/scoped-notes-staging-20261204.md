@@ -48,21 +48,29 @@ python -m pytest tests/test_oidc_login.py tests_scoped_memory -q
 ```
 
 The file pins the engine prerequisite in PR28 at
-`8ff38cf05e44d8c0057a8284c13ea901eba92923`, including checked current-record reads,
+`e96ce4540587264ae8214404825c345c7dfe3472`, including checked current-record reads,
 opt-in coordination delivery tracking, the bounded corpus review exporter and
 attempt-bound scoped reflection candidates. This candidate also reconciles the
 main-side broker/proxy package and embedding/authentication repairs. None of the
-exporter, reflection, broker or proxy APIs is called or activated by these notes
-routes. The combined engine source passes961 tests/69 subtests (eight cloud Ollama
-skips), eight isolated proxy tests and the existing72 Arc OIDC/scoped-note checks.
+exporter, reflection, broker, proxy or scoped-fact APIs is called or activated by
+these notes routes. The current engine source passes 990 tests / 110 subtests
+(eight cloud Ollama skips), eight isolated proxy tests and the existing 72 Arc
+OIDC/scoped-note checks.
 The broker additionally denies ambient recall, makes no constructor warmup,
 requires explicit per-device estimates and quarantines unknown completion rather
 than releasing/retrying it. Speculative dispatch is disabled pending scoped fencing.
-These are legacy public-diagnostic safeguards, not a private dispatcher. Current
-engine validation is979tests/92subtests with8cloudOllama skips; broker coverage is
-18cases/23subtests. The workstation independently passed26 reflection and18broker
+These are legacy public-diagnostic safeguards, not a private dispatcher. Broker
+coverage remains 18 cases / 23 subtests. The workstation independently passed
+26 reflection and 18 broker
 tests on local Python3.14 CPU;
 these are synthetic authorization tests, not GPU or production validation.
+The new opt-in fact reader derives separate record keys for each exact entity and
+attribute, requires complete current evidence, counts rendered citations and
+rechecks revisions/authorization after tokenization. Its 11 focused cases / 18
+subtests use temporary synthetic stores; it does not attest truth or provide
+atomic cross-record/consent admission. Notes routes remain unchanged and disabled
+by default; this pin does not activate fact recall, migrate memories or improve
+the earlier failed Nomic quality gate.
 This aligns source versions only: Arc does not install or enable the coordination
 bus, delivery callbacks, legacy services or a history/key migration.
 It freezes this test environment, not a production deployment or complete Arc lock.
