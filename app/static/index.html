@@ -227,14 +227,14 @@
         <span id="hb-tick" style="font-family:var(--mono)">—</span>
       </div>
       <div class="status-row">
-        <span>RTX</span>
+        <span>NVIDIA VRAM</span>
         <span style="display:flex;align-items:center;width:60%">
           <div class="vram-bar"><div class="vram-fill" id="rtx-bar" style="width:0%"></div></div>
           <span id="rtx-pct" style="margin-left:6px;font-family:var(--mono);min-width:32px">—</span>
         </span>
       </div>
       <div class="status-row">
-        <span>Arc B70</span>
+        <span>Intel VRAM</span>
         <span style="display:flex;align-items:center;width:60%">
           <div class="vram-bar"><div class="vram-fill" id="arc-bar" style="width:0%"></div></div>
           <span id="arc-pct" style="margin-left:6px;font-family:var(--mono);min-width:32px">—</span>
@@ -587,6 +587,16 @@ function saveToHistory() {
 }
 
 // ── Status polling ─────────────────────────────────────────────────────────
+function renderGPUMemory(gpu) {
+  for (const name of ['rtx', 'arc']) {
+    const metric = gpu?.[name];
+    const pct = metric?.util_pct;
+    const known = metric?.available === true && Number.isFinite(pct) && pct >= 0 && pct <= 100;
+    document.getElementById(name + '-bar').style.width = known ? pct + '%' : '0%';
+    document.getElementById(name + '-pct').textContent = known ? pct + '%' : 'Unknown';
+  }
+}
+
 function pollStatus() {
   fetch('/api/status')
     .then(r => r.json())
@@ -597,15 +607,9 @@ function pollStatus() {
       const hbDot = document.getElementById('hb-dot');
       hbDot.className = `dot ${data.heartbeat?.tick_id ? 'green' : 'red'}`;
 
-      // GPU
-      const rtxPct = data.gpu?.rtx?.util_pct ?? 0;
-      const arcPct = data.gpu?.arc?.util_pct ?? 0;
-      document.getElementById('rtx-bar').style.width = rtxPct + '%';
-      document.getElementById('arc-bar').style.width = arcPct + '%';
-      document.getElementById('rtx-pct').textContent = rtxPct + '%';
-      document.getElementById('arc-pct').textContent = arcPct + '%';
+      renderGPUMemory(data.gpu);
     })
-    .catch(() => {});
+    .catch(() => renderGPUMemory(null));
 
   fetch('/api/health')
     .then(r => r.json())
