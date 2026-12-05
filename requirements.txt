@@ -15,7 +15,7 @@ aiofiles>=24.1.0
 pydantic>=2.8.0
 pydantic-settings>=2.4.0
 pyyaml>=6.0.2
-cryptography>=42.0  # opt-in encrypted agent response cache
+cryptography>=50.0,<52  # opt-in encrypted agent response cache; keep known fixes in range
 
 # ── Database ───────────────────────────────────────────────────────────────
 # SQLite is stdlib; aiosqlite for async access

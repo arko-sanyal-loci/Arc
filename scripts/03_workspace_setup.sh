@@ -70,7 +70,7 @@ sudo -u "$LOCI_USER" "$PIP" install \
     safetensors sentencepiece tokenizers \
     huggingface_hub \
     tqdm rich \
-    cryptography \
+    'cryptography>=50.0,<52' \
     -q
 info "  Core Python deps installed  ✓"
 
