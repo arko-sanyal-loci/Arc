@@ -1,0 +1,536 @@
+{
+  "protocol_sha256": "d27403a41b7d9845d76f6a39099c117750d73659e8c7672376f0428a70b9bfb7",
+  "scope": "Cloud CPU validation workflow; not model reasoning or GPU inference",
+  "conditions": {
+    "serial": {
+      "n": 3,
+      "median_s": 6.604581719002454,
+      "min_s": 6.502794155006995,
+      "max_s": 9.482100608991459
+    },
+    "parallel": {
+      "n": 3,
+      "median_s": 4.0718610050098505,
+      "min_s": 3.9777977819903754,
+      "max_s": 5.210151717008557,
+      "median_paired_speedup": 1.6603613559505057,
+      "paired_speedups": [
+        1.8199279260980272,
+        1.6603613559505057,
+        1.5970078907423964
+      ]
+    },
+    "plan_parallel": {
+      "n": 3,
+      "median_s": 4.168966190016363,
+      "min_s": 3.7261135859880596,
+      "max_s": 4.73538906997419,
+      "median_paired_speedup": 1.7725121810131577,
+      "paired_speedups": [
+        2.0023910324739465,
+        1.7725121810131577,
+        1.5598097606499113
+      ]
+    }
+  },
+  "server_cold_start_s": 0.5602958300150931,
+  "tool_schema_json_bytes": 2896,
+  "public_plan_logging_absent": true,
+  "tool_packets": [
+    {
+      "round": 0,
+      "packet": 1,
+      "elapsed_s": 0.015953844995237887,
+      "argument_json_bytes": 245,
+      "result_json_bytes": 358
+    },
+    {
+      "round": 0,
+      "packet": 2,
+      "elapsed_s": 0.005296201998135075,
+      "argument_json_bytes": 234,
+      "result_json_bytes": 360
+    },
+    {
+      "round": 1,
+      "packet": 1,
+      "elapsed_s": 0.005176026985282078,
+      "argument_json_bytes": 245,
+      "result_json_bytes": 358
+    },
+    {
+      "round": 1,
+      "packet": 2,
+      "elapsed_s": 0.004128328000660986,
+      "argument_json_bytes": 234,
+      "result_json_bytes": 360
+    },
+    {
+      "round": 2,
+      "packet": 1,
+      "elapsed_s": 0.0069256380083970726,
+      "argument_json_bytes": 245,
+      "result_json_bytes": 358
+    },
+    {
+      "round": 2,
+      "packet": 2,
+      "elapsed_s": 0.003929516009520739,
+      "argument_json_bytes": 234,
+      "result_json_bytes": 360
+    }
+  ],
+  "runs": [
+    {
+      "round": 0,
+      "condition": "serial",
+      "elapsed_s": 9.482100608991459,
+      "plan_s": 0,
+      "raw_job_output_bytes": 22171,
+      "job_summary_bytes": 448,
+      "tool_argument_json_bytes": 0,
+      "tool_result_json_bytes": 0,
+      "all_declared_checks_pass": true,
+      "jobs": [
+        {
+          "task": "runtime",
+          "exit_code": 0,
+          "checks": 142,
+          "elapsed_s": 3.924997,
+          "log_sha256": "9b4e5fb499b78109525757fb756f243a541edd6f2434f0be62500e6576734674",
+          "expected_checks": 142,
+          "raw_bytes": 21249,
+          "summary_bytes": 146,
+          "log": "runs/0-serial/runtime.log",
+          "passed": true
+        },
+        {
+          "task": "scoped_oidc",
+          "exit_code": 0,
+          "checks": 115,
+          "elapsed_s": 5.27887,
+          "log_sha256": "3bd123de91458e51d4471271794947c22e166cfb1043bbd4e875db0ea9dd8e3c",
+          "expected_checks": 115,
+          "raw_bytes": 181,
+          "summary_bytes": 149,
+          "log": "runs/0-serial/scoped_oidc.log",
+          "passed": true
+        },
+        {
+          "task": "permission_cards",
+          "exit_code": 0,
+          "checks": 7,
+          "elapsed_s": 0.263616,
+          "log_sha256": "33fef85c16aa7f5ef77668a632ed6375c0968168fa9a4027b6fe3a156013d79d",
+          "expected_checks": 7,
+          "raw_bytes": 741,
+          "summary_bytes": 153,
+          "log": "runs/0-serial/permission_cards.log",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "round": 0,
+      "condition": "parallel",
+      "elapsed_s": 5.210151717008557,
+      "plan_s": 0,
+      "raw_job_output_bytes": 22172,
+      "job_summary_bytes": 449,
+      "tool_argument_json_bytes": 0,
+      "tool_result_json_bytes": 0,
+      "all_declared_checks_pass": true,
+      "jobs": [
+        {
+          "task": "runtime",
+          "exit_code": 0,
+          "checks": 142,
+          "elapsed_s": 3.602926,
+          "log_sha256": "1044f5dfdf53e3d08a8186800f57be51f4bc5f8f08169a00a48e32aaf416dd0d",
+          "expected_checks": 142,
+          "raw_bytes": 21249,
+          "summary_bytes": 146,
+          "log": "runs/0-parallel/runtime.log",
+          "passed": true
+        },
+        {
+          "task": "scoped_oidc",
+          "exit_code": 0,
+          "checks": 115,
+          "elapsed_s": 5.207887,
+          "log_sha256": "acb429146a5c523249640d511a6c944f650aee36bddb2c27f13cb88fc8ff5470",
+          "expected_checks": 115,
+          "raw_bytes": 181,
+          "summary_bytes": 150,
+          "log": "runs/0-parallel/scoped_oidc.log",
+          "passed": true
+        },
+        {
+          "task": "permission_cards",
+          "exit_code": 0,
+          "checks": 7,
+          "elapsed_s": 0.342098,
+          "log_sha256": "5659a654b7101a90d62633afc54120ab8c399c7f8af7e16cb6d8608aa31253a3",
+          "expected_checks": 7,
+          "raw_bytes": 742,
+          "summary_bytes": 153,
+          "log": "runs/0-parallel/permission_cards.log",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "round": 0,
+      "condition": "plan_parallel",
+      "elapsed_s": 4.73538906997419,
+      "plan_s": 0.021263069997075945,
+      "raw_job_output_bytes": 22172,
+      "job_summary_bytes": 449,
+      "tool_argument_json_bytes": 479,
+      "tool_result_json_bytes": 718,
+      "all_declared_checks_pass": true,
+      "jobs": [
+        {
+          "task": "runtime",
+          "exit_code": 0,
+          "checks": 142,
+          "elapsed_s": 3.181413,
+          "log_sha256": "7ca813d43ffa146389a07eeb5c0a67309df094aa03289a70d76a42c65a263ce0",
+          "expected_checks": 142,
+          "raw_bytes": 21249,
+          "summary_bytes": 146,
+          "log": "runs/0-plan_parallel/runtime.log",
+          "passed": true
+        },
+        {
+          "task": "scoped_oidc",
+          "exit_code": 0,
+          "checks": 115,
+          "elapsed_s": 4.710464,
+          "log_sha256": "1110d55814bf6c16355b83c8f287be5e02f510e5a3d1171c190730c0e6682200",
+          "expected_checks": 115,
+          "raw_bytes": 181,
+          "summary_bytes": 150,
+          "log": "runs/0-plan_parallel/scoped_oidc.log",
+          "passed": true
+        },
+        {
+          "task": "permission_cards",
+          "exit_code": 0,
+          "checks": 7,
+          "elapsed_s": 0.315207,
+          "log_sha256": "3ca94f8eae9d058ee351d6a54fc46f0fdc13f7ac9752b48b468c99c28f668f5b",
+          "expected_checks": 7,
+          "raw_bytes": 742,
+          "summary_bytes": 153,
+          "log": "runs/0-plan_parallel/permission_cards.log",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "condition": "parallel",
+      "elapsed_s": 3.9777977819903754,
+      "plan_s": 0,
+      "raw_job_output_bytes": 22172,
+      "job_summary_bytes": 447,
+      "tool_argument_json_bytes": 0,
+      "tool_result_json_bytes": 0,
+      "all_declared_checks_pass": true,
+      "jobs": [
+        {
+          "task": "runtime",
+          "exit_code": 0,
+          "checks": 142,
+          "elapsed_s": 2.6662,
+          "log_sha256": "c55acea2c931548a6d7954939107f0529c9aebca255d8f6970e2ee47bd360ace",
+          "expected_checks": 142,
+          "raw_bytes": 21249,
+          "summary_bytes": 144,
+          "log": "runs/1-parallel/runtime.log",
+          "passed": true
+        },
+        {
+          "task": "scoped_oidc",
+          "exit_code": 0,
+          "checks": 115,
+          "elapsed_s": 3.976179,
+          "log_sha256": "5d4e85a0c7a530f9943230543ddbbfa52ebb6004d486aa13333215b42704aec3",
+          "expected_checks": 115,
+          "raw_bytes": 181,
+          "summary_bytes": 150,
+          "log": "runs/1-parallel/scoped_oidc.log",
+          "passed": true
+        },
+        {
+          "task": "permission_cards",
+          "exit_code": 0,
+          "checks": 7,
+          "elapsed_s": 0.225028,
+          "log_sha256": "4894e63aa96d9ab18756154286a117bb70170b38adeb371fa4128d0ba74f5114",
+          "expected_checks": 7,
+          "raw_bytes": 742,
+          "summary_bytes": 153,
+          "log": "runs/1-parallel/permission_cards.log",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "condition": "plan_parallel",
+      "elapsed_s": 3.7261135859880596,
+      "plan_s": 0.009311778994742781,
+      "raw_job_output_bytes": 22172,
+      "job_summary_bytes": 449,
+      "tool_argument_json_bytes": 479,
+      "tool_result_json_bytes": 718,
+      "all_declared_checks_pass": true,
+      "jobs": [
+        {
+          "task": "runtime",
+          "exit_code": 0,
+          "checks": 142,
+          "elapsed_s": 2.568827,
+          "log_sha256": "fd1c5f980169878c174b9e25ac665b9eaec3808404687a4a81645dc0132ad531",
+          "expected_checks": 142,
+          "raw_bytes": 21249,
+          "summary_bytes": 146,
+          "log": "runs/1-plan_parallel/runtime.log",
+          "passed": true
+        },
+        {
+          "task": "scoped_oidc",
+          "exit_code": 0,
+          "checks": 115,
+          "elapsed_s": 3.715364,
+          "log_sha256": "a6e37015bd87a70f0cda7bfad29608ee9209c4d7024e873d496f9b2d3a38847a",
+          "expected_checks": 115,
+          "raw_bytes": 181,
+          "summary_bytes": 150,
+          "log": "runs/1-plan_parallel/scoped_oidc.log",
+          "passed": true
+        },
+        {
+          "task": "permission_cards",
+          "exit_code": 0,
+          "checks": 7,
+          "elapsed_s": 0.201123,
+          "log_sha256": "5599fcf1f48b6d2b1cfe50c383499ba3dc424906ddb12dd455fea6e1dddbcca8",
+          "expected_checks": 7,
+          "raw_bytes": 742,
+          "summary_bytes": 153,
+          "log": "runs/1-plan_parallel/permission_cards.log",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "condition": "serial",
+      "elapsed_s": 6.604581719002454,
+      "plan_s": 0,
+      "raw_job_output_bytes": 22173,
+      "job_summary_bytes": 449,
+      "tool_argument_json_bytes": 0,
+      "tool_result_json_bytes": 0,
+      "all_declared_checks_pass": true,
+      "jobs": [
+        {
+          "task": "runtime",
+          "exit_code": 0,
+          "checks": 142,
+          "elapsed_s": 2.433373,
+          "log_sha256": "b414b52843ec9c99521aaa2d933b09351d14a47ec988e35a5f7e21becb53e26e",
+          "expected_checks": 142,
+          "raw_bytes": 21249,
+          "summary_bytes": 146,
+          "log": "runs/1-serial/runtime.log",
+          "passed": true
+        },
+        {
+          "task": "scoped_oidc",
+          "exit_code": 0,
+          "checks": 115,
+          "elapsed_s": 3.899328,
+          "log_sha256": "160eb9f44000081c4cbe5b48438ff6df6c2301c17c106f3b8afb79b698342a07",
+          "expected_checks": 115,
+          "raw_bytes": 181,
+          "summary_bytes": 150,
+          "log": "runs/1-serial/scoped_oidc.log",
+          "passed": true
+        },
+        {
+          "task": "permission_cards",
+          "exit_code": 0,
+          "checks": 7,
+          "elapsed_s": 0.268566,
+          "log_sha256": "0d636b2bae40d5fc5d4df5019e21d1cfc91abc631f09e142c0184444f2858692",
+          "expected_checks": 7,
+          "raw_bytes": 743,
+          "summary_bytes": 153,
+          "log": "runs/1-serial/permission_cards.log",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "condition": "plan_parallel",
+      "elapsed_s": 4.168966190016363,
+      "plan_s": 0.010861205984838307,
+      "raw_job_output_bytes": 22171,
+      "job_summary_bytes": 449,
+      "tool_argument_json_bytes": 479,
+      "tool_result_json_bytes": 718,
+      "all_declared_checks_pass": true,
+      "jobs": [
+        {
+          "task": "runtime",
+          "exit_code": 0,
+          "checks": 142,
+          "elapsed_s": 2.999341,
+          "log_sha256": "4d00e8dacc9a66fe8b757ef254d018acafe01d14cc954e8cec08aad9c487922e",
+          "expected_checks": 142,
+          "raw_bytes": 21249,
+          "summary_bytes": 146,
+          "log": "runs/2-plan_parallel/runtime.log",
+          "passed": true
+        },
+        {
+          "task": "scoped_oidc",
+          "exit_code": 0,
+          "checks": 115,
+          "elapsed_s": 4.157123,
+          "log_sha256": "9ef604c5a877d9b691af631cece268791731ca762899c7837fc4fcfc8dc0a4f4",
+          "expected_checks": 115,
+          "raw_bytes": 181,
+          "summary_bytes": 150,
+          "log": "runs/2-plan_parallel/scoped_oidc.log",
+          "passed": true
+        },
+        {
+          "task": "permission_cards",
+          "exit_code": 0,
+          "checks": 7,
+          "elapsed_s": 0.296467,
+          "log_sha256": "a8743a2194b3417caaac8c6f56106cf9640caf66d18b59ae9db0673e27f354d1",
+          "expected_checks": 7,
+          "raw_bytes": 741,
+          "summary_bytes": 153,
+          "log": "runs/2-plan_parallel/permission_cards.log",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "condition": "serial",
+      "elapsed_s": 6.502794155006995,
+      "plan_s": 0,
+      "raw_job_output_bytes": 22169,
+      "job_summary_bytes": 448,
+      "tool_argument_json_bytes": 0,
+      "tool_result_json_bytes": 0,
+      "all_declared_checks_pass": true,
+      "jobs": [
+        {
+          "task": "runtime",
+          "exit_code": 0,
+          "checks": 142,
+          "elapsed_s": 2.320115,
+          "log_sha256": "d041ee6248ab7605e1efe4dc2923448336c1d9e864562c3ba26e1632d22d1c87",
+          "expected_checks": 142,
+          "raw_bytes": 21249,
+          "summary_bytes": 146,
+          "log": "runs/2-serial/runtime.log",
+          "passed": true
+        },
+        {
+          "task": "scoped_oidc",
+          "exit_code": 0,
+          "checks": 115,
+          "elapsed_s": 3.95887,
+          "log_sha256": "21cb3b9ebc495acb998ac3d8b83c116642468d45d0101d0a1b4f31eab50e90d1",
+          "expected_checks": 115,
+          "raw_bytes": 181,
+          "summary_bytes": 149,
+          "log": "runs/2-serial/scoped_oidc.log",
+          "passed": true
+        },
+        {
+          "task": "permission_cards",
+          "exit_code": 0,
+          "checks": 7,
+          "elapsed_s": 0.216897,
+          "log_sha256": "36fc0216cdf2f50e4a9a107c27823f3dc65bfb82311a900e0d777977d1765c08",
+          "expected_checks": 7,
+          "raw_bytes": 739,
+          "summary_bytes": 153,
+          "log": "runs/2-serial/permission_cards.log",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "condition": "parallel",
+      "elapsed_s": 4.0718610050098505,
+      "plan_s": 0,
+      "raw_job_output_bytes": 22172,
+      "job_summary_bytes": 448,
+      "tool_argument_json_bytes": 0,
+      "tool_result_json_bytes": 0,
+      "all_declared_checks_pass": true,
+      "jobs": [
+        {
+          "task": "runtime",
+          "exit_code": 0,
+          "checks": 142,
+          "elapsed_s": 2.73636,
+          "log_sha256": "004d6c801dbeb7a778f1bbf66480c24c566554468b2e7dffa70ee9c96a95c224",
+          "expected_checks": 142,
+          "raw_bytes": 21249,
+          "summary_bytes": 145,
+          "log": "runs/2-parallel/runtime.log",
+          "passed": true
+        },
+        {
+          "task": "scoped_oidc",
+          "exit_code": 0,
+          "checks": 115,
+          "elapsed_s": 4.070525,
+          "log_sha256": "3dd0e2b617495a72f47d0ef0aa42445eaf34aba0e55795c948a8cbff6153ac86",
+          "expected_checks": 115,
+          "raw_bytes": 181,
+          "summary_bytes": 150,
+          "log": "runs/2-parallel/scoped_oidc.log",
+          "passed": true
+        },
+        {
+          "task": "permission_cards",
+          "exit_code": 0,
+          "checks": 7,
+          "elapsed_s": 0.465816,
+          "log_sha256": "57ebe20bf285924fa3ef47b0d57c664f420f08ef4c8c84875f199f9f91b97d82",
+          "expected_checks": 7,
+          "raw_bytes": 742,
+          "summary_bytes": 153,
+          "log": "runs/2-parallel/permission_cards.log",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "model_api_calls": 0,
+  "gpu_used": false,
+  "source_unchanged": true,
+  "limits": [
+    "Three repetitions only; no stable tail or significance claim.",
+    "Real validation scheduling, not native subagent reasoning or model quality.",
+    "Returned context sizes are UTF8 JSON/log bytes, not billed tokens.",
+    "Warm MCP connection; cold startup reported separately.",
+    "All tests were previously exposed; parity is not independent answer accuracy."
+  ]
+}

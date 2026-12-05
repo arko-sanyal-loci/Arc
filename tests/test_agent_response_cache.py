@@ -138,7 +138,9 @@ class CacheBoundaryTests(unittest.TestCase):
                                                                   "private credential")))
 
     def test_encrypted_offline_cache_rejects_tamper_and_expiry(self):
-        with tempfile.TemporaryDirectory() as directory:
+        # Encryption/fsync/pruning can exceed the 10ms fixture TTL on a busy
+        # runner. Hold wall time until the explicit expiry step below.
+        with tempfile.TemporaryDirectory() as directory, patch("core.cache_layer.time.time", return_value=100.0):
             cache = AgentResponseCache(disk_dir=directory, ttl_seconds=0.01)
             scope = AgentCacheScope("project", "agent", "locus", "task")
             fingerprint = cache.fingerprint(scope, "LOCAL", {"prompt": "x"})
@@ -150,7 +152,7 @@ class CacheBoundaryTests(unittest.TestCase):
             self.assertFalse(path.exists())
 
             cache.put(fingerprint, "answer")
-            with patch("core.cache_layer.time.time", return_value=float("inf")):
+            with patch("core.cache_layer.time.time", return_value=100.02):
                 expired = AgentResponseCache(disk_dir=directory, ttl_seconds=0.01)
                 self.assertIsNone(expired.get(fingerprint))
             self.assertFalse(path.exists())

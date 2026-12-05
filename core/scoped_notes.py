@@ -77,7 +77,7 @@ class ScopedNotesAPI:
             self.fact_recall = ScopedFactRecall(
                 self.access, count_tokens=fact_context.count_tokens,
                 tokenizer_ref=fact_context.tokenizer_ref, max_tokens=fact_context.max_tokens,
-                max_notes=fact_context.max_notes)
+                max_notes=fact_context.max_notes, existing_only=True)
             self.paths = PATHS | {FACT_CONTEXT_PATH}
 
     def _row(self, credential):
@@ -189,7 +189,7 @@ class ScopedNotesAPI:
                 configured = self.fact_recall
                 reader = ScopedFactRecall(access, count_tokens=configured.count_tokens,
                     tokenizer_ref=configured.tokenizer_ref, max_tokens=configured.max_tokens,
-                    max_notes=configured.max_notes)
+                    max_notes=configured.max_notes, existing_only=True)
                 result = reader.read(credential, workspace, memory_scope,
                                      body['entity_id'], body['attributes'])
                 if access.authorized_identity(credential, workspace, memory_scope, 'get') != identity:
@@ -208,7 +208,7 @@ class ScopedNotesAPI:
                     status, response = 200, {'record_id': body['record_id'], 'revision_id': revision, 'stored': True}
                 else:
                     record = access.get_record(credential, workspace, memory_scope, record_id,
-                                                    expected_identity=identity)
+                                                    expected_identity=identity, existing_only=True)
                     if access.authorized_identity(credential, workspace, memory_scope, 'get') != identity:
                         raise AccessDenied('identity changed')
                     if record is None:

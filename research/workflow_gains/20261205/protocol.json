@@ -1,0 +1,57 @@
+{
+  "question": "Do native parallel validation jobs and an optional public-plan scratchpad visibly change wall time, correctness parity or returned context volume?",
+  "scope": "Cloud CPU validation workflow; not model reasoning or GPU inference",
+  "source_arc_tree": "ef5ca8533ba473e6e747cbf052eb99610a8193cf",
+  "source_engine_tree": "2e4e32e24ea856d5e5e52e97e02a6da2f1e26752",
+  "conditions": [
+    "serial",
+    "parallel",
+    "plan_parallel"
+  ],
+  "orders": [
+    [
+      "serial",
+      "parallel",
+      "plan_parallel"
+    ],
+    [
+      "parallel",
+      "plan_parallel",
+      "serial"
+    ],
+    [
+      "plan_parallel",
+      "serial",
+      "parallel"
+    ]
+  ],
+  "repetitions": 3,
+  "tasks": [
+    {
+      "name": "runtime",
+      "expected_tests": 142
+    },
+    {
+      "name": "scoped_oidc",
+      "expected_tests": 115
+    },
+    {
+      "name": "permission_cards",
+      "expected_tests": 7
+    }
+  ],
+  "parallel_workers": 3,
+  "per_process_timeout_seconds": 20,
+  "server": "@modelcontextprotocol/server-sequential-thinking@2.2.1",
+  "server_logging_disabled": true,
+  "server_history_cap": 64,
+  "scratchpad_packets_per_plan_condition": 2,
+  "scratchpad_input": "public validation checklist and acceptance contract only, not hidden reasoning or personal data",
+  "server_cold_start_measured_separately": true,
+  "warm_server_reused": true,
+  "count_all_runs": true,
+  "quality_endpoint": "all declared existing test counts and exit status; no independent model-quality endpoint",
+  "context_endpoint": "UTF8 raw child stdout/stderr versus fixed outcome summary; bytes, not model or billed tokens",
+  "stop_on_failure": true,
+  "no_private_db_or_model_requests": true
+}

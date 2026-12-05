@@ -1,0 +1,80 @@
+{
+  "status": "completed_synthetic_optix_video_audio",
+  "source_sha256": "fa9bffb14335a916f0b92c4abff5e9fb3086a2195f499dd47a5063a7a6b9c6f2",
+  "frame_count": 24,
+  "fps": 24,
+  "resolution": [
+    320,
+    180
+  ],
+  "render_wall_seconds": 5.439927647999866,
+  "encoding_wall_seconds": 0.1603240119984548,
+  "process_wall_seconds": 6.264045124000404,
+  "backend": "OPTIX",
+  "device": "NVIDIA GeForce RTX 5060 Ti",
+  "cpu_cycles_devices_enabled": false,
+  "audio_samples": 48000,
+  "audio_sample_rate": 48000,
+  "audio_channels": 1,
+  "tracks": [
+    {
+      "handler": "vide",
+      "codec_sample_entry": "avc1",
+      "timescale": 12288,
+      "duration_ticks": 12288,
+      "duration_seconds": 1.0,
+      "encoded_sample_count": 24
+    },
+    {
+      "handler": "soun",
+      "codec_sample_entry": "mp4a",
+      "timescale": 48000,
+      "duration_ticks": 49151,
+      "duration_seconds": 1.0239791666666667,
+      "encoded_sample_count": 48
+    }
+  ],
+  "mp4_sha256": "9a46098bf872281c7c9b7aacbf4d0e948db4f2e974016ac3bc249abed82cc403",
+  "memory_note": "Whole-device samples include other existing processes; no task-only allocation or speedup claimed.",
+  "earlier_failure": "First job iq3spl48 failed before GPU selection with zero frames due known audio enum NONE vs None; logs preserved; corrected before completed-frame job.",
+  "presentation_metadata": {
+    "movie_timescale": 1000,
+    "movie_duration_ticks": 1003,
+    "movie_duration_seconds": 1.003,
+    "tracks": [
+      {
+        "handler": "vide",
+        "edits": [
+          {
+            "segment_duration_movie_ticks": 1000,
+            "segment_presentation_seconds": 1.0,
+            "media_time_ticks": 0,
+            "media_rate_integer": 1,
+            "media_rate_fraction": 0
+          }
+        ]
+      },
+      {
+        "handler": "soun",
+        "edits": [
+          {
+            "segment_duration_movie_ticks": 1002,
+            "segment_presentation_seconds": 1.002,
+            "media_time_ticks": 1024,
+            "media_rate_integer": 1,
+            "media_rate_fraction": 0
+          }
+        ]
+      }
+    ]
+  },
+  "adapter_replay": {
+    "scope": "CPU replay of actual synthetic GPU artifacts with mocked authorization; no additional render",
+    "packets": 48,
+    "pcm_bytes": 96000,
+    "last_pts": "23/24"
+  },
+  "real_time_claim": false,
+  "live_capture_enabled": false,
+  "audio_effects_enabled": false
+}
