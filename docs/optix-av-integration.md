@@ -103,11 +103,11 @@ was preserved, the enum corrected, and no completed frames were rerendered.
 - A CPU-only replay of those exact generated artifacts through the Arc adapter
   emitted 48 co-timed chunks and 96,000 PCM bytes with mocked synthetic authorization.
   It did not rerender the scene or establish real Google login/consent.
-- Sixteen adapter tests cover scope/revocation, exact timeline, tampering, forged
+- Eighteen adapter tests cover scope/revocation, exact timeline, tampering, forged
   handles, bounded retention, watchdog cancellation and surviving process groups.
-  Mock signatures in unit tests are not GPU or codec evidence. All 140 isolated
+  Mock signatures in unit tests are not GPU or codec evidence. All 142 isolated
   unittest cases passed; the targeted adapter/private-media pytest run passed
-  23 cases and 5 subtests (overlapping checks). The first combined test attempt
+  25 cases and 7 subtests (overlapping checks). The first combined test attempt
   used a base interpreter without pytest; the configured test environment resolved
   that dependency issue, with its original failure log retained.
 
@@ -117,3 +117,13 @@ Live latency under model contention, NVENC/AFX compatibility, actual capture,
 real-time scheduling, listening/decoded synchronization and production transport
 remain unverified. Rollback is to keep the adapter disabled; no live config was
 changed. Existing source, memories and services are preserved.
+
+## Watchdog-start failure correction
+
+Follow-up review found that watchdog construction/start could fail after Blender
+launched but before entering the cleanup handler. All fallible timer setup now
+runs inside that handler. Both constructor failure and thread-start failure stop
+the launched process group; unconfirmed cleanup quarantines the adapter and
+releases its reservation as unknown. An unstarted thread is not joined. Regression
+checks cover both startup failures and the reservation certainty reported after
+cleanup. No synthetic GPU render or frozen model study was rerun for this fix.

@@ -127,9 +127,6 @@ def _run(command, directory, check, timeout):
     # No inherited Python injection, display/audio session or paid/cloud fallback.
     env = {k: os.environ[k] for k in ('PATH', 'HOME', 'LANG', 'LD_LIBRARY_PATH') if k in os.environ}
     env['PYTHONNOUSERSITE'] = '1'
-    process = subprocess.Popen(command, cwd=directory, env=env,
-                               stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                               stderr=subprocess.DEVNULL, start_new_session=True)
     deadline = time.monotonic() + timeout
     expired = threading.Event()
     cleanup_errors = []
@@ -139,10 +136,16 @@ def _run(command, directory, check, timeout):
             _stop(process)
         except BaseException as exc:
             cleanup_errors.append(exc)
-    timer = threading.Timer(timeout, watchdog)
-    timer.daemon = True
-    timer.start()
+    process = subprocess.Popen(command, cwd=directory, env=env,
+                               stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                               stderr=subprocess.DEVNULL, start_new_session=True)
+    timer = None
     try:
+        # Every fallible post-spawn setup step must be covered by group cleanup.
+        # A thread allocation/start failure must not leave Blender running.
+        timer = threading.Timer(max(0, deadline - time.monotonic()), watchdog)
+        timer.daemon = True
+        timer.start()
         while process.poll() is None:
             check()
             if expired.is_set() or time.monotonic() >= deadline:
@@ -158,9 +161,13 @@ def _run(command, directory, check, timeout):
         _stop(process)
         raise
     finally:
-        timer.cancel()
-        timer.join(timeout=3)
-        if timer.is_alive() or cleanup_errors:
+        if timer is not None:
+            timer.cancel()
+            # Joining an unstarted thread itself raises RuntimeError. ident also
+            # covers a thread that completed while start() was returning.
+            if timer.ident is not None:
+                timer.join(timeout=3)
+        if (timer is not None and timer.is_alive()) or cleanup_errors:
             raise CompletionUnknown('deadline cleanup could not be confirmed')
 
 

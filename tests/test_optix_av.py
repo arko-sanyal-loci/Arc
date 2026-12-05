@@ -200,5 +200,33 @@ class OptixAVTests(unittest.TestCase):
         with self.assertRaises(TimeoutError):
             _run([sys.executable,'-c','import time; time.sleep(30)'],self.root,slow_check,.05)
 
+    def test_watchdog_constructor_failure_cleans_up_launched_worker(self):
+        process=object()
+        with patch('core.optix_av.subprocess.Popen',return_value=process), \
+                patch('core.optix_av.threading.Timer',side_effect=RuntimeError('allocation failed')), \
+                patch('core.optix_av._stop') as stop:
+            with self.assertRaisesRegex(RuntimeError,'allocation failed'):
+                _run(['trusted'],self.root,lambda:None,90)
+            stop.assert_called_once_with(process)
+
+    def test_watchdog_start_failure_cleanup_controls_reservation_certainty(self):
+        class Timer:
+            ident=None
+            def __init__(self,*args):pass
+            def start(self):raise RuntimeError('cannot start new thread')
+            def cancel(self):pass
+            def is_alive(self):return False
+        for uncertain in (False,True):
+            with self.subTest(uncertain=uncertain):
+                self.releases.clear();p=self.pipeline(worker=_run)
+                with patch('core.optix_av.subprocess.Popen',return_value=object()), \
+                        patch('core.optix_av.threading.Timer',Timer), \
+                        patch('core.optix_av._stop',side_effect=CompletionUnknown('cleanup unknown') if uncertain else None) as stop:
+                    expected=CompletionUnknown if uncertain else RuntimeError
+                    with self.assertRaises(expected):p.render('credential','workspace')
+                    stop.assert_called_once()
+                self.assertEqual(self.releases,[not uncertain])
+                self.assertEqual(p.quarantined,uncertain)
+
 
 if __name__ == '__main__':unittest.main()
