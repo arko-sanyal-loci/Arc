@@ -6,6 +6,8 @@ Unavailable measurements are returned as ``None`` rather than estimated.
 
 from __future__ import annotations
 
+import math
+import re
 import subprocess
 import time
 from pathlib import Path
@@ -24,6 +26,8 @@ def _number(value: str) -> float | int | None:
         return None
     try:
         parsed = float(value)
+        if not math.isfinite(parsed):
+            return None
         return int(parsed) if parsed.is_integer() else parsed
     except ValueError:
         return None
@@ -80,6 +84,9 @@ def _nvidia() -> list[dict[str, Any]]:
 def _intel_devices() -> list[dict[str, Any]]:
     devices: list[dict[str, Any]] = []
     for device in Path("/sys/class/drm").glob("card*/device"):
+        # Connector directories are not additional GPUs.
+        if re.fullmatch(r"card[0-9]+", device.parent.name) is None:
+            continue
         try:
             if device.joinpath("vendor").read_text().strip().lower() != "0x8086":
                 continue
